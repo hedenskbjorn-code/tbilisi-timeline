@@ -1,5 +1,65 @@
 [
  {
+  "version": "1.9.13",
+  "date": "2026-12-01",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Исправлены фото объектов: убраны 36 фото, найденных только по близости координат (например, граффити из перехода на площади Героев, которое показывалось у Башни Героев); перед публикацией теперь обязательна проверка фото.",
+    "en": "Fixed object photos: removed 36 photos matched only by nearby coordinates (for example, the graffiti from the Heroes Square underpass that was shown for the Heroes Memorial); a photo check is now mandatory before every publication.",
+    "ka": "გასწორდა ობიექტების ფოტოები: ამოღებულია 36 ფოტო, რომელიც მხოლოდ კოორდინატების სიახლოვით იყო შერჩეული (მაგალითად, გმირთა მოედნის გადასასვლელის გრაფიტი, რომელიც გმირთა მემორიალის ბარათზე ჩანდა); გამოქვეყნებამდე ახლა ფოტოების შემოწმება სავალდებულოა."
+   },
+   {
+    "t": "new",
+    "ru": "События 1921 года на карте: бой у Табахмелы (19–20 февраля) и гибель юнкеров в бою у крепости Азеула (отметка — мемориальная доска на горе Азеула).",
+    "en": "1921 events on the map: the battle at Tabakhmela (19–20 February) and the death of the cadets in the battle by Azeula Fortress (the point is the memorial plaque on Mount Azeula).",
+    "ka": "1921 წლის მოვლენები რუკაზე: ბრძოლა ტაბახმელასთან (19–20 თებერვალი) და იუნკრების დაღუპვა ბრძოლაში აზეულას ციხესთან (აღნიშნულია აზეულას მთაზე მდებარე მემორიალური დაფა)."
+   },
+   {
+    "t": "new",
+    "ru": "Светицховели: верное фото дворца католикоса (раньше стоял снимок самого собора), новые фото столпа и купели, надгробия Тамар, ворот с бычьими головами и две новые остановки — фрески и престол католикоса Диасамидзе.",
+    "en": "Svetitskhoveli: the correct photo of the Catholicos’ palace (a photo of the cathedral itself was shown before), new photos of the pillar and the baptismal font, Tamar’s tombstone and the gate with bulls’ heads, and two new stops: the frescoes and the throne of Catholicos Diasamidze.",
+    "ka": "სვეტიცხოველი: კათალიკოსის სასახლის სწორი ფოტო (ადრე თვით ტაძრის ფოტო იყო), ახალი ფოტოები სვეტზე და სანათლავზე, თამარის საფლავის ქვაზე და ხარის თავებიან კარიბჭეზე, ასევე ორი ახალი გაჩერება: ფრესკები და კათალიკოს დიასამიძის ტახტი."
+   },
+   {
+    "t": "fix",
+    "ru": "Исправления интерфейса и данных (27 ноября): карточки правителей, поиск, подстраницы и сервис-воркер, дубли записей реестра и улиц, переводы.",
+    "en": "Interface and data fixes (27 November): ruler cards, search, subpages and the service worker, duplicate register and street entries, translations.",
+    "ka": "ინტერფეისისა და მონაცემების შესწორებები (27 ნოემბერი): მმართველთა ბარათები, ძიება, ქვეგვერდები და სერვის-ვორქერი, რეესტრისა და ქუჩების დუბლირებული ჩანაწერები, თარგმანები."
+   },
+   {
+    "t": "new",
+    "ru": "Шесть новых событий из книг: описание Тбилиси ал-Мукаддаси (985), чума 1474–1475 годов, свидетельство Делапорта о городе (1768), грузинская конная дружина (1854), убийство ректора семинарии Чудецкого (1886) и первое празднование Дня солидарности рабочих (1899).",
+    "en": "Six new events from books: al-Muqaddasi's description of Tbilisi (985), the plague of 1474–1475, Delaporte's account of the city (1768), the Georgian mounted druzhina (1854), the murder of the seminary rector Chudetsky (1886) and the first marking of the Workers' Solidarity Day (1899).",
+    "ka": "ექვსი ახალი მოვლენა წიგნებიდან: ალ-მუკადასის მიერ თბილისის აღწერა (985), 1474–1475 წლების შავი ჭირი, დელაპორტის ცნობა ქალაქის შესახებ (1768), ცხენოსანი ქართული რაზმი (1854), სემინარიის რექტორ ჩუდეცკის მკვლელობა (1886) და მუშათა სოლიდარობის დღის პირველი აღნიშვნა (1899)."
+   },
+   {
+    "t": "new",
+    "ru": "Описания трёх мест из книги Т. Беридзе «История пригородов старого Тбилиси» (1977): Дидубе, Гаретубани и Навтлуги; в карточке места источником теперь может быть книга с указанием страниц.",
+    "en": "Descriptions of three places from T. Beridze's book History of the Suburbs of Old Tbilisi (1977): Didube, Garetubani and Navtlughi; the card of a place can now name a book with its pages as the source.",
+    "ka": "სამი ადგილის აღწერა თ. ბერიძის წიგნიდან „ძველი თბილისის გარეუბნების ისტორია“ (1977): დიდუბე, გარეთუბანი და ნავთლუღი; ადგილის ბარათზე წყაროდ ახლა შეიძლება წიგნი გვერდების მითითებით."
+   },
+   {
+    "t": "fix",
+    "ru": "Исправлен выделенный маркер на страницах экскурсий (он смещался от своей точки); плотные остановки внутри собора Светицховели раздвигаются веером на экскурсии и на основной карте; девять событий о Светицховели получили место на карте.",
+    "en": "Fixed the selected marker on the tour pages (it was shifted away from its point); the dense stops inside the Svetitskhoveli cathedral now fan out on the tour and on the main map; nine events about Svetitskhoveli now have a place on the map.",
+    "ka": "გასწორდა არჩეული მარკერი ექსკურსიის გვერდებზე (ის თავის წერტილს შორდებოდა); სვეტიცხოვლის ტაძრის შიგნით მჭიდროდ განლაგებული გაჩერებები ექსკურსიაზე და მთავარ რუკაზე ახლა მარაოსებურად იშლება; სვეტიცხოვლის შესახებ ცხრა მოვლენამ რუკაზე ადგილი მიიღო."
+   },
+   {
+    "t": "fix",
+    "ru": "Во время воспроизведения панель «Виды» теперь обновляет фотографии (не чаще раза в 0,8 с) и больше не бледнеет.",
+    "en": "During playback the Views panel now updates its photographs (at most once in 0.8 s) and no longer fades.",
+    "ka": "დაკვრის დროს პანელი „ხედები“ ახლა განაახლებს ფოტოებს (არაუმეტეს 0,8 წამში ერთხელ) და აღარ ფერმკრთალდება."
+   },
+   {
+    "t": "new",
+    "ru": "Старые названия 19 улиц из «Энциклопедии улиц, проспектов, площадей Тбилиси» (2008): например, улица Зубалашвили (Арсенальская, Судебная, Трибунала, Атарбекова), Сандро Инашвили, Лермонтова. Затем из той же книги добавлены прежние названия и годы ещё для 251 улицы и 101 новая карточка без линии на карте (переулки, тупики, подъёмы).",
+    "en": "Earlier names of 19 streets from the encyclopedia of the streets of Tbilisi (2008): for example Zubalashvili Street (Arsenal, Court, Tribunal, Atarbekov), Sandro Inashvili Street, Lermontov Street. The same book then gave earlier names and years for 251 more streets and 101 new cards without a line on the map (lanes, dead ends, rises).",
+    "ka": "19 ქუჩის ადრინდელი სახელები ენციკლოპედიიდან „თბილისი. ქუჩები, გამზირები, მოედნები“ (2008): მაგალითად, ზუბალაშვილების ქუჩა (არსენალის, სასამართლოს, ტრიბუნალის, ათარბეგოვის), სანდრო ინაშვილის ქუჩა, ლერმონტოვის ქუჩა. ამავე წიგნიდან ადრინდელი სახელები და წლები დაემატა კიდევ 251 ქუჩას, ასევე 101 ახალი ბარათი რუკაზე ხაზის გარეშე (შესახვევები, ჩიხები, აღმართები)."
+   }
+  ]
+ },
+ {
   "version": "1.9.12",
   "date": "2026-11-26",
   "items": [

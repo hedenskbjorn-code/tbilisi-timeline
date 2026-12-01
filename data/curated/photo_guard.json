@@ -1,0 +1,16 @@
+{
+  "note": "The guard of the photographs of the objects of the monuments layers (site/data/sculptures.json, plaques.json). Read by tools/photo_guard.py, tools/apply_photo_guard.py, tools/apply_monuments.py and tests/check_data.mjs (rules of tests/lib/photo_guard.mjs). Rules: (1) a photograph found only by the nearness of its geotag (the 'phn' flag) is never shown unless the pair (object, file) is in 'approved'; (2) a pair (object, file) in 'blocklist' is never shown; (3) a file whose title carries a word of 'deny_title_patterns' is not shown unless the pair is in 'approved' (a person has looked at the photograph and at the object). Created 2026-12-01 after the card of the Heroes Memorial showed a graffiti of the pedestrian underpass.",
+  "deny_title_patterns": [
+    "street.?art", "graffiti", "mural\\b", "underpass", "underground passage", "subway", "advert", "billboard", "poster", "sticker",
+    "protest", "selfie", "\\bcars?\\b", "traffic", "parking", "\\bbus\\b", "marshrutka", "supermarket", "\\bshop\\b", "\\bmarket\\b",
+    "restaurant", "\\bcafe\\b", "\\bmenu\\b", "screenshot", "\\blogo\\b", "banner", "flag of"
+  ],
+  "approved": [
+    {"id": "OSM_n9673078309", "file": "File:Underpass Gallery Baratashvili Bridge, img 1.jpg", "basis": "the object is the street-art underpass gallery itself (Commons description: 'Street underpass gallery in the junction of Nikoloz Baratashvili Bridge and Kosta Khetagurov Street'; geotag 41.69699, 44.80977)", "by": "assistant, from the Commons metadata", "date": "2026-12-01"},
+    {"id": "OSM_n12208545941", "file": "File:A Berlin Wall segment in Europe Square, Tbilisi, overwritten by protesters. July 2023.jpg", "basis": "the object is the Berlin Wall fragment in Europe Square; the title names it", "by": "assistant, from the title", "date": "2026-12-01"}
+  ],
+  "blocklist": [
+    {"id": "OSM_w595516357", "file": "File:Tbilisi street art 2 (UG-GE, 2018).jpg", "why": "graffiti in the pedestrian underpass of Heroes Square, not the Heroes Memorial (Commons description 'Tbilisi street art, underground passage on Heroes Square', categories 'Graffiti in Tbilisi', 'Heroes' Square pedestrian underpass (Tbilisi)')", "by": "assistant, from the Commons metadata", "date": "2026-12-01"},
+    {"id": "OSM_w215374006", "file": "File:Bus ^37 - panoramio.jpg", "why": "a photograph of bus no. 37 at Tbilisi Airport (Commons description 'Bus #37', category '2011 at Tbilisi International Airport'), not of the relief 'International Friendship'", "by": "assistant, from the Commons metadata", "date": "2026-12-01"}
+  ]
+}

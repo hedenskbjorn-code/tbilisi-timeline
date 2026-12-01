@@ -330,7 +330,7 @@ def main() -> int:
     # 10. Mtskheta & Armazi walking tour objects (lazy layer)
     MT_FROM = {
         "svet_wall": 1010, "svet_cathedral": 1010, "svet_pillar": 330, "svet_tombs": 401,
-        "svet_sepulchre": 1301, "svet_palace": 1001, "antiokia": 301, "samtavro_monastery": 330,
+        "svet_sepulchre": 1301, "svet_frescoes": 1201, "svet_throne": 1601, "svet_palace": 1001, "antiokia": 301, "samtavro_monastery": 330,
         "samtavro_necropolis": 100, "bebristsikhe": 801, "pompey_bridge": 100, "armaziskhevi": 100,
         "armazi_monastery": 1178, "armazi_fortress": 1201, "bagineti": 100,
         "bagineti_queens_bath": 100, "bagineti_kings_bath": 100, "bagineti_six_apsed_temple": 100,

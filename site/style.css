@@ -479,6 +479,7 @@ body:has(#timebar.min) #yearchip { display:none !important; }          /* the fo
 /* the panels with the content are drawn a moment after the year changes: while they wait (and while the playback runs) they are shown paler */
 #side, #views, #filters { transition:opacity .25s; }
 body.stale #side, body.stale #views { opacity:.55; }
+body.playing #views { opacity:1; }          /* the panel "Views" is drawn during the playback (at most once in 0.8 s), so it is not shown paler */
 @media (prefers-reduced-motion: reduce) { #side, #views, #filters { transition:none; } }
 /* the sections of the left panel */
 #side details.sec { margin:6px 0 0; border-top:1px solid color-mix(in srgb, var(--fg, #222) 14%, transparent); padding-top:2px; }

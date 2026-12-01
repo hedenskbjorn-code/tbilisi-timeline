@@ -26,7 +26,7 @@
       kinds: {
         cathedral: "Собор", monastery: "Монастырь", church: "Церковь", shrine: "Святыня",
         necropolis: "Некрополь / усыпальница", chapel: "Часовня", palace: "Дворец",
-        fortress: "Крепость", bridge: "Мост", bath: "Античная баня", temple: "Храм", cellar: "Винный погреб (марани)"
+        fortress: "Крепость", bridge: "Мост", bath: "Античная баня", temple: "Храм", cellar: "Винный погреб (марани)", fresco: "Фрески", throne: "Престол"
       },
       done: "Осмотрено", onMap: "Показать на карте", dir: "Путь сюда (Google Карты)", sources: "Источники",
       regSrc: "Реестр культурного наследия Грузии", start: (p) => `Старт: ${p.start.name.ru}`,
@@ -50,7 +50,7 @@
       kinds: {
         cathedral: "Cathedral", monastery: "Monastery", church: "Church", shrine: "Shrine",
         necropolis: "Necropolis / royal tombs", chapel: "Chapel", palace: "Palace",
-        fortress: "Fortress", bridge: "Bridge", bath: "Roman bathhouse", temple: "Temple", cellar: "Wine cellar (marani)"
+        fortress: "Fortress", bridge: "Bridge", bath: "Roman bathhouse", temple: "Temple", cellar: "Wine cellar (marani)", fresco: "Frescoes", throne: "Throne"
       },
       done: "Visited", onMap: "Show on the map", dir: "Directions (Google Maps)", sources: "Sources",
       regSrc: "Heritage register of Georgia", start: (p) => `Start: ${p.start.name.en}`,
@@ -74,7 +74,7 @@
       kinds: {
         cathedral: "ტაძარი", monastery: "მონასტერი", church: "ეკლესია", shrine: "სიწმინდე",
         necropolis: "სამაროვანი / საძვალე", chapel: "სამლოცველო", palace: "სასახლე",
-        fortress: "ციხესიმაგრე", bridge: "ხიდი", bath: "ანტიკური აბანო", temple: "ტაძარი", cellar: "მარანი"
+        fortress: "ციხესიმაგრე", bridge: "ხიდი", bath: "ანტიკური აბანო", temple: "ტაძარი", cellar: "მარანი", fresco: "ფრესკები", throne: "ტახტი"
       },
       done: "ნანახია", onMap: "რუკაზე ჩვენება", dir: "გზა აქეთკენ (Google Maps)", sources: "წყაროები",
       regSrc: "საქართველოს კულტურული მემკვიდრეობის რეესტრი", start: (p) => `სტარტი: ${p.start.name.ka}`,
@@ -251,6 +251,30 @@
       markers[s.n] = new maplibregl.Marker({ element: m }).setLngLat([s.lon, s.lat]).addTo(map);
       m.setAttribute("aria-label", s.n + ". " + L3(s.name));
     }
+    fanMarkers();
+  }
+
+  // Stops that lie on top of each other on the screen (the interior of a building: 3-12 m apart) are fanned out in a circle around their common centre while the map is zoomed in (from zoom 16):
+  // only the markers move, the positions in the data and the route stay; the offsets are counted again at every change of the zoom
+  function fanMarkers() {
+    if (!map || !part) return;
+    const ms = part.stops.filter((s) => markers[s.n]);
+    for (const s of ms) markers[s.n].setOffset([0, 0]);
+    if (map.getZoom() < 16) return;
+    const pts = ms.map((s) => ({ s, p: map.project([s.lon, s.lat]) }));
+    const grp = pts.map((_, i) => i), find = (i) => (grp[i] === i ? i : (grp[i] = find(grp[i])));
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i].p.x - pts[j].p.x, pts[i].p.y - pts[j].p.y) < 28) grp[find(j)] = find(i);
+    const by = {};
+    pts.forEach((o, i) => (by[find(i)] = by[find(i)] || []).push(o));
+    for (const g of Object.values(by)) {
+      if (g.length < 2) continue;
+      const cx = g.reduce((a, o) => a + o.p.x, 0) / g.length, cy = g.reduce((a, o) => a + o.p.y, 0) / g.length;
+      const r = Math.max(18, 15 / Math.sin(Math.PI / g.length));
+      g.sort((a, b) => a.s.n - b.s.n).forEach((o, k) => {
+        const a = -Math.PI / 2 + (2 * Math.PI * k) / g.length;
+        markers[o.s.n].setOffset([cx + r * Math.cos(a) - o.p.x, cy + r * Math.sin(a) - o.p.y]);
+      });
+    }
   }
 
   const partBounds = () => { const c = part.route.coords, b = new maplibregl.LngLatBounds(c[0], c[0]); for (const p of c) b.extend(p); return b; };
@@ -274,6 +298,7 @@
     map.on("error", (e) => { if (fell || map.isStyleLoaded() || (e && e.sourceId)) return; fell = true; map.setStyle(BG_STYLE); });
     map.on("style.load", addRoute);
     map.on("load", () => { addRoute(); $("loading").hidden = true; });
+    map.on("zoom", fanMarkers);
     addMarkers();
   }
 

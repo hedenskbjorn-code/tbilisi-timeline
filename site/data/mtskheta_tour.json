@@ -716,7 +716,7 @@
           "leg_m": 0,
           "leg_min": 0,
           "kind": "monastery",
-          "ph": "File:Svetitskhoveli Cathedral.Wall.jpg",
+          "ph": "File:Svetitskhoveli Cathedral.Wall.jpg|File:Svetitskhoveli Cathedral.Wall.Gate with Bulls' heads.jpg",
           "name": {
             "ru": "Крепостная ограда и надвратная башня Светицховели",
             "en": "Fortress wall & gatehouse of Svetitskhoveli",
@@ -801,14 +801,15 @@
             "ka": "IV ს. / XVII ს."
           },
           "desc": {
-            "ru": "Каменная сень (XVII в., росписи Г. Гулджаварашвили) над Животворящим Столпом и местом погребения Хитона Господня; рядом у стены — древняя каменная купель IV века и раскрытый археологами фундамент базилики V века.",
-            "en": "The 17th-century stone canopy (frescoed by G. Guldzhavarashvili) over the Living Pillar and burial spot of Christ’s Tunic; nearby stand the 4th-century stone baptismal font and exposed 5th-century basilica foundations.",
-            "ka": "XVII ს. ქვის კარავი (მხატვრობა გ. გულჯავარაშვილისა) სვეტიცხოვლისა და უფლის კვართის ადგილზე; იქვეა IV საუკუნის ქვის სანათლავი და V ს. ბაზილიკის გათხრილი საძირკველი."
+            "ru": "Каменная сень (XVII в., росписи Г. Гулджаварашвили) над Животворящим Столпом и местом погребения Хитона Господня; рядом у стены — древняя каменная купель IV века и раскрытый археологами фундамент базилики V века. Здесь же отмечена могила Сидонии.",
+            "en": "The 17th-century stone canopy (frescoed by G. Guldzhavarashvili) over the Living Pillar and burial spot of Christ’s Tunic; nearby stand the 4th-century stone baptismal font and exposed 5th-century basilica foundations. Sidonia’s grave is also marked here.",
+            "ka": "XVII ს. ქვის კარავი (მხატვრობა გ. გულჯავარაშვილისა) სვეტიცხოვლისა და უფლის კვართის ადგილზე; იქვეა IV საუკუნის ქვის სანათლავი და V ს. ბაზილიკის გათხრილი საძირკველი. აქვე აღნიშნულია სიდონიას საფლავი."
           },
           "src": [
             "https://www.pravenc.ru/text/2662044.html",
             "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral"
-          ]
+          ],
+          "ph": "File:Mtskheta-Svetitskhoveli-Kirche-60-Ciborium ueber Sidonia-Grab-2019-gje.jpg|File:Svetitskhoveli Cathedral.Baptistery.jpg|File:Svetitskhoveli Cathedral Sidonia.jpg"
         },
         {
           "n": 4,
@@ -834,15 +835,15 @@
             "ka": "V–XIX სს."
           },
           "desc": {
-            "ru": "Главная царская усыпальница Грузии: гробницы Вахтанга Горгасали (перед свечной башенкой), Давида VII Улу (1271), Георгия VIII, Луарсаба I, царя Ираклия II (с мечом и щитом, 1798) и последнего царя Георгия XII (1801).",
-            "en": "Georgia’s main royal necropolis: tombs of Vakhtang Gorgasali, David VII Ulu (1271), George VIII, Luarsab I, King Erekle II (carved with sword and shield, 1798), and the last king George XII (1801).",
-            "ka": "საქართველოს მეფეთა მთავარი საძვალე: ვახტანგ გორგასლის, დავით VII ულუს (1271), გიორგი VIII-ის, ლუარსაბ I-ის, ერეკლე II-ის (ხმლითა და ფარით, 1798) და ბოლო მეფის გიორგი XII-ის (1801) საფლავები."
+            "ru": "Главная царская усыпальница Грузии: гробницы Вахтанга Горгасали (перед свечной башенкой), Давида VII Улу (1271), Георгия VIII, Луарсаба I, царя Ираклия II (с мечом и щитом, 1798) и последнего царя Георгия XII (1801). Рядом с ними — надгробие Тамар, первой жены Георгия XI (1684), с надписью на грузинском и персидском языках.",
+            "en": "Georgia’s main royal necropolis: tombs of Vakhtang Gorgasali, David VII Ulu (1271), George VIII, Luarsab I, King Erekle II (carved with sword and shield, 1798), and the last king George XII (1801). Nearby is the tombstone of Tamar, the first wife of George XI (1684), with an inscription in Georgian and Persian.",
+            "ka": "საქართველოს მეფეთა მთავარი საძვალე: ვახტანგ გორგასლის, დავით VII ულუს (1271), გიორგი VIII-ის, ლუარსაბ I-ის, ერეკლე II-ის (ხმლითა და ფარით, 1798) და ბოლო მეფის გიორგი XII-ის (1801) საფლავები. მათ გვერდით არის გიორგი XI-ის პირველი მეუღლის, თამარის, საფლავის ქვა (1684) ქართული და სპარსული წარწერით."
           },
           "src": [
             "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral",
             "https://ka.wikipedia.org/wiki/%E1%83%A1%E1%83%95%E1%83%94%E1%83%A2%E1%83%98%E1%83%AA%E1%83%AE%E1%83%9D%E1%83%95%E1%83%94%E1%83%9A%E1%83%98"
           ],
-          "ph": "File:Svetitskhoveli, Tomb of Vakhtang I Gorgasali.jpg|File:Tomb of Heraclius II of Georgia in Mtskheta, Svetitskhoveli Cathedral.jpg"
+          "ph": "File:Svetitskhoveli, Tomb of Vakhtang I Gorgasali.jpg|File:Tomb of Heraclius II of Georgia in Mtskheta, Svetitskhoveli Cathedral.jpg|File:Svetitskhoveli, tomb of Tamar Bagration-Davitishvili.jpg"
         },
         {
           "n": 5,
@@ -880,14 +881,81 @@
         },
         {
           "n": 6,
+          "id": "svet_throne",
+          "lat": 41.84222,
+          "lon": 44.72098,
+          "leg_m": 15,
+          "leg_min": 1,
+          "kind": "throne",
+          "ph": "File:Telfer. Catholicos throne.JPG",
+          "name": {
+            "ru": "Престол католикоса Диасамидзе (внутри собора)",
+            "en": "Throne of Catholicos Diasamidze (inside)",
+            "ka": "კათალიკოს დიასამიძის ტახტი (ტაძარში)"
+          },
+          "address": {
+            "ru": "Южный неф Светицховели",
+            "en": "Southern aisle of Svetitskhoveli",
+            "ka": "სვეტიცხოვლის სამხრეთი ნავი"
+          },
+          "year": {
+            "ru": "XVII в.",
+            "en": "17th c.",
+            "ka": "XVII ს."
+          },
+          "desc": {
+            "ru": "Вторая по счёту конструкция вдоль колонн южного нефа, возведённая в XVII веке как престол католикоса Диасамидзе. Сегодня она не служит престолом: по нынешней традиции престол патриарха стоит в центре храма. На иллюстрации — рисунок из книги Дж. Б. Телфера (1876).",
+            "en": "The second structure along the columns of the southern aisle, built in the 17th century as the throne of Catholicos Diasamidze. It no longer serves this purpose: by current tradition the Patriarch’s throne stands at the centre of the church. The illustration is a drawing from the book by J. B. Telfer (1876).",
+            "ka": "სამხრეთი ნავის სვეტების გასწვრივ მეორე ნაგებობა, XVII საუკუნეში აგებული კათალიკოს დიასამიძის ტახტად. დღეს იგი ამ დანიშნულებით აღარ გამოიყენება: ახლანდელი ტრადიციით პატრიარქის ტახტი ტაძრის ცენტრში დგას. ილუსტრაციაზე ჯ. ბ. ტელფერის წიგნის (1876) ნახატია."
+          },
+          "src": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral",
+            "https://commons.wikimedia.org/wiki/File:Telfer._Catholicos_throne.JPG"
+          ]
+        },
+        {
+          "n": 7,
+          "id": "svet_frescoes",
+          "lat": 41.842298,
+          "lon": 44.721054,
+          "leg_m": 15,
+          "leg_min": 1,
+          "kind": "fresco",
+          "ph": "File:Fresco featuring the Zodiac in the Cathedral of the Living Pillar in Mtskheta, Georgia.jpg|File:Fresco depicting Constantine the Great and Helena. Cathedral of the Living Pillar in Mtskheta, Georgia.jpg",
+          "name": {
+            "ru": "Фрески Светицховели (внутри собора)",
+            "en": "Frescoes of Svetitskhoveli (inside)",
+            "ka": "სვეტიცხოვლის ფრესკები (ტაძარში)"
+          },
+          "address": {
+            "ru": "Внутри собора Светицховели",
+            "en": "Inside Svetitskhoveli Cathedral",
+            "ka": "სვეტიცხოვლის ტაძრის შიგნით"
+          },
+          "year": {
+            "ru": "XIII–XVII вв.",
+            "en": "13th–17th c.",
+            "ka": "XIII–XVII სს."
+          },
+          "desc": {
+            "ru": "Стены собора были сплошь покрыты средневековыми фресками; в 1830-х годах перед ожидавшимся визитом Николая I их забелили, а после реставрации уцелела часть росписей, среди них «Зверь Апокалипсиса» (XIII в.) и фигуры Зодиака. Сцены из жизни царя Мириана и царицы Наны и портреты императора Константина I и его матери Елены в XVII в. написал Г. Гулджаварашвили.",
+            "en": "The walls of the cathedral were once entirely covered with medieval frescoes; in the 1830s, ahead of an expected visit by Nicholas I, they were whitewashed, and after restoration part of the paintings survive, among them the 13th-century ‘Beast of the Apocalypse’ and the figures of the Zodiac. The scenes from the lives of King Mirian and Queen Nana and the portraits of Emperor Constantine I and his mother Helena were painted in the 17th century by G. Guldzhavarashvili.",
+            "ka": "ტაძრის კედლები ოდესღაც მთლიანად შუა საუკუნეების ფრესკებით იყო მოხატული; 1830-იან წლებში, ნიკოლოზ I-ის მოსალოდნელი ვიზიტის წინ, ისინი შეათეთრეს, ხოლო რესტავრაციის შემდეგ მოხატულობის ნაწილი გადარჩა, მათ შორის XIII საუკუნის „აპოკალიფსის მხეცი“ და ზოდიაქოს ფიგურები. მეფე მირიანისა და დედოფალ ნანას ცხოვრების სცენები და იმპერატორ კონსტანტინე I-ისა და მისი დედის, ელენეს, პორტრეტები XVII საუკუნეში გ. გულჯავარაშვილმა დახატა."
+          },
+          "src": [
+            "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral"
+          ]
+        },
+        {
+          "n": 8,
           "id": "svet_palace",
           "rid": 5095,
           "lat": 41.841951,
           "lon": 44.720475,
-          "leg_m": 30,
+          "leg_m": 62,
           "leg_min": 1,
           "kind": "palace",
-          "ph": "File:Svetitskhoveli (exterior) (2).jpg",
+          "ph": "File:Catholicos Melchizedek Palace at Svetitskhoveli Cathedral, Mtskheta, Georgia.jpg",
           "name": {
             "ru": "Дворец Католикоса Мелхиседека I (двор Светицховели)",
             "en": "Palace of Catholicos Melchizedek I (cathedral yard)",
@@ -914,7 +982,7 @@
           ]
         },
         {
-          "n": 7,
+          "n": 9,
           "id": "antiokia",
           "rid": 5058,
           "lat": 41.841303,
@@ -948,7 +1016,7 @@
           ]
         },
         {
-          "n": 8,
+          "n": 10,
           "id": "samtavro_monastery",
           "rid": 5091,
           "lat": 41.846446,
@@ -983,7 +1051,7 @@
           ]
         },
         {
-          "n": 9,
+          "n": 11,
           "id": "samtavro_necropolis",
           "lat": 41.851368,
           "lon": 44.718988,
@@ -1017,7 +1085,7 @@
           "ph": "File:Samtavros samarovani 1.jpg|File:Tomb 905.jpg"
         },
         {
-          "n": 10,
+          "n": 12,
           "id": "bebristsikhe",
           "rid": 8372,
           "lat": 41.85559,

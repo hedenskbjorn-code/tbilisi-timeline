@@ -26,6 +26,7 @@ def ph_title(u):
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from paths import CACHE, CURATED, require_file
+import photo_guard
 
 
 def main():
@@ -44,6 +45,7 @@ def main():
     labels = json.load(open(require_file(os.path.join(CACHE, "monument_labels.json"), "run tools/fetch_monument_labels.py"), encoding="utf-8"))
     gp = require_file(os.path.join(CURATED, "monument_photos_geo.json"), "curated coordinate-matched photos")
     geo = json.load(open(gp, encoding="utf-8"))
+    guard = photo_guard.load(require_file(os.path.join(CURATED, "photo_guard.json"), "curated guard of the photographs"))
     vp = require_file(os.path.join(CURATED, "monuments_verified.json"), "curated verified descriptions")           # the descriptions found by a search and checked by tools/verify_search.py (quotations stand on their pages)
     ver = {r["id"]: r for r in json.load(open(vp, encoding="utf-8"))["ok"]}
     out = {}
@@ -59,6 +61,8 @@ def main():
                 t = ver[x["id"]]["commons_file"].replace("_", " ")
             if not t and key == "monuments" and geo.get(x["id"]):                         # no file named by the table: the file found by coordinates (marked when only the nearness says that it is the monument)
                 t, near = geo[x["id"]]["title"], geo[x["id"]]["near"]
+            if t and photo_guard.rule_for(guard, x["id"], t, near):       # the guard of the photographs (data/curated/photo_guard.json): near-only, blocklisted and suspicious files are never shown
+                t, near = "", False
             if t and photos.get(t) and photos[t]["thumb"]:
                 ph[t] = {k: photos[t][k] for k in ("thumb", "page", "author", "license", "w", "h")}
             else:

@@ -123,5 +123,59 @@
    "pk": 1
   }
  ],
- "why_add": "six squares of OSM (data/raw/osm_extra/squares.json) that Gemini put into places.json by hand on 2026-11-24, outside the answer osm_names; kept here so that a rebuild does not lose them (apply_places_edits.py adds an item that is missing)"
+ "why_add": "six squares of OSM (data/raw/osm_extra/squares.json) that Gemini put into places.json by hand on 2026-11-24, outside the answer osm_names; kept here so that a rebuild does not lose them (apply_places_edits.py adds an item that is missing)",
+ "describe": {
+  "osm-n11373477981": {
+   "a": {
+    "ru": "Селение близ старого Тбилиси. В грузинских источниках местность Дидубе упоминается в связи со свадьбой царицы Тамар (XII в.); в 1740 году Теймураз II назначил моурава Дидубе, в 1764 году Ираклий II подтвердил эту грамоту; на плане 1884 года обозначены церковь Богородицы и кладбище.",
+    "en": "A village near old Tbilisi. Georgian sources mention the place Didube in connection with the wedding of Queen Tamar (12th c.); in 1740 Teimuraz II appointed a steward (mouravi) of Didube and in 1764 Erekle II confirmed the charter; the plan of 1884 shows the Church of the Mother of God and a cemetery.",
+    "ka": "ძველი თბილისის მახლობელი სოფელი. ქართულ წყაროებში ადგილი დიდუბე თამარ მეფის ქორწილთან დაკავშირებით იხსენიება (XII ს.); 1740 წელს თეიმურაზ II-მ დიდუბის მოურავად დანიშნა, 1764 წელს სიგელი ერეკლე II-მ დაამტკიცა; 1884 წლის გეგმაზე დატანილია ღვთისმშობლის ეკლესია და სასაფლაო."
+   },
+   "s": {
+    "u": "https://www.openstreetmap.org/node/11373477981",
+    "l": "ka",
+    "aq": "ჩვენ უკვე ვთქვით, რომ მეფე თეიმურაზ II 1740 წ. დიდუბის მოურავად ნიშნავს გურგენიძეს, აღნიშნულ სიგელს ხელმეორედ ამტკიცებს 1764 წ. მეფე ერეკლე II.",
+    "b": {
+     "ru": "Т. Беридзе, «История пригородов старого Тбилиси» (Тбилиси, 1977), PDF с. 6, 236, 245",
+     "en": "T. Beridze, History of the Suburbs of Old Tbilisi (Tbilisi, 1977), PDF pp. 6, 236, 245",
+     "ka": "თ. ბერიძე, „ძველი თბილისის გარეუბნების ისტორია“ (თბილისი, 1977), PDF გვ. 6, 236, 245"
+    }
+   }
+  },
+  "osm-n1665510952": {
+   "a": {
+    "ru": "Пригород старого Тбилиси на правом берегу Куры, примыкавший к городу с северо-запада. Как собственное название «Гаретубани» упоминается в грамоте XVI века; разорён османами в 1723 году и Ага-Мохаммад-ханом в 1795 году; после 1735 года заселён вновь; торговый центр — Растабазар, караван-сарай и лавки.",
+    "en": "A suburb of old Tbilisi on the right bank of the Kura, adjoining the city from the north-west. Garetubani is named in a 16th-century charter; the Ottomans ruined it in 1723 and Agha Mohammad Khan in 1795; resettled after 1735; trading centre: Rastabazar, a caravanserai and shops.",
+    "ka": "ძველი თბილისის გარეუბანი მტკვრის მარჯვენა ნაპირზე, რომელიც ქალაქს ჩრდილო-დასავლეთიდან ეკვროდა. „გარეთუბანი“ საკუთარ სახელად XVI საუკუნის სიგელში იხსენიება; ოსმალებმა 1723 წელს, აღა-მაჰმად ხანმა კი 1795 წელს ააოხრეს, 1735 წლის შემდეგ ხელახლა დასახლდა; სავაჭრო ცენტრი იყო რასტაბაზარი, ქარვასლა და დუქნები."
+   },
+   "s": {
+    "u": "https://www.openstreetmap.org/node/1665510952",
+    "l": "ka",
+    "aq": "1795 წ. აღა-მაჰმად ხანის შემოსევამ თბილისთან ერთად მისი გარეთუბანიც იმსხვერპლა",
+    "b": {
+     "ru": "Т. Беридзе, «История пригородов старого Тбилиси» (Тбилиси, 1977), PDF с. 43, 49, 53",
+     "en": "T. Beridze, History of the Suburbs of Old Tbilisi (Tbilisi, 1977), PDF pp. 43, 49, 53",
+     "ka": "თ. ბერიძე, „ძველი თბილისის გარეუბნების ისტორია“ (თბილისი, 1977), PDF გვ. 43, 49, 53"
+    }
+   }
+  },
+  "osm-n1665472307": {
+   "a": {
+    "ru": "Селение близ старого Тбилиси. По прошению князей Сумбатовых (документ 1802 года), около 25 лет назад царь Ираклий основал село Навтлуги для защиты города; по описанию сёл 1780 года в «крепости Ираклия» жили 62 семьи крепостных крестьян.",
+    "en": "A village near old Tbilisi. According to a petition of the Sumbatashvili (Sumbatov) princes (a document of 1802), King Erekle founded the village of Navtlughi about 25 years earlier to help defend the city; the 1780 survey of villages lists 62 households of serfs in “Erekle’s fortress”.",
+    "ka": "ძველი თბილისის მახლობელი სოფელი. თავად სუმბათაშვილების განცხადების მიხედვით (1802 წლის საბუთი), მეფე ერეკლემ ქალაქის დასაცავად ნავთლუღის სოფელი დაახლოებით 25 წლის წინ დააარსა; 1780 წლის სოფელთა აღწერის მიხედვით ერეკლეს ციხეში 62 კომლი ყმა გლეხი ცხოვრობდა."
+   },
+   "s": {
+    "u": "https://www.openstreetmap.org/node/1665472307",
+    "l": "ka",
+    "aq": "ოცდა ხუთი წელიწადი არის, რაც მეფემ ერეკლემ ნავთლუღის სოფელი (ა) შენა.",
+    "b": {
+     "ru": "Т. Беридзе, «История пригородов старого Тбилиси» (Тбилиси, 1977), PDF с. 151, 152",
+     "en": "T. Beridze, History of the Suburbs of Old Tbilisi (Tbilisi, 1977), PDF pp. 151, 152",
+     "ka": "თ. ბერიძე, „ძველი თბილისის გარეუბნების ისტორია“ (თბილისი, 1977), PDF გვ. 151, 152"
+    }
+   }
+  }
+ },
+ "why_describe": "Descriptions from the book of T. Beridze (1977) for places that only OpenStreetMap named (2026-12-01): tools/add_places_from_book.py checks the evidence, tools/apply_places_edits.py puts them into places.json (the item loses 'pk')"
 }

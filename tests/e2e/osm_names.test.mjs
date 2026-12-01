@@ -16,7 +16,19 @@ test.before(async () => {
 test.after(async () => { await page.ctx.close(); await browser.close(); server.srv.close(); });
 
 const PL = JSON.parse(fs.readFileSync(path.join(DATA, "places.json"), "utf8"));
-const OSMN = PL.items.filter((c) => c.id.startsWith("osm-"));
+const OSMN = PL.items.filter((c) => c.id.startsWith("osm-") && !c.s?.b);          // only OpenStreetMap names them
+const DESCRIBED = PL.items.filter((c) => c.id.startsWith("osm-") && c.s?.b);       // a description from a book (tools/add_places_from_book.py, "describe" of tools/places_edits.json)
+
+test("a place of OSM that a book describes: a description in three languages, the OSM object stays the source, the book and the pages are named, no pk", () => {
+  assert.ok(DESCRIBED.length >= 3, "described places: " + DESCRIBED.length);
+  for (const c of DESCRIBED) {
+    assert.ok(!c.pk, `${c.id}: a described place is not a bare OSM name`);
+    for (const l of ["ru", "en", "ka"]) assert.ok(c.a?.[l] && c.a[l].length <= 320, `${c.id}: a.${l}`);
+    assert.match(c.s.u, /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/, c.id);
+    assert.ok(c.s.aq && c.s.l === "ka", `${c.id}: a quotation of the book`);
+    for (const l of ["ru", "en", "ka"]) assert.match(c.s.b[l], /\d/, `${c.id}: s.b.${l} names a page`);
+  }
+});
 
 test("the data: about a hundred places, three kinds, the OSM object as the source, names in three languages in the right script, no description, no administrative district, inside the city", () => {
   assert.ok(OSMN.length >= 100, "places from the names of OSM: " + OSMN.length);
@@ -43,7 +55,7 @@ test("the layer draws them and the card of a bridge says the name, the kind and 
   await tick(page, "#showPlaces", true);
   await page.waitForFunction(() => window.TT_E2E.map.getSource("places"), null, { timeout: 20000 });
   const n = await page.evaluate(() => window.TT_E2E.map.getSource("places").serialize().data.features.filter((f) => String(f.properties.id).startsWith("osm-")).length);
-  assert.equal(n, OSMN.length, "every place of OSM is a point of the layer");
+  assert.equal(n, OSMN.length + DESCRIBED.length, "every place of OSM is a point of the layer");
   const c = OSMN.find((x) => x.k === "bridge");
   await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
   const pt = await page.evaluate(([c]) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: 17 }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, [c]);

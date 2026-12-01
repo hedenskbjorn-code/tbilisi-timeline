@@ -51,10 +51,20 @@ def main():
         if it["id"] in contours and not it.get("g"):
             it["g"] = contours[it["id"]]
             outlined += 1
+    described = 0                                                          # "describe": a description with a source (a book) for a place that only OpenStreetMap named (tools/add_places_from_book.py checks the evidence); the item loses "pk"
+    for it in keep:
+        d = ed.get("describe", {}).get(it["id"])
+        if d:
+            new = {k: v for k, v in it.items() if k != "pk"}
+            new["a"], new["s"] = d["a"], d["s"]
+            if new != it:
+                it.clear()
+                it.update(new)
+                described += 1
     doc["items"] = keep
-    if (dropped or moved or added or outlined) and not dry:
+    if (dropped or moved or added or outlined or described) and not dry:
         open(p, "wb").write(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-    print("dropped:", dropped, "| moved:", moved, "| added:", added, "| outlines given:", outlined, "| items now:", len(keep), "| dry-run:", dry)
+    print("dropped:", dropped, "| moved:", moved, "| added:", added, "| outlines given:", outlined, "| described:", described, "| items now:", len(keep), "| dry-run:", dry)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
+import { compileGuard, guardViolations } from "./lib/photo_guard.mjs";
 
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "site");
 const errors = [];
@@ -353,6 +354,11 @@ if (pop?.points) {
       if (c.s.eq?.u && !/^https:\/\/((ka|ru|en)\.(wikipedia|wiktionary)\.org|(www\.)?georgianencyclopedia\.ge|(www\.)?ena\.ge)\//.test(c.s.eq.u)) err(`${w}: the source of the etymology is not on an allowed site: ${c.s.eq.u}`);
       if (!c.e && c.s.eq) err(`${w}: a quote of the etymology without the etymology`);
       for (const x of c.s.eq?.more || []) if (!x.q || !/^https:\/\/((ka|ru|en)\.(wikipedia|wiktionary)\.org|(www\.)?georgianencyclopedia\.ge|(www\.)?ena\.ge)\//.test(x.u || "")) err(`${w}: a quote of a part of the name without a source on an allowed site`);
+      if (c.s?.b) {                                                                      // a book as a source of the description (tools/add_places_from_book.py): the title and the pages in three languages, a page is named
+        if (c.pk || !c.a) err(`${w}: a book source on an item without a description of its own`);
+        for (const l of ["ru", "en", "ka"]) if (!/\d/.test(c.s.b[l] || "")) err(`${w}: s.b.${l} is missing or names no page`);
+        for (const l of ["en", "ka"]) if (CY.test(c.s.b?.[l] || "")) err(`${w}: Cyrillic in s.b.${l}`);
+      }
     });
   }
 }
@@ -910,6 +916,22 @@ if (ev) {
             }
           }
         }
+      }
+    }
+  }
+}
+
+// ---- the guard of the photographs of objects (data/curated/photo_guard.json, rules: tests/lib/photo_guard.mjs, the same in tools/photo_guard.py) ----
+// A photograph found only by the nearness of its geotag, a rejected pair (object, file) and a file whose title names graffiti, protests, buses ... stop the deploy
+// unless a person approved the pair in "approved" (a missing photograph is better than a photograph of something else).
+{
+  const gp = path.join(SITE, "..", "data", "curated", "photo_guard.json");
+  if (!fs.existsSync(gp)) err("data/curated/photo_guard.json: missing (the guard of the photographs of objects)");
+  else {
+    const guard = compileGuard(JSON.parse(fs.readFileSync(gp, "utf8")));
+    for (const file of ["data/sculptures.json", "data/plaques.json"]) {
+      for (const v of guardViolations(data[file]?.items, guard)) {
+        err(`${file}: the photograph of ${v.id} is forbidden by the guard (${v.rule}): ${v.file} (see data/curated/photo_guard.json)`);
       }
     }
   }

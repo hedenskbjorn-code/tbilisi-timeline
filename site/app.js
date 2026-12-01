@@ -527,10 +527,18 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function flushPanels() { clearTimeout(panelTimer); panelTimer = 0; updatePanels(); }
   function schedulePanels() {
     if (!panelsDrawn) { panelsDrawn = true; flushPanels(); return; }          // the first drawing is at once
-    if (playing) { document.body.classList.add("stale"); return; }
+    if (playing) { document.body.classList.add("stale"); liveViews(); return; }
     document.body.classList.add("stale");
     clearTimeout(panelTimer);
     panelTimer = setTimeout(flushPanels, 300);
+  }
+  // the panel "Views" follows the playback too, but not at every step: at most once in 0.8 s (the set of tiles is rebuilt only when it changes, the tiles and their pictures are reused), the other panels wait for the stop
+  let viewsLiveAt = 0;
+  function liveViews() {
+    const now = performance.now();
+    if (now - viewsLiveAt < 800) return;
+    viewsLiveAt = now;
+    updateViews();
   }
 
   function updatePlanLine() {
@@ -3776,7 +3784,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // Mtskheta & Armazi stops (data/mtskheta_tour.json): loaded lazily on idle, search, deep link, or panning north
   const MT_FROM = {
     svet_wall: 1010, svet_cathedral: 1010, svet_pillar: 330, svet_tombs: 401,
-    svet_sepulchre: 1301, svet_palace: 1001, antiokia: 301, samtavro_monastery: 330,
+    svet_sepulchre: 1301, svet_frescoes: 1201, svet_throne: 1601, svet_palace: 1001, antiokia: 301, samtavro_monastery: 330,
     samtavro_necropolis: 100, bebristsikhe: 801, pompey_bridge: 100, armaziskhevi: 100,
     armazi_monastery: 1178, armazi_fortress: 1201, bagineti: 100,
     bagineti_queens_bath: 100, bagineti_kings_bath: 100, bagineti_six_apsed_temple: 100,
@@ -3795,7 +3803,42 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       return d;
     }).catch(() => { mtskhetaLoading = null; return null; });
   }
-  const MT_SACRED = new Set(["cathedral", "monastery", "church", "shrine", "chapel", "temple"]);
+  const MT_SACRED = new Set(["cathedral", "monastery", "church", "shrine", "chapel", "temple", "fresco", "throne"]);
+  // Stops that lie within 25 m of each other (the interior of the cathedral of Svetitskhoveli: 3-12 m apart) are fanned out in a circle around their centre from zoom 16: the icon and the label of each of them
+  // are moved by an offset that is counted again for the current zoom (updateMtFan, at every change of the zoom), so that the markers do not touch; the points in the data stay where they are
+  let mtGroups = null;
+  const mtGroupsOf = () => {
+    if (mtGroups) return mtGroups;
+    const stops = mtskhetaById ? [...mtskhetaById.values()] : [];
+    const m = (x, y) => Math.hypot((x.lat - y.lat) * 111320, (x.lon - y.lon) * 111320 * Math.cos(x.lat * Math.PI / 180));
+    const grp = stops.map((_, i) => i), find = (i) => (grp[i] === i ? i : (grp[i] = find(grp[i])));
+    for (let i = 0; i < stops.length; i++) for (let j = i + 1; j < stops.length; j++) if (m(stops[i], stops[j]) < 25) grp[find(j)] = find(i);
+    const by = {};
+    stops.forEach((s, i) => (by[find(i)] = by[find(i)] || []).push(s));
+    return (mtGroups = Object.values(by).filter((g) => g.length >= 2));
+  };
+  const MT_ICON0 = ["literal", [0, 0]], MT_TEXT0 = ["literal", [0, 1.2]];
+  function updateMtFan() {
+    if (!map || !map.getLayer("mt-pt")) return;
+    const z = map.getZoom(), icon = [], text = [];
+    if (z >= 16) {
+      const size = z >= 17 ? 1.32 : 0.92 + (0.4 * (z - 11)) / 6;                    // the icon-size of the layer: the offset of an icon is scaled by it
+      for (const g of mtGroupsOf()) {
+        const lat0 = g.reduce((a, s) => a + s.lat, 0) / g.length, lon0 = g.reduce((a, s) => a + s.lon, 0) / g.length;
+        const mpp = (78271.517 * Math.cos((lat0 * Math.PI) / 180)) / Math.pow(2, z);   // metres per pixel
+        const own = g.map((s) => ({ s, x: ((s.lon - lon0) * 111320 * Math.cos((lat0 * Math.PI) / 180)) / mpp, y: (-(s.lat - lat0) * 111320) / mpp }));
+        own.sort((p, q) => Math.atan2(p.y, p.x) - Math.atan2(q.y, q.x));            // the order around the circle follows the real order around the centre
+        const r = Math.max(22, 17 / Math.sin(Math.PI / g.length));
+        own.forEach((o, k) => {
+          const a = -Math.PI / 2 + (2 * Math.PI * k) / g.length, dx = r * Math.cos(a) - o.x, dy = r * Math.sin(a) - o.y;
+          icon.push(o.s.id, ["literal", [+(dx / size).toFixed(1), +(dy / size).toFixed(1)]]);
+          text.push(o.s.id, ["literal", [+(dx / 12).toFixed(2), +(dy / 12 + 1.2).toFixed(2)]]);
+        });
+      }
+    }
+    map.setLayoutProperty("mt-pt", "icon-offset", icon.length ? ["match", ["get", "id"], ...icon, MT_ICON0] : MT_ICON0);
+    map.setLayoutProperty("mt-lb", "text-offset", text.length ? ["match", ["get", "id"], ...text, MT_TEXT0] : MT_TEXT0);
+  }
   const mtFeats = () => (mtskhetaById ? [...mtskhetaById.values()] : []).map((s) => ({
     type: "Feature",
     geometry: { type: "Point", coordinates: [s.lon, s.lat] },
@@ -3818,6 +3861,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     });
     map.on("mouseenter", "mt-pt", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "mt-pt", () => { map.getCanvas().style.cursor = ""; });
+    map.on("zoom", updateMtFan);
+    updateMtFan();
     updateMtskheta();
   }
   function updateMtskheta() {
@@ -3971,7 +4016,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (c.wp) links.push([c.wp, new URL(c.wp).hostname.split(".")[0]]);                  // the article that the OSM tag names (a link only)
     links.forEach(([u, l], i) => { if (i) s.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = srcLabel(u, l); s.appendChild(a); });
     if (c.s.eq && c.s.eq.p) s.appendChild(document.createTextNode("; " + PU("enc") + " " + c.s.eq.p));
-    if (!links.length) s.remove();
+    if (c.s.b) s.appendChild(document.createTextNode((links.length ? "; " : "") + (c.s.b[lang] || c.s.b.en)));   // a book as a source of the description (no link): the title and the pages in the language of the page
+    if (!links.length && !c.s.b) s.remove();
     actions(el, () => openInfo((body) => {
       infoLine(body, placeName(c) + ":");
       if (c.a) infoLine(body, PU("quote") + " (" + c.s.l + "): “" + c.s.aq + "”", "small");

@@ -1,6 +1,6 @@
 {
  "updated": "2026-11-20",
- "events": 367,
+ "events": 374,
  "books": [
   {
    "id": "istoria2012",
@@ -402,14 +402,14 @@
   {
    "host": "en.wikipedia.org",
    "name": "Wikipedia (en)",
-   "pages": 82,
-   "events": 134
+   "pages": 83,
+   "events": 135
   },
   {
    "host": "ru.wikipedia.org",
    "name": "Wikipedia (ru)",
-   "pages": 37,
-   "events": 105
+   "pages": 38,
+   "events": 106
   },
   {
    "host": "ka.wikipedia.org",
@@ -528,6 +528,12 @@
   {
    "host": "fr.wikipedia.org",
    "name": "Wikipedia (fr)",
+   "pages": 1,
+   "events": 1
+  },
+  {
+   "host": "commons.wikimedia.org",
+   "name": "Wikimedia Commons",
    "pages": 1,
    "events": 1
   },
