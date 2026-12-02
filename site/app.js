@@ -1112,9 +1112,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     $("imReport").textContent = t().fbPopup;
     $("infoModal").classList.toggle("sheet", !!sheet);          // an event with a place: a sheet at the bottom, the map and the pin stay in sight
     $("infoModal").hidden = false;
+    const box = $("infoModal").querySelector(".modalbox");
+    if (box) box.scrollTop = 0;
+    body.scrollTop = 0;
     if (!sheet) {
       const f = [...$("infoModal").querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
-      if (f.length) f[0].focus();
+      if (f.length) f[0].focus({ preventScroll: true });
     }
   }
   function closeInfo() { ++infoToken; reopenInfo = null; try { const u = new URL(location.href); if (/^st:/.test(u.searchParams.get("o") || "")) { u.searchParams.delete("o"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {} const was = !$("infoModal").hidden; $("infoModal").hidden = true; if (evMarker) { evMarker.remove(); evMarker = null; } if (was) { giveFocusBack(infoFocus); infoFocus = null; } }
@@ -1789,7 +1792,16 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       const old = former.find((f) => f.to.length && year < Math.min(...f.to) && (f.from == null || year >= f.from));
       if (old) { h3.textContent = old.n[lang] || old.n.en; add((MU.now ? MU.now[lang] || MU.now.en : "now") + ": " + nowName, "small"); }
     }
+    const st = (p.kind === "avenue" || p.kind === "road") && stNames ? stNames.find((s) => (s.geom || s.now.en) === p.name_en) : null;
+    const stNow = st ? (st.now[lang] || st.now.en) : nowName;
+    if (st) h3.textContent = stNow;
+    const stIv = st && st.iv.find((x) => year >= x[0] && year < x[1] && x[2]);
+    if (stIv) { h3.textContent = pickName(stIv[2]); add((lang === "ru" ? "сейчас" : lang === "ka" ? "ახლა" : "now") + ": " + stNow, "small"); }
     add((L.trKinds[p.kind] || p.kind) + " · " + L.trPeriod(+p.y0, +p.y1, +p.y2, +p.y3));
+    if (st) {
+      for (const iv of st.iv) if (iv[2]) add("• " + iv[0] + "–" + (iv[1] >= 9999 ? "" : iv[1]) + " · " + pickName(iv[2]), "small");
+      if (st.undated && st.undated.length) add(L.stUndated + ": " + st.undated.map((u) => pickName(u)).join("; "), "small");
+    }
     if (p.r62) add(L.trRoutes62 + ": " + p.r62);                       // the numbers of the routes that name the street in the list of 1962 / 1986
     if (p.r86) add(L.trRoutes86 + ": " + p.r86);
     let srcs = [];
@@ -1812,7 +1824,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       d.appendChild(a); el.appendChild(d);
     }
     const linkLine = (body, u) => { const d = infoLine(body, "", "small"), a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURI(u); d.appendChild(a); };
-    actions(el, () => openInfo((body) => {
+    const openMore = st ? () => showStreetCard(st) : () => openInfo((body) => {
       if (p.note) infoLine(body, p.note);
       for (const f of projRows) { infoLine(body, (f.n[lang] || f.n.en) + ":"); if (f.src.u) linkLine(body, f.src.u); else infoLine(body, U("enc") + " " + f.src.p, "small"); }
       for (const f of former) {                                    // the sources of the former names: the encyclopedia with the page (text) or the page of a site (link)
@@ -1825,7 +1837,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (srcs.length) infoLine(body, "Wikipedia:");
       srcs.forEach((u) => { const d = document.createElement("div"); d.className = "small"; const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURIComponent(u); d.appendChild(a); body.appendChild(d); });
       infoLine(body, "OpenStreetMap contributors (ODbL): geometry");
-    }), { id: p.id, name: p.name_en, reg: "-", link: p.kind === "metro_station" ? "ms:" + p.id : "" });
+    });
+    actions(el, openMore, { id: p.id, name: p.name_en, reg: "-", link: st ? "st:" + (st.geom || st.now.en) : p.kind === "metro_station" ? "ms:" + p.id : "" });
     showPopup("300px", lngLat, el);
   }
 
