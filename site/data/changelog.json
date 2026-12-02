@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.9.15",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Мета-теги превью ссылки (Open Graph и описание страницы) переведены на английский язык.",
+    "en": "Link preview metadata (Open Graph tags and page description) switched to English.",
+    "ka": "ბმულის წინასწარი ნახვის მეტა-ტეგები (Open Graph და გვერდის აღწერა) გადაყვანილია ინგლისურ ენაზე."
+   }
+  ]
+ },
+ {
   "version": "1.9.14",
   "date": "2026-12-02",
   "items": [
