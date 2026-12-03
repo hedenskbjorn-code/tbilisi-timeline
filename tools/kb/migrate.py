@@ -27,8 +27,19 @@ def m_2_1(con):
     con.execute("CREATE INDEX IF NOT EXISTS idx_claim_vis ON claim(visibility)")
 
 
+def m_2_2(con):
+    for col in ("raw_json", "raw_path"):
+        if not has_col(con, "entity", col):
+            con.execute(f"ALTER TABLE entity ADD COLUMN {col} TEXT")
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS layer_skeleton (source_file TEXT PRIMARY KEY, skeleton_json TEXT NOT NULL, "
+        "fmt_json TEXT, orig_bytes INTEGER NOT NULL, orig_sha256 TEXT NOT NULL)"
+    )
+
+
 MIGRATIONS = [
     ("2.1", "visibility (public|private) on entity and claim", m_2_1),
+    ("2.2", "entity.raw_json/raw_path and layer_skeleton (lossless layer roundtrip)", m_2_2),
 ]
 
 

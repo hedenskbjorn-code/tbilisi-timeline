@@ -16,10 +16,15 @@ import sys
 import subprocess
 import urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -P does not add it
+import layerio  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SITE_DATA = os.path.join(ROOT, "site", "data")
 SCHEMA_PATH = os.path.join(os.path.dirname(__file__), "schema.sql")
 DB_PATH = os.path.join(ROOT, "data", "db", "knowledge.sqlite")
+if "--out" in sys.argv:  # build somewhere else (e.g. a scratch file) without touching the live DB
+    DB_PATH = os.path.abspath(sys.argv[sys.argv.index("--out") + 1])
 LANGS = ("ka", "ru", "en")
 
 
@@ -104,6 +109,8 @@ class KBBuilder:
         sort_order=0,
         extra=None,
         geom=None,
+        node=None,
+        path=None,
     ):
         base_id = f"{code}/{entity_type}:{local_id}"
         eid = base_id
@@ -116,8 +123,8 @@ class KBBuilder:
             """INSERT INTO entity(
                 id, entity_type, source_file, local_id, region_id, kind,
                 lat, lon, year_from, year_to, year_kind, status, sort_order,
-                extra_json, geom_json
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                extra_json, geom_json, raw_json, raw_path
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 eid,
                 entity_type,
@@ -134,6 +141,8 @@ class KBBuilder:
                 sort_order,
                 json.dumps(extra, ensure_ascii=False, separators=(",", ":")) if extra is not None else None,
                 json.dumps(geom, ensure_ascii=False, separators=(",", ":")) if geom is not None else None,
+                json.dumps(node, ensure_ascii=False, separators=(",", ":")) if node is not None else None,
+                json.dumps(path, separators=(",", ":")) if path is not None else None,
             ),
         )
         if lon is not None and lat is not None:
@@ -400,6 +409,7 @@ def import_places(kb):
             sort_order=idx,
             extra={k: v for k, v in it.items() if k in ("pk", "ne", "ph", "phn")},
             geom=it.get("g"),
+            node=it, path=["items", idx],
         )
         kb.add_lang_claims(eid, "name_official", it.get("n"), source_id=src_id)
         if it.get("a"):
@@ -437,6 +447,7 @@ def import_monuments(kb):
             year_kind=p.get("prec") or "exact",
             sort_order=idx,
             extra={k: p.get(k) for k in ("reg", "nat", "ruin", "src", "ym", "ye") if k in p},
+            node=feat, path=["features", idx],
         )
         if p.get("name"):
             kb.add_claim(eid, "name_official", p["name"], lang="ka", source_id=reg_src)
@@ -451,6 +462,7 @@ def import_curated_list(kb, filename, entity_type, items_key="items"):
     if not d:
         return
     seq = d if isinstance(d, list) else d.get(items_key, d.get("features", []))
+    seq_path = [] if isinstance(d, list) else [items_key if items_key in d else "features"]
     for idx, it in enumerate(seq):
         is_feat = isinstance(it, dict) and it.get("type") == "Feature"
         p = it.get("properties", {}) if is_feat else it
@@ -470,6 +482,7 @@ def import_curated_list(kb, filename, entity_type, items_key="items"):
             year_to=p.get("y1") or p.get("lost") or p.get("gone"),
             sort_order=idx,
             geom=geom if is_feat and geom and geom.get("type") != "Point" else None,
+            node=it, path=seq_path + [idx],
         )
         # Names
         if isinstance(p.get("n"), dict):
@@ -508,6 +521,7 @@ def import_events(kb, filename, entity_type):
             year_from=ev.get("y"),
             year_to=ev.get("y2"),
             sort_order=idx,
+            node=ev, path=["events", idx],
         )
         srcs = ev.get("src") or []
         src_id = kb.add_source(srcs[0], kind="web") if isinstance(srcs, list) and srcs else (kb.add_source(srcs, kind="web") if isinstance(srcs, str) else None)
@@ -530,6 +544,7 @@ def import_rulers(kb):
             year_from=st.get("from"),
             year_to=st.get("to"),
             sort_order=idx,
+            node=st, path=["states", idx],
         )
         kb.add_lang_claims(eid, "name_official", st.get("name"))
         kb.add_lang_claims(eid, "status_text", st.get("form"))
@@ -544,6 +559,7 @@ def import_rulers(kb):
             year_from=r.get("from"),
             year_to=r.get("to"),
             sort_order=idx,
+            node=r, path=["rulers", idx],
         )
         kb.add_lang_claims(eid, "name_official", r.get("name"))
         kb.add_lang_claims(eid, "title", r.get("title"))
@@ -561,6 +577,7 @@ def import_views(kb):
             kind="view",
             year_from=v.get("year"),
             sort_order=idx,
+            node=v, path=[idx],
         )
         src_id = kb.add_source(v.get("src"), kind="commons")
         kb.add_lang_claims(eid, "name_official", v.get("title"), source_id=src_id)
@@ -576,7 +593,8 @@ def import_tours(kb):
         if not d:
             continue
         for p_idx, part in enumerate(d.get("parts", [])):
-            tid = kb.add_entity("tour", fn, part.get("id") or p_idx, kind=fn.replace(".json", ""), sort_order=p_idx)
+            tid = kb.add_entity("tour", fn, part.get("id") or p_idx, kind=fn.replace(".json", ""), sort_order=p_idx,
+                               node=part, path=["parts", p_idx])
             kb.add_lang_claims(tid, "name_official", part.get("title"))
             for s_idx, stop in enumerate(part.get("stops", [])):
                 sid = kb.add_entity(
@@ -604,6 +622,7 @@ def import_changelog(kb):
             kind="release",
             sort_order=idx,
             extra={"date": rel.get("date")},
+            node=rel, path=[idx],
         )
         for i_idx, it in enumerate(rel.get("items", [])):
             kb.add_lang_claims(eid, f"changelog_{it.get('t', 'item')}", it, group_idx=i_idx)
@@ -639,6 +658,24 @@ def import_ui_i18n(kb):
             )
 
 
+def build_skeletons(kb):
+    """For every layer file with raw records: the file with each record replaced by {"$kb": id}, plus its format."""
+    files = [r[0] for r in kb.c.execute("SELECT DISTINCT source_file FROM entity WHERE raw_path IS NOT NULL ORDER BY 1")]
+    for fn in files:
+        with open(os.path.join(SITE_DATA, fn), "rb") as f:
+            raw = f.read()
+        obj, fmt = layerio.sniff(raw)
+        for eid, path in kb.c.execute(
+            "SELECT id, raw_path FROM entity WHERE source_file=? AND raw_path IS NOT NULL ORDER BY rowid_", (fn,)
+        ).fetchall():
+            layerio.set_path(obj, json.loads(path), {"$kb": eid})
+        kb.c.execute(
+            "INSERT INTO layer_skeleton(source_file, skeleton_json, fmt_json, orig_bytes, orig_sha256) VALUES (?,?,?,?,?)",
+            (fn, json.dumps(obj, ensure_ascii=False, separators=(",", ":")),
+             json.dumps(fmt, separators=(",", ":")) if fmt else None, len(raw), layerio.sha256(raw)),
+        )
+
+
 def guard_existing_db():
     """Refuse to wipe a DB that already holds data which does not come from the JSON import."""
     if not os.path.exists(DB_PATH) or "--force-rebuild" in sys.argv:
@@ -670,7 +707,7 @@ def main():
         with open(SCHEMA_PATH, encoding="utf-8") as f:
             con.executescript(f.read())
         kb = KBBuilder(con)
-        kb.set_meta("schema_version", "2.1")
+        kb.set_meta("schema_version", "2.2")
         kb.set_meta("built_at", datetime.datetime.now(datetime.timezone.utc).isoformat())
         kb.set_meta("source_commit", git_head())
 
@@ -696,6 +733,7 @@ def main():
         import_tours(kb)
         import_changelog(kb)
         import_ui_i18n(kb)
+        build_skeletons(kb)
 
         con.commit()
     finally:

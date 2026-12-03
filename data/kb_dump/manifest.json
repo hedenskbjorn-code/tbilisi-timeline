@@ -8,7 +8,11 @@
   },
   "entity": {
    "rows": 8178,
-   "sha256": "9b4dfd175acf1a36a43b2936a824124f22035b4dcb758299baa5e08f1024d6ae"
+   "sha256": "5757121c2b63f723966bb40c7287009e07af15cd359d6c3f54790fd84e0f21be"
+  },
+  "layer_skeleton": {
+   "rows": 22,
+   "sha256": "d62c524ca273cb4472a50bf3e5064edddb210ca3f2d2f72ae6565226b3c48d50"
   },
   "media": {
    "rows": 1343,
@@ -16,7 +20,7 @@
   },
   "meta": {
    "rows": 7,
-   "sha256": "8841a5293a44146a9071b9e51acbc33fbcd69bbf2444180b358f24ef5340cf8a"
+   "sha256": "fa0c575c9bbecc433726a4cc37929f6475bb099eade37f779ecf6d0aae9ed3d1"
   },
   "region": {
    "rows": 12,

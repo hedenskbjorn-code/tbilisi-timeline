@@ -19,7 +19,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DEFAULT_DUMP = os.path.join(ROOT, "data", "kb_dump")
 SCHEMA = os.path.join(os.path.dirname(__file__), "schema.sql")
-ORDER = ["meta", "region", "source", "entity", "claim", "relation", "media", "ui_translation"]
+ORDER = ["meta", "region", "source", "entity", "claim", "relation", "media", "ui_translation", "layer_skeleton"]
 
 
 def restore(dump_dir, out_path, verify=True):
@@ -28,7 +28,7 @@ def restore(dump_dir, out_path, verify=True):
     with open(os.path.join(dump_dir, "manifest.json"), encoding="utf-8") as f:
         manifest = json.load(f)
     if verify:
-        for t, v in manifest["tables"].items():
+        for t, v in manifest["tables"].items():  # only the tables the dump has
             with open(os.path.join(dump_dir, f"{t}.jsonl"), "rb") as f:
                 # tolerate CRLF checkouts (autocrlf): hash the LF form
                 if hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest() != v["sha256"]:
@@ -38,6 +38,8 @@ def restore(dump_dir, out_path, verify=True):
         con.executescript(f.read())
     con.execute("PRAGMA foreign_keys = OFF")  # tables are loaded in dependency order anyway
     for t in ORDER:
+        if not os.path.exists(os.path.join(dump_dir, f"{t}.jsonl")):
+            continue  # dump older than the table
         with open(os.path.join(dump_dir, f"{t}.jsonl"), encoding="utf-8") as f:
             cols = json.loads(f.readline())["_columns"]
             sql = f"INSERT INTO {t} ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})"

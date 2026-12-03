@@ -32,6 +32,7 @@ TABLES = {
     "relation": "id",
     "media": "id",
     "ui_translation": "id",
+    "layer_skeleton": "source_file",
 }
 
 

@@ -1,7 +1,7 @@
 {"_columns":["key","value"]}
-["built_at","2026-12-03T01:04:29.858462+00:00"]
-["schema_version","2.1"]
-["source_commit","641cd33"]
+["built_at","2026-12-03T19:00:05.689480+00:00"]
+["schema_version","2.2"]
+["source_commit","83ca869"]
 ["street_names_extra","{\"note\": \"from data/street_names_verified.json: only names with years stated by the cited Wikipedia pages and by the encyclopedia of the streets (2008); the notes are in street_notes.json\"}"]
 ["street_names_keys","[\"note\"]"]
 ["street_notes_extra","{}"]

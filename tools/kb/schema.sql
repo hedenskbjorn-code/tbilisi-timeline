@@ -51,7 +51,9 @@ CREATE TABLE entity (
   sort_order INTEGER NOT NULL DEFAULT 0,    -- preserves deterministic export order
   extra_json TEXT,                          -- layer-specific structured metadata for lossless roundtrip
   geom_json TEXT,                           -- compact GeoJSON geometry (Point/LineString/MultiLineString/Polygon)
-  visibility TEXT NOT NULL DEFAULT 'public' -- public | private (private never goes to the public git dump)
+  visibility TEXT NOT NULL DEFAULT 'public', -- public | private (private never goes to the public git dump)
+  raw_json TEXT,                            -- the complete original record (lossless copy; claims are a queryable projection)
+  raw_path TEXT                             -- JSON path of the record in its source file, e.g. ["rulers",3]
 );
 CREATE INDEX idx_entity_type ON entity(entity_type);
 CREATE INDEX idx_entity_file ON entity(source_file);
@@ -59,6 +61,16 @@ CREATE INDEX idx_entity_region ON entity(region_id);
 CREATE INDEX idx_entity_years ON entity(year_from, year_to);
 CREATE INDEX idx_entity_status ON entity(status);
 CREATE VIRTUAL TABLE entity_geo USING rtree(id, min_lon, max_lon, min_lat, max_lat);
+
+-- File-level remainder of every layer file: the JSON with each record replaced by {"$kb": entity_id},
+-- plus the formatting needed to reproduce the file byte for byte (see export_layer.py).
+CREATE TABLE layer_skeleton (
+  source_file TEXT PRIMARY KEY,
+  skeleton_json TEXT NOT NULL,
+  fmt_json TEXT,                            -- {indent,separators,ensure_ascii,eol,final_newline} or NULL if not reproducible
+  orig_bytes INTEGER NOT NULL,
+  orig_sha256 TEXT NOT NULL
+);
 
 -- Every textual fact, name, renaming interval, description, etymology, bio, or note.
 -- Stores provenance (source, page, verbatim quote) and Maker-Checker verification state.
