@@ -1,0 +1,13 @@
+{"_columns":["id","kind","parent_id","name_ka","name_ru","name_en"]}
+["GE","country",null,"საქართველო","Грузия","Georgia"]
+["GE-TB","city","GE","თბილისი","Тбилиси","Tbilisi"]
+["GE-TB-Chugureti","district","GE-TB","ჩუღურეთის რაიონი","Чугурети","Chugureti"]
+["GE-TB-Didube","district","GE-TB","დიდუბის რაიონი","Дидубе","Didube"]
+["GE-TB-Gldani","district","GE-TB","გლდანის რაიონი","Глдани","Gldani"]
+["GE-TB-Isani","district","GE-TB","ისნის რაიონი","Исани","Isani"]
+["GE-TB-Krtsanisi","district","GE-TB","კრწანისის რაიონი","Крцаниси","Krtsanisi"]
+["GE-TB-Mtatsminda","district","GE-TB","მთაწმინდის რაიონი","Мтацминда","Mtatsminda"]
+["GE-TB-Nadzaladevi","district","GE-TB","ნაძალადევის რაიონი","Надзаладеви","Nadzaladevi"]
+["GE-TB-Saburtalo","district","GE-TB","საბურთალოს რაიონი","Сабуртало","Saburtalo"]
+["GE-TB-Samgori","district","GE-TB","სამგორის რაიონი","Самгори","Samgori"]
+["GE-TB-Vake","district","GE-TB","ვაკის რაიონი","Ваке","Vake"]

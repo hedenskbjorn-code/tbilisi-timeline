@@ -1,0 +1,70 @@
+"""Idempotent schema migrations for data/db/knowledge.sqlite (no rebuild, data kept).
+
+Usage:
+    python -P tools/kb/migrate.py [--db PATH]
+
+Each migration is a (version, description, function). Applied versions are not repeated;
+meta.schema_version holds the last applied one. Make a copy of the DB first.
+"""
+import argparse
+import os
+import sqlite3
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+DEFAULT_DB = os.path.join(ROOT, "data", "db", "knowledge.sqlite")
+
+
+def has_col(con, table, col):
+    return any(r[1] == col for r in con.execute(f"PRAGMA table_info({table})"))
+
+
+def m_2_1(con):
+    for t in ("entity", "claim"):
+        if not has_col(con, t, "visibility"):
+            con.execute(f"ALTER TABLE {t} ADD COLUMN visibility TEXT NOT NULL DEFAULT 'public'")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_entity_vis ON entity(visibility)")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_claim_vis ON claim(visibility)")
+
+
+MIGRATIONS = [
+    ("2.1", "visibility (public|private) on entity and claim", m_2_1),
+]
+
+
+def vkey(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def migrate(db_path):
+    con = sqlite3.connect(db_path)
+    row = con.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
+    cur = row[0] if row else "0"
+    applied = []
+    for ver, desc, fn in MIGRATIONS:
+        if vkey(ver) > vkey(cur):
+            fn(con)
+            con.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('schema_version', ?)", (ver,))
+            con.commit()
+            applied.append((ver, desc))
+            cur = ver
+    con.close()
+    return cur, applied
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", default=DEFAULT_DB)
+    a = ap.parse_args()
+    if not os.path.exists(a.db):
+        print(f"Database not found: {a.db}", file=sys.stderr)
+        return 1
+    cur, applied = migrate(a.db)
+    for ver, desc in applied:
+        print(f"applied {ver}: {desc}")
+    print(f"schema_version = {cur}" + ("" if applied else " (nothing to do)"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

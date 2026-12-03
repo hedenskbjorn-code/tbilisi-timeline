@@ -1,0 +1,38 @@
+{
+ "format": 1,
+ "scope": "public",
+ "tables": {
+  "claim": {
+   "rows": 39760,
+   "sha256": "742d7d4f1a6d9a1f7e764e3da33880cb761b7d12a5bfb80e44b18e0d0642e99f"
+  },
+  "entity": {
+   "rows": 8178,
+   "sha256": "9b4dfd175acf1a36a43b2936a824124f22035b4dcb758299baa5e08f1024d6ae"
+  },
+  "media": {
+   "rows": 1343,
+   "sha256": "06ce80e90903cc5bfbb8e513f515ebf70273d9a01df75e87f98867cb4f9b5264"
+  },
+  "meta": {
+   "rows": 7,
+   "sha256": "8841a5293a44146a9071b9e51acbc33fbcd69bbf2444180b358f24ef5340cf8a"
+  },
+  "region": {
+   "rows": 12,
+   "sha256": "cc79f0ec98aa1d41f9b77d29be3363fff851982411b3dfed3ed8f52788eeacbf"
+  },
+  "relation": {
+   "rows": 86,
+   "sha256": "98e6ff0add27dede11950beb5d45af8b86ac3672f65f853dddc2075a63204bed"
+  },
+  "source": {
+   "rows": 947,
+   "sha256": "3a432ec0354baee8180f24a72dbcd5514d85f9333d0cad74e1d6297aeef2885d"
+  },
+  "ui_translation": {
+   "rows": 1332,
+   "sha256": "4034967cdc47b04f4530e340f550474f040d9c8719a5fecbaca86991baae5822"
+  }
+ }
+}

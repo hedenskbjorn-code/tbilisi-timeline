@@ -40,3 +40,4 @@ data/cache/
 
 node_modules/
 data/db/
+data/kb_dump_private/

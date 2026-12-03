@@ -1,1 +1,2 @@
 tools/git_hooks/* text eol=lf
+data/kb_dump/* text eol=lf
