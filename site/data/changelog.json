@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.9.22",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Очищена геометрия 10 улиц в street_geom.json: удалены ошибочные пригородные отрезки-тёзки (ул. А. Размадзе, К. Марджанишвили, С. Такаишвили, И. Нонешвили, Д. Тавдадебули, Шуамта, Хресили, Цинанаури, Риони и М. Хергиани).",
+    "en": "Cleaned geometries of 10 streets in street_geom.json: removed erroneous suburban namesake segments (A. Razmadze, K. Marjanishvili, S. Takaishvili, I. Noneshvili, D. Tavdadebuli, Shuamta, Khresili, Tsinanauri, Rioni and M. Khergiani streets).",
+    "ka": "გასწორდა 10 ქუჩის გეომეტრია street_geom.json-ში: წაიშალა გარეუბნებში შეცდომით მოხვედრილი სეხნია ქუჩების მონაკვეთები (ა. რაზმაძის, კ. მარჯანიშვილის, ს. თაყაიშვილის, ი. ნონეშვილის, დ. თავდადებულის, შუამთის, ხრესილის, წინანაურის, რიონისა და მ. ხერგიანის ქუჩები)."
+   }
+  ]
+ },
+ {
   "version": "1.9.21",
   "date": "2026-12-04",
   "items": [
