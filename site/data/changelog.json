@@ -1,5 +1,23 @@
 [
  {
+  "version": "1.9.21",
+  "date": "2026-12-04",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Исправлена геометрия ул. Вахтанга Горгасали (бывш. Воронцовской, main_gorgasali): удалены два ошибочных северных сегмента в районе Глдани/Авчалы.",
+    "en": "Fixed Vakhtang Gorgasali Street (formerly Vorontsovskaya, main_gorgasali) geometry: removed two erroneous northern segments in Gldani/Avchala.",
+    "ka": "გასწორდა ვახტანგ გორგასლის ქუჩის (ყოფ. ვორონცოვის, main_gorgasali) გეომეტრია: წაიშალა ორი შეცდომით მოხვედრილი ჩრდილოეთი სეგმენტი გლდანში/ავჭალაში."
+   },
+   {
+    "t": "new",
+    "ru": "Добавлен портрет Василия Мжаванадзе (CC BY-SA 4.0) и заменены технические примечания импорта на исторические справки у всех 19 первых секретарей ЦК КП Грузии.",
+    "en": "Added portrait for Vasil Mzhavanadze (CC BY-SA 4.0) and replaced technical import warnings with historical notes for all 19 First Secretaries of the Georgian Communist Party.",
+    "ka": "დაემატა ვასილ მჟავანაძის პორტრეტი (CC BY-SA 4.0) და ტექნიკური შენიშვნები შეიცვალა ისტორიული ცნობებით საქართველოს კპ ცკ-ის ყველა 19 პირველი მდივნისთვის."
+   }
+  ]
+ },
+ {
   "version": "1.9.20",
   "date": "2026-12-04",
   "items": [
