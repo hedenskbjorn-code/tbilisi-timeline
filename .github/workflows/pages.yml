@@ -61,7 +61,7 @@ jobs:
           - shard: 3
             files: tests/e2e/osm_names.test.mjs tests/e2e/panel.test.mjs tests/e2e/parks.test.mjs tests/e2e/perf.test.mjs tests/e2e/place_areas.test.mjs tests/e2e/places.test.mjs
           - shard: 4
-            files: tests/e2e/religious_osm.test.mjs tests/e2e/report_button.test.mjs tests/e2e/smoke.test.mjs tests/e2e/tour.test.mjs tests/e2e/ui.test.mjs
+            files: tests/e2e/mode.test.mjs tests/e2e/religious_osm.test.mjs tests/e2e/report_button.test.mjs tests/e2e/smoke.test.mjs tests/e2e/tour.test.mjs tests/e2e/ui.test.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

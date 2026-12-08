@@ -73,16 +73,24 @@ async function openSioni(w, h) {
 }
 
 for (const [w, h] of [[1280, 800], [1024, 768], [390, 844]]) {
-  test(`a card opened from the search is below the time bar and its close button can be clicked, ${w}x${h}`, async () => {
+  test(`a card opened from the search sits below the top bar and above the bottom time bar, and its close button can be clicked, ${w}x${h}`, async () => {
     const page = await openSioni(w, h);
     const m = await page.evaluate(() => {
       const b = document.querySelector(".maplibregl-popup-close-button");
       const r = b.getBoundingClientRect();
+      const pr = document.querySelector(".maplibregl-popup").getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return { covered: !(hit === b || b.contains(hit)), top: document.querySelector(".maplibregl-popup").getBoundingClientRect().top, bar: document.getElementById("timebar").getBoundingClientRect().bottom };
+      return {
+        covered: !(hit === b || b.contains(hit)),
+        top: pr.top,
+        bottom: pr.bottom,
+        headerBottom: document.getElementById("top").getBoundingClientRect().bottom,
+        tbTop: document.getElementById("timebar").getBoundingClientRect().top,
+      };
     });
     assert.equal(m.covered, false, "the close button is covered by another element");
-    assert.ok(m.top >= m.bar - 1, `the card (top ${m.top}) is under the time bar (bottom ${m.bar})`);
+    assert.ok(m.top >= m.headerBottom - 1, `the card (top ${m.top}) is below #top (${m.headerBottom})`);
+    assert.ok(m.bottom <= m.tbTop + 1, `the card (bottom ${m.bottom}) is above #timebar (${m.tbTop})`);
     await page.locator(".maplibregl-popup-close-button").click();
     assert.equal(await page.locator(".maplibregl-popup").count(), 0);
     await page.ctx.close();

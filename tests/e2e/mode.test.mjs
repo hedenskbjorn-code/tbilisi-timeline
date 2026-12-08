@@ -1,0 +1,197 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { startServer, launch, openPage, waitReady, realErrors } from "./helpers.mjs";
+
+let server, browser;
+test.before(async () => { server = await startServer(); browser = await launch(); });
+test.after(async () => { await browser.close(); server.srv.close(); });
+
+test("default visitor opens in Simple mode with clean map layers, #simpleBar, bottom #timebar, #powerBar and no clutter", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&lang=en#1950`);
+  await waitReady(page);
+  await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
+  const st = await page.evaluate(() => {
+    const vis = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return getComputedStyle(el).display !== "none" && r.width > 0 && r.height > 0;
+    };
+    const m = window.TT_E2E ? window.TT_E2E.map : null;
+    const lv = (lid) => (m && m.getLayer(lid)) ? m.getLayoutProperty(lid, "visibility") : "missing";
+    const ctrl = document.querySelector(".maplibregl-ctrl-top-right .maplibregl-ctrl")?.getBoundingClientRect();
+    return {
+      clsSimple: document.documentElement.classList.contains("mode-simple"),
+      bootMode: window.__bootMode,
+      simpleBar: vis("simpleBar"),
+      btnMode: vis("btnMode"),
+      btnSearch: vis("btnSearch"),
+      btnViews: vis("btnViews"),
+      timebar: vis("timebar"),
+      powerBar: vis("powerBar"),
+      btnFilters: vis("btnFilters"),
+      btnInfo: vis("btnInfo"),
+      side: vis("side"),
+      filters: vis("filters"),
+      evmarks: vis("evmarks"),
+      zoombox: vis("zoombox"),
+      sciVis: lv("sci-pt"),
+      trVis: lv("tr-line"),
+      distVis: lv("districts-line"),
+      ctrlRightGap: ctrl ? Math.round(innerWidth - ctrl.right) : 0,
+    };
+  });
+  assert.equal(st.bootMode, "simple");
+  assert.equal(st.clsSimple, true);
+  assert.equal(st.simpleBar, true, "#simpleBar is visible");
+  assert.equal(st.btnMode, true, "#btnMode toggle is visible");
+  assert.equal(st.btnSearch, true, "search stays visible");
+  assert.equal(st.btnViews, true, "views stays visible");
+  assert.equal(st.timebar, true, "bottom #timebar stays visible");
+  assert.equal(st.powerBar, true, "#powerBar stays visible");
+  assert.equal(st.btnFilters, false, "#btnFilters hidden in Simple mode");
+  assert.equal(st.btnInfo, false, "#btnInfo hidden in Simple mode");
+  assert.equal(st.side, false, "#side hidden in Simple mode");
+  assert.equal(st.filters, false, "#filters hidden in Simple mode");
+  assert.equal(st.evmarks, false, "timeline events hidden in Simple mode");
+  assert.equal(st.zoombox, false, "timeline zoom hidden in Simple mode");
+  assert.ok(st.ctrlRightGap >= 16, `map controls have breathing margin from right edge (${st.ctrlRightGap}px)`);
+  assert.deepEqual(realErrors(page), []);
+  await page.ctx.close();
+});
+
+test("in Simple mode expert map layers stay off until switching to Expert mode", async () => {
+  const page = await openPage(browser, `${server.url}/?e2e=1&mode=simple&base=off&nostats=1&lang=en#1950`);
+  await waitReady(page);
+  const before = await page.evaluate(() => {
+    const m = window.TT_E2E.map;
+    return ["sci-pt", "tr-line", "districts-line"].map((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility"));
+  });
+  assert.deepEqual(before, ["none", "none", "none"], "expert layers hidden in Simple mode");
+
+  await page.click("#btnMode");
+  await page.waitForFunction(() => document.documentElement.classList.contains("mode-expert"), null, { timeout: 5000 });
+  const after = await page.evaluate(() => {
+    const m = window.TT_E2E.map;
+    return ["sci-pt", "tr-line", "districts-line"].map((id) => m.getLayer(id) && m.getLayoutProperty(id, "visibility"));
+  });
+  assert.deepEqual(after, ["visible", "visible", "visible"], "expert layers restored in Expert mode");
+  await page.ctx.close();
+});
+
+test("#simpleBar toggles swipe, old plan, boundaries, architecture and religion layers", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&mode=simple&lang=en#1887`);
+  await waitReady(page);
+
+  await page.click("#sbArch");
+  assert.equal(await page.evaluate(() => document.getElementById("sbArch").getAttribute("aria-pressed")), "true");
+  assert.equal(await page.evaluate(() => document.getElementById("showResid").checked && document.getElementById("showPublic").checked), true);
+  await page.click("#sbArch");
+  assert.equal(await page.evaluate(() => document.getElementById("sbArch").getAttribute("aria-pressed")), "false");
+
+  await page.click("#sbRel");
+  assert.equal(await page.evaluate(() => document.getElementById("showRel").checked), false);
+  await page.click("#sbRel");
+  assert.equal(await page.evaluate(() => document.getElementById("showRel").checked), true);
+
+  await page.click("#sbBnd");
+  assert.equal(await page.evaluate(() => document.getElementById("showBnd").checked), false);
+  await page.click("#sbBnd");
+  assert.equal(await page.evaluate(() => document.getElementById("showBnd").checked), true);
+
+  await page.click("#sbSwipe");
+  assert.equal(await page.evaluate(() => !document.getElementById("swipebar").hidden && document.getElementById("showSwipe").checked), true);
+  await page.click("#sbSwipe");
+  assert.equal(await page.evaluate(() => document.getElementById("swipebar").hidden), true);
+
+  assert.deepEqual(realErrors(page), []);
+  await page.ctx.close();
+});
+
+test("#powerBar displays verified mayor portrait (.pb-mayor-port) at 1890 & 2020 and clicking it opens full portrait card", async () => {
+  for (const [yr, nameRe] of [[1890, /Matinov/i], [2020, /Kaladze/i]]) {
+    const p = await openPage(browser, `${server.url}/?base=off&nostats=1&mode=simple&lang=en#${yr}`);
+    await waitReady(p);
+    await p.waitForSelector("#powerBar:not([hidden]) .pb-mayor-port.clickable", { timeout: 15000 });
+    await p.click("#powerBar .pb-mayor-port.clickable");
+    await p.waitForFunction(() => !document.getElementById("infoModal").hidden, null, { timeout: 10000 });
+    assert.match(await p.locator("#imBody").innerText(), nameRe);
+    assert.equal(await p.locator("#imBody img.rbig").count(), 1, "mayor modal shows big portrait");
+    await p.ctx.close();
+  }
+});
+
+test("Simple mode tour launches from #btnMore -> #btnTourMenu and shows quick layers & Expert step", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&mode=simple&lang=en#1890`);
+  await waitReady(page);
+  await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
+  await page.click("#btnMore");
+  await page.click("#btnTourMenu");
+  await page.waitForSelector("#tourCard", { timeout: 10000 });
+  const titles = [];
+  for (let k = 0; k < 7; k++) {
+    titles.push(await page.locator("#tourTitle").innerText());
+    const btn = page.locator("#tourCard button.chip.primary");
+    const txt = await btn.innerText();
+    await btn.click();
+    if (/Done/i.test(txt)) break;
+  }
+  assert.ok(titles.some((t) => /Quick layers and Expert mode/i.test(t)), `Simple tour includes quick layers step: ${titles.join(" | ")}`);
+  assert.equal(await page.locator("#tour").count(), 0);
+  await page.ctx.close();
+});
+
+test("switching to Expert mode reveals all panels and persists across reload; switching back returns to Simple", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&lang=en#1887`);
+  await waitReady(page);
+  await page.click("#btnMode");
+  await page.waitForFunction(() => document.documentElement.classList.contains("mode-expert"), null, { timeout: 5000 });
+  const exp = await page.evaluate(() => ({
+    saved: localStorage.getItem("ui_mode"),
+    btnText: document.getElementById("btnMode").textContent.trim(),
+    btnFilters: getComputedStyle(document.getElementById("btnFilters")).display !== "none",
+    evmarks: getComputedStyle(document.getElementById("evmarks")).display !== "none",
+    zoombox: getComputedStyle(document.getElementById("zoombox")).display !== "none",
+    simpleBar: getComputedStyle(document.getElementById("simpleBar")).display !== "none",
+  }));
+  assert.equal(exp.saved, "expert");
+  assert.match(exp.btnText, /Expert/);
+  assert.equal(exp.btnFilters, true);
+  assert.equal(exp.evmarks, true);
+  assert.equal(exp.zoombox, true);
+  assert.equal(exp.simpleBar, false);
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await waitReady(page);
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("mode-expert")), true, "persisted expert across reload");
+
+  await page.click("#btnMode");
+  await page.waitForFunction(() => document.documentElement.classList.contains("mode-simple"), null, { timeout: 5000 });
+  assert.equal(await page.evaluate(() => localStorage.getItem("ui_mode")), "simple");
+  assert.deepEqual(realErrors(page), []);
+  await page.ctx.close();
+});
+
+test("mobile (390x844) Simple mode has zero overlap between #top, #simpleBar, #powerBar and #timebar", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&lang=en#1887`, { width: 390, height: 844 });
+  await waitReady(page);
+  await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
+  const m = await page.evaluate(() => {
+    const r = (id) => document.getElementById(id).getBoundingClientRect();
+    const t = r("top"), sb = r("simpleBar"), pb = r("powerBar"), tb = r("timebar");
+    const ov = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    return {
+      overflowX: document.documentElement.scrollWidth > innerWidth,
+      t_sb: ov(t, sb),
+      sb_pb: ov(sb, pb),
+      pb_tb: ov(pb, tb),
+      sbTop: sb.top, tBottom: t.bottom, pbBottom: pb.bottom, tbTop: tb.top,
+    };
+  });
+  assert.equal(m.overflowX, false, "no horizontal overflow on mobile Simple mode");
+  assert.equal(m.sb_pb, false, "#simpleBar does not overlap #powerBar");
+  assert.equal(m.pb_tb, false, "#powerBar does not overlap #timebar");
+  assert.ok(m.sbTop >= m.tBottom - 1, `#simpleBar (${m.sbTop}) below #top (${m.tBottom})`);
+  assert.deepEqual(realErrors(page), []);
+  await page.ctx.close();
+});

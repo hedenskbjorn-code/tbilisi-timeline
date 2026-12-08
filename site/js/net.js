@@ -4,11 +4,12 @@
 // getJSON takes the request that is already on its way and, if that one failed, falls back to its own retries (a dropped connection must not leave
 // a layer silently empty).
 const prefetched = new Map();
-const manifestP = (typeof fetch === "function")
-  ? fetch(new URL("../data/manifest.json", import.meta.url).href, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : {}))
-      .catch(() => ({}))
-  : Promise.resolve({});
+const manifestP = (typeof window !== "undefined" && window.__manifestP)
+  || ((typeof fetch === "function")
+    ? fetch(new URL("../data/manifest.json", import.meta.url).href, { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}))
+    : Promise.resolve({}));
 
 export async function verUrl(url) {
   const m = await manifestP;

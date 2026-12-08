@@ -8,6 +8,18 @@ html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:1
 #top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; gap:10px; padding:10px 16px 10px 16px; z-index:5; pointer-events:none; }
 #top > * { pointer-events:auto; }
 #top h1 { margin:0; font-size:17px; font-weight:650; padding:6px 12px; background:var(--panel); border-radius:8px; box-shadow:0 1px 6px #0003; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#btnMode[aria-pressed="true"] { background:var(--accent-bg); color:var(--on-accent); border-color:var(--accent-bg); }
+#simpleBar { position:absolute; top:56px; left:16px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; max-width:calc(100% - 80px); pointer-events:none; }
+#simpleBar .chip { pointer-events:auto; padding:5px 10px; font-size:12.5px; box-shadow:0 1px 6px #0003; white-space:nowrap; }
+#simpleBar .chip[aria-pressed="true"] { background:var(--accent-bg); color:var(--on-accent); border-color:var(--accent-bg); }
+html:not(.mode-simple) #simpleBar { display:none !important; }
+html.mode-simple #btnInfo, html.mode-simple #btnFilters, html.mode-simple #side, html.mode-simple #filters, html.mode-simple #evmarks, html.mode-simple #zoombox, html.mode-simple #yearchip { display:none !important; }
+html.mode-simple #views { top:96px; right:16px; max-height:calc(100% - 96px - var(--tb) - 10px); }
+@media (min-width:641px) { html.mode-simple:has(#views:not([hidden])) .maplibregl-ctrl-top-right { right:332px; } }
+@media (max-width:640px) {
+  #simpleBar { top:calc(58px + var(--safe-top)); left:max(8px, env(safe-area-inset-left)); right:max(62px, env(safe-area-inset-right)); max-width:none; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+  html.mode-simple #views { top:calc(96px + var(--safe-top)); max-height:calc(100% - 96px - var(--safe-top) - var(--tb) - 8px); }
+}
 .spacer { flex:1; }
 .chip { border:1px solid var(--line); background:var(--panel); color:var(--fg); border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; box-shadow:0 1px 6px #0003; }
 #side { position:absolute; top:56px; left:16px; width:272px; max-height:calc(100% - 56px - 150px); overflow:auto; background:var(--panel); border-radius:10px; padding:12px 14px; z-index:5; box-shadow:0 1px 8px #0003; }
@@ -27,26 +39,13 @@ html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:1
 .dot.new { background:var(--accent); } .dot.old { background:var(--old); } .dot.nat { background:var(--nat); width:14px; height:14px; margin-right:5px; }
 .dot.coarse { background:transparent; border-color:var(--old); }
 .small { font-size:12px; color:var(--muted); margin:10px 0 0; }
-#bottom { position:absolute; left:16px; right:16px; bottom:30px; display:flex; gap:12px; align-items:center; z-index:5; background:var(--panel); padding:10px 16px 36px; border-radius:10px; box-shadow:0 1px 8px #0003; }
-#play { width:44px; height:36px; padding:0; flex:none; }
-#speed { width:40px; height:36px; padding:0; flex:none; }
-#btnSearch { padding:6px 10px; }
-#btnVersion { padding:6px 9px; font-size:12px; opacity:.85; }
-.chg-h { font-weight:700; margin-top:12px; font-size:14px; }
-.chg-i { margin:3px 0 3px 14px; text-indent:-14px; }
 #ruleline { margin-top:8px; font-size:13px; }
 #ruleline .k { color:var(--muted); }
-#rulers { position:absolute; left:0; right:0; top:60px; pointer-events:none; }
-#rulers[hidden] { display:none; }
-#rulers .rrow { position:relative; margin-top:2px; }
-.rseg { position:absolute; height:12px; padding:0 3px; border:0; border-radius:3px; font:inherit; font-size:9.5px; line-height:12px; color:#fff; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; pointer-events:auto; opacity:.92; box-shadow:inset 0 0 0 1px #ffffff88; background:var(--rc,#777); }
-.rseg:hover { opacity:1; box-shadow:inset 0 0 0 2px #fff; }
-.rseg.approx { background-image:repeating-linear-gradient(45deg, #ffffff30 0 4px, transparent 4px 8px); }
-body.rulers-on #bottom { padding-bottom:98px; }
-body.rulers-on #side { max-height:calc(100% - 56px - 210px); }
-body.rulers-on #filters, body.rulers-on #views { max-height:calc(100% - 84px - 210px); }      /* the band of rulers makes the bottom bar higher (144 px instead of 80): the right panels end above it */
-.rk-monarchy { --rc:#9c7410; } .rk-emirate { --rc:#2b8a3e; } .rk-overlord { --rc:#6c757d; } .rk-empire { --rc:#7048e8; } .rk-republic { --rc:#1971c2; } .rk-soviet { --rc:#c92a2a; } .rk-transition { --rc:#868e96; }
-.rg-emir { --rc:#2f9e44; } .rg-king { --rc:#b8860b; } .rg-wali { --rc:#8a6a10; } .rg-emperor { --rc:#7048e8; } .rg-viceroy { --rc:#9775fa; } .rg-head { --rc:#1c7ed6; } .rg-secretary { --rc:#e03131; } .rg-president { --rc:#1971c2; }
+#ruleline .rl-row { margin-top:3px; }
+#ruleline .rl-link { background:none; border:0; padding:0; font:inherit; color:var(--fg); text-align:left; cursor:pointer; }
+#ruleline .rl-link:hover { color:var(--accent); text-decoration:underline; }
+#handoffShot { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; pointer-events:none; transition:opacity .25s ease-out; }
+#handoffShot.fade { opacity:0; }
 .rellegend { display:flex; flex-wrap:wrap; gap:2px 12px; margin:2px 0 0 22px; }
 .rellegend span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; background:var(--c); vertical-align:-1px; border:1.5px solid #fff; box-shadow:0 0 0 1px #0004; }
 #search { position:absolute; top:56px; left:16px; width:min(460px, calc(100% - 32px)); z-index:9; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:8px; box-shadow:0 2px 14px #0005; }
@@ -54,6 +53,13 @@ body.rulers-on #filters, body.rulers-on #views { max-height:calc(100% - 84px - 2
 #searchQ { display:block; width:100%; box-sizing:border-box; padding:8px 10px; font:inherit; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; }
 #searchRes { list-style:none; margin:6px 0 0; padding:0; max-height:min(55vh, 420px); overflow:auto; }
 #searchRes li { padding:6px 8px; border-radius:6px; cursor:pointer; line-height:1.3; }
+#play { width:44px; height:36px; padding:0; flex:none; }
+#speed { width:40px; height:36px; padding:0; flex:none; }
+#btnSearch { padding:6px 10px; }
+#btnVersion { padding:6px 9px; font-size:12px; opacity:.85; }
+.chg-h { font-weight:700; margin-top:12px; font-size:14px; }
+.chg-i { margin:3px 0 3px 14px; text-indent:-14px; }
+#searchRes a.slink { display:block; color:inherit; text-decoration:none; }
 #searchRes li:hover, #searchRes li.sel { background:var(--line); }
 #searchRes .st { font-size:12px; color:var(--muted); }
 #searchRes .sn { font-size:12px; color:var(--muted); cursor:default; }
@@ -160,12 +166,11 @@ body.rulers-on #filters, body.rulers-on #views { max-height:calc(100% - 84px - 2
   #top { padding:8px 8px 8px 8px; gap:6px; }
   #top h1 { display:none; }
   #fbOpen { white-space:nowrap; }
-  #side { display:none; top:52px; max-height:calc(100% - 52px - 112px); }
+  #side { display:none; top:52px; max-height:calc(100% - 52px - var(--tb) - 8px); }
   body.panel-open #side { display:block; }
   #yearchip { display:block; }
-  #bottom { padding-bottom:34px; }
 }
-#yearchip { display:none; position:absolute; top:calc(56px + var(--tb) + 8px); left:16px; z-index:4; background:var(--panel); border-radius:8px; padding:3px 10px; font-weight:700; font-size:20px; box-shadow:0 1px 6px #0003; font-variant-numeric:tabular-nums; }
+#yearchip { display:none; position:absolute; top:56px; left:16px; z-index:4; background:var(--panel); border-radius:8px; padding:3px 10px; font-weight:700; font-size:20px; box-shadow:0 1px 6px #0003; font-variant-numeric:tabular-nums; }
 body:has(#side[hidden]) #yearchip { display:block; }
 body.panel-open #yearchip { display:none; }
 @media (max-width:640px) { body:not(.panel-open) #yearchip { display:block; } }
@@ -265,17 +270,17 @@ body.panel-open #yearchip { display:none; }
 .rellegend .rlist .wide { grid-column:1 / -1; }
 #side .pclose { position:absolute; top:4px; right:6px; }
 #side { position:absolute; }
-#btnInfo[aria-pressed=false], #btnFilters[aria-pressed=false] { opacity:.65; }
+#btnInfo[aria-pressed=false], #btnFilters[aria-pressed=false] { opacity:.9; }
+#btnInfo[aria-pressed=true], #btnFilters[aria-pressed=true], #btnViews[aria-pressed=true] { border-color:var(--accent); }
 #menu { display:none !important; }
 @media (max-width:640px) {
-  #side, #filters { top:52px; left:8px; right:8px; width:auto; max-height:calc(100% - 52px - 112px); display:block; }
+  #side, #filters { top:calc(52px + var(--safe-top)); left:8px; right:8px; width:auto; max-height:calc(100% - 52px - var(--safe-top) - var(--tb) - 8px); display:block; }
   #side[hidden], #filters[hidden] { display:none !important; }
   #btnInfo, #btnFilters { padding:5px 8px; font-size:12px; white-space:nowrap; }
-  body.rulers-on #side, body.rulers-on #filters { max-height:calc(100% - 52px - 176px); }      /* the band of rulers makes the bottom bar higher (144 px instead of 80) */
 }
 
 /* swipe mode: captions on both sides of the bar so it is clear which side is which */
-.swlab { position:absolute; bottom:170px; z-index:3; padding:4px 10px; border-radius:8px; background:var(--panel); color:var(--fg); font-size:12px; font-weight:600; box-shadow:0 1px 6px #0003; pointer-events:none; white-space:nowrap; }
+.swlab { position:absolute; bottom:calc(var(--tb) + 70px); z-index:3; padding:4px 10px; border-radius:8px; background:var(--panel); color:var(--fg); font-size:12px; font-weight:600; box-shadow:0 1px 6px #0003; pointer-events:none; white-space:nowrap; }
 #swl { transform:translateX(calc(-100% - 14px)); }
 #swl select { pointer-events:auto; margin:0 4px; font:inherit; font-weight:700; color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:1px 2px; }
 #swAcc { font-weight:500; opacity:.8; }
@@ -303,12 +308,14 @@ body.panel-open #yearchip { display:none; }
 @keyframes ldspin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #loading .spin { animation:none; border-top-color:#8884; } }
 #basenote { position:absolute; z-index:9; top:60px; left:50%; transform:translateX(-50%); max-width:min(560px, calc(100% - 140px)); padding:6px 10px; font-size:12px; line-height:1.35; background:var(--panel, #fff); color:var(--fg, #222); border:1px solid var(--muted, #999); border-radius:6px; box-shadow:0 1px 4px rgba(0,0,0,.25); pointer-events:none; }
+html.mode-simple #basenote { top:102px; }
+@media (max-width:640px) { html.mode-simple #basenote { top:calc(104px + var(--safe-top)); max-width:calc(100% - 24px); } }
 
 /* third panel: historical views (drawings, photos), opened by its own button */
 #views[hidden] { display:none !important; }
-#views { position:absolute; top:84px; right:304px; width:308px; max-height:calc(100% - 84px - 150px); overflow:auto; background:var(--panel); border-radius:10px; padding:10px 14px 12px; z-index:5; box-shadow:0 1px 8px #0003; }
+#views { position:absolute; top:56px; right:304px; width:308px; max-height:calc(100% - 56px - var(--tb) - 10px); overflow:auto; background:var(--panel); border-radius:10px; padding:10px 14px 12px; z-index:5; box-shadow:0 1px 8px #0003; }
 body.nofilters #views { right:16px; }
-#btnViews[aria-pressed=false] { opacity:.65; }
+#btnViews[aria-pressed=false] { opacity:.9; }
 #vgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
 #vgrid .vnone { grid-column:1 / -1; color:var(--muted); font-size:12px; }
 #vgrid button { display:block; text-align:left; padding:0; font:inherit; font-size:12px; line-height:1.3; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:6px; cursor:pointer; overflow:hidden; }
@@ -343,85 +350,47 @@ body.nofilters #views { right:16px; }
 .supportside { display:block; width:100%; margin-top:8px; text-align:center; }
 @media (max-width:640px) { #btnSupport { display:none; } }     /* the top bar is full on a phone: the same window opens from the Info panel */
 
-/* the time bar (play, zoom, slider, events) is on the top of the screen under the buttons; the bar of the rulers stays at the bottom.
-   --tb and --bb are the heights of the two bars (set by app.js), the panels lie between them */
-:root { --tb: 84px; --bb: 0px; }
-#timebar { position:absolute; top:56px; left:16px; right:16px; display:flex; gap:12px; align-items:center; z-index:5; background:var(--panel); padding:10px 16px 8px; border-radius:10px; box-shadow:0 1px 8px #0003; }
-#bottom { display:none; padding:6px 16px 8px; gap:0; align-items:flex-start; bottom:30px; }
-body.rulers-on #bottom { display:flex; }
-#axis { position:relative; flex:1; min-width:0; }
-#rulers { position:relative; left:auto; right:auto; top:auto; }
-#side, #filters, #views { --top: calc(56px + var(--tb) + 8px); }
-#side { top:calc(56px + var(--tb) + 8px); max-height:calc(100% - 56px - var(--tb) - 8px - 40px - var(--bb)); }
-#filters, #views { top:calc(56px + var(--tb) + 8px); max-height:calc(100% - 56px - var(--tb) - 8px - 40px - var(--bb)); }
-body.rulers-on #side, body.rulers-on #filters, body.rulers-on #views { max-height:calc(100% - 56px - var(--tb) - 8px - 40px - var(--bb)); }
-@media (max-width:640px) {
-  #timebar { top:52px; left:8px; right:8px; flex-wrap:wrap; gap:6px 10px; padding:8px 54px 10px 10px; }
-  #bottom { left:8px; right:8px; bottom:10px; flex-direction:column; }
-  #axis { flex:none; align-self:stretch; }
-  #sliderwrap { order:3; flex:1 0 100%; }
-  #side, #filters, #views { top:calc(52px + var(--tb) + 8px); max-height:calc(100% - 52px - var(--tb) - 8px - 20px - var(--bb)); }
-  body.rulers-on #side, body.rulers-on #filters, body.rulers-on #views { max-height:calc(100% - 52px - var(--tb) - 8px - 20px - var(--bb)); }
-  #yearchip, body:not(.panel-open) #yearchip { top:calc(52px + var(--tb) + 8px); }
-}
+/* the time bar (play, zoom, slider, events) sits at the bottom above attribution; #powerBar sits directly above #timebar.
+   --tb and --pb are set by app.js, so panels keep clear of both */
+:root { --tb: 120px; --pb: 0px; }
+#timebar { position:absolute; bottom:28px; top:auto; left:16px; right:16px; display:flex; gap:12px; align-items:flex-start; z-index:5; background:var(--panel); padding:10px 16px 8px; border-radius:10px; box-shadow:0 1px 8px #0003; }
+#side { top:56px; max-height:calc(100% - 56px - var(--tb) - 10px); }
+#filters, #views { top:56px; max-height:calc(100% - 56px - var(--tb) - 10px); }
 
 #imBody img { max-width:100%; height:auto; border-radius:4px; margin:6px 6px 2px 0; vertical-align:middle; }
 
-/* clean slider track without riding token; portraits and state flags live in floating #rulerCard */
+/* slider track + compact #powerBar above bottom #timebar */
 #sliderwrap { position:relative; height:auto; display:block; }
 #sliderrow { position:relative; height:28px; display:flex; align-items:center; }
 #ticks { position:relative; left:auto; right:auto; top:auto; height:42px; }
 #evmarks { position:relative; left:auto; right:auto; top:auto; height:18px; margin-top:2px; }
-#rulerCard { position:absolute; left:16px; bottom:calc(var(--bb, 0px) + 8px); z-index:6; max-width:310px; background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 4px 16px #0003; padding:10px 30px 10px 12px; display:flex; align-items:center; gap:10px; }
-@media (min-width:641px) { body:has(#rulerCard:not([hidden])) #side { max-height:calc(100% - 56px - var(--tb) - 8px - var(--bb) - var(--rch, 0px) - 16px); } }
-#rulerCard[hidden] { display:none !important; }
-#rulerCard .rc-close { position:absolute; top:4px; right:6px; border:0; background:none; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; padding:2px 4px; }
-#rulerCard .rc-close:hover { color:var(--fg); }
-#rulerCard .rc-media { display:flex; align-items:center; gap:6px; flex:none; }
-#rulerCard .rc-media.clickable, #rulerCard .clickable { cursor:pointer; }
-#rulerCard .rc-port.clickable:hover, #rulerCard .rc-ph.clickable:hover, #rulerCard .rc-flag.clickable:hover { border-color:var(--accent); }
-#rulerCard .rc-nm-item.clickable:hover { color:var(--accent); text-decoration:underline; }
-#rulerCard .rc-port { width:48px; height:60px; object-fit:cover; object-position:top; border-radius:6px; display:block; border:1px solid var(--line); }
-#rulerCard .rc-flag { height:28px; width:auto; border:1px solid var(--line); border-radius:3px; display:block; }
-#rulerCard .rc-ph { width:44px; height:54px; display:flex; align-items:center; justify-content:center; font:650 15px/1 system-ui,sans-serif; color:var(--accent); background:var(--bg); border-radius:6px; border:1px solid var(--line); }
-#rulerCard .rc-txt { min-width:0; cursor:pointer; }
-#rulerCard .rc-name { font-size:13px; font-weight:650; color:var(--fg); line-height:1.25; }
-#rulerCard .rc-sub { font-size:11.5px; color:var(--muted); margin-top:2px; line-height:1.25; }
-@media (max-width:640px) {
-  #sliderrow { height:28px; }
-  #rulerCard { left:8px; right:8px; max-width:none; bottom:calc(var(--bb, 0px) + 18px); padding:8px 28px 8px 10px; }
-  #rulerCard .rc-port { width:40px; height:50px; }
-  #rulerCard .rc-flag { height:24px; }
-}
-body.rulers-on #bottom, #bottom { padding-bottom:8px; }
+#powerBar { position:absolute; left:16px; bottom:calc(var(--tb) + 8px); z-index:6; max-width:min(540px, calc(100% - 32px)); background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 3px 14px #0003; padding:8px 30px 8px 12px; display:flex; align-items:center; gap:10px; }
+@media (min-width:641px) { body:has(#powerBar:not([hidden])) #side { max-height:calc(100% - 56px - var(--tb) - var(--pb, 0px) - 16px); } }
+#powerBar[hidden] { display:none !important; }
+#powerBar .pb-close { position:absolute; top:4px; right:6px; border:0; background:none; color:var(--muted); font-size:17px; line-height:1; cursor:pointer; padding:2px 4px; }
+#powerBar .pb-close:hover { color:var(--fg); }
+#powerBar .pb-media { display:flex; align-items:center; gap:6px; flex:none; }
+#powerBar .pb-media .clickable { cursor:pointer; }
+#powerBar .pb-port.clickable:hover, #powerBar .pb-flag.clickable:hover { border-color:var(--accent); }
+#powerBar .pb-port { width:34px; height:42px; object-fit:cover; object-position:top; border-radius:5px; display:block; border:1px solid var(--line); }
+#powerBar .pb-div { width:1px; height:32px; background:var(--line); flex:none; margin:0 2px; }
+#powerBar .pb-port.pb-mayor-port { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
+#powerBar .pb-flag { height:24px; width:auto; border:1px solid var(--line); border-radius:3px; display:block; }
+#powerBar .pb-body { min-width:0; display:flex; flex-direction:column; gap:2px; font-size:12.5px; line-height:1.3; }
+#powerBar .pb-row { display:block; line-height:1.32; }
+#powerBar .pb-state-row { font-size:11.5px; color:var(--muted); }
+#powerBar .pb-rulers-row { font-size:13px; }
+#powerBar .pb-role { font-size:11.5px; color:var(--muted); margin-right:4px; }
+#powerBar .pb-item { background:none; border:0; padding:0; font:inherit; color:var(--fg); font-weight:600; text-align:left; cursor:pointer; display:inline; }
+#powerBar .pb-item.pb-state { font-weight:500; color:var(--muted); }
+#powerBar .pb-item:hover { color:var(--accent); text-decoration:underline; }
+#powerBar .pb-mayor .pb-item { color:var(--accent); }
+html.mode-simple #timebar { padding:8px 14px 6px; }
+html.mode-simple #ticks { height:34px; }
 #imBody img.rbig { display:block; width:100%; max-width:260px; height:auto; border-radius:6px; margin:8px 0 4px; }
-#timebar { align-items:flex-start; }
+#imBody img.rflag { width:auto !important; height:64px; max-width:100%; border:1px solid var(--line); border-radius:3px; margin:6px 8px 2px 0; }
 #play, #speed, #zoombox, #epochSel { margin-top:2px; }
 @media (max-width:640px) { #play, #speed, #zoombox, #epochSel { margin-top:0; } }
-/* the band of the states and the rulers: bigger, calm colours (the colour is the kind of power), the current periods are lit, the others are dimmed */
-#rulers .rrow { margin-top:3px; }
-.rseg { height:22px; line-height:22px; font-size:11.5px; padding:0 7px; border-radius:5px; color:#fff; font-weight:500; opacity:.5; box-shadow:none; background-image:none; text-shadow:0 1px 1px #0004; }
-.rseg.sub { height:14px; line-height:14px; font-size:10.5px; padding:0 5px; }
-.rseg.on { opacity:1; box-shadow:inset 0 0 0 2px #ffffffcc; }
-.rseg:hover { opacity:1; box-shadow:inset 0 0 0 2px #fff; }
-.rseg.approx { background-image:repeating-linear-gradient(45deg, #ffffff22 0 4px, transparent 4px 8px); }
-.rk-monarchy { --rc:#9a7b2f; } .rk-empire { --rc:#6b5ca5; } .rk-emirate { --rc:#4f8a5b; } .rk-republic { --rc:#3f72a6; } .rk-soviet { --rc:#a9484d; } .rk-transition, .rk-overlord { --rc:#7b8590; }
-.rg-king, .rg-emperor, .rg-wali, .rg-emir { --rc:#8f7a45; } .rg-viceroy, .rg-head, .rg-secretary, .rg-president { --rc:#556b86; } .rg-ussr_leader { --rc:#a9484d; }
-#rhead { position:absolute; top:0; bottom:0; width:2px; background:var(--accent); opacity:.8; pointer-events:none; z-index:2; }
-#ruleNow { flex:none; min-width:0; padding-right:12px; overflow:hidden; max-height:96px; line-height:1.3; }
-#ruleNow .rs1 { font-size:13.5px; font-weight:650; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#ruleNow .rs2 { font-size:11.5px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:1px 0 3px; }
-#ruleNow .rs3 { font-size:12px; color:var(--fg); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-@media (max-width:640px) { #ruleNow { width:auto !important; padding:0 108px 4px 0; } }
-.rseg { opacity:1; background:color-mix(in srgb, var(--rc, #6c757d) 38%, var(--panel)); color:var(--fg); text-shadow:none; }
-.rseg.on, .rseg:hover { background:var(--rc, #6c757d); color:#fff; text-shadow:0 1px 1px #0004; }
-#imBody img.rflag { width:auto !important; height:64px; max-width:100%; border:1px solid var(--line); border-radius:3px; margin:6px 8px 2px 0; }
-.rseg.short { z-index:2; outline:1px solid var(--panel); }
-.rseg.nolabel { padding:0; }
-#rticks { position:relative; height:16px; margin-top:2px; font-size:10.5px; color:var(--muted); pointer-events:none; }
-#rticks span { position:absolute; transform:translateX(-50%); white-space:nowrap; padding-top:3px; }
-#rticks span::before { content:""; position:absolute; left:50%; top:0; width:1px; height:3px; background:var(--muted); }
-  #rulers .rrow { margin-top:3px; }
 /* a phone: the same content, less of it on the screen at once */
 @media (max-width:640px) {
   #zoomL, #zoomR, #zoomLbl { display:none; }
@@ -429,20 +398,12 @@ body.rulers-on #bottom, #bottom { padding-bottom:8px; }
   #ticks span.r2 { display:none; }
   #evmarks { height:16px; }
   #evmarks button.cl::after { display:none; }
-  #ruleToken .tkp2, #ruleToken .tki { display:none; }
-  #rticks { display:none; }
-  #ruleNow .rs2 { display:none; }
-  #ruleNow .rs3.ov { display:none; }
-  #ruleNow .rs3.pr ~ .rs3.pr ~ .rs3.pr { display:none; }
   #imBody img.rbig { max-width:150px; }
   #imBody img.rflag { height:44px; }
 }
 /* dragging the timeline */
-#sliderwrap, #axis { touch-action:none; }
-#axis { cursor:grab; }
-#axis.grabbing, #sliderwrap.grabbing { cursor:grabbing; }
-#axis .rseg { cursor:pointer; }
-#sliderwrap, #axis { user-select:none; -webkit-user-select:none; }
+#sliderwrap { touch-action:none; user-select:none; -webkit-user-select:none; }
+#sliderwrap.grabbing { cursor:grabbing; }
 #sliderwrap input { user-select:auto; }
 #fbTs { margin:8px 0; }
 #glnote { position:fixed; z-index:50; left:50%; top:12px; transform:translateX(-50%); width:min(520px, calc(100% - 32px)); padding:10px 12px; font-size:13px; line-height:1.4; background:var(--panel, #fff); color:var(--fg, #222); border:1px solid var(--muted, #999); border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
@@ -452,29 +413,24 @@ body.rulers-on #bottom, #bottom { padding-bottom:8px; }
 .maplibregl-ctrl button.nearctl { font-size:18px; line-height:29px; }
 .maplibregl-ctrl button.thenctl, .maplibregl-ctrl button.linkctl { font-size:17px; line-height:29px; }
 .maplibregl-ctrl button.thenctl[aria-pressed="true"] { background:var(--accent); color:#fff; }
-/* the buttons of the map (zoom, position, near me) lie below the header and the time bar, not under them */
-.maplibregl-ctrl-top-right { top:calc(56px + var(--tb) + 8px); }
-@media (max-width:640px) { .maplibregl-ctrl-top-right { top:calc(52px + var(--tb) + 8px); } }
+/* the buttons of the map (zoom, position, near me) keep clear of the header and screen edge */
+.maplibregl-ctrl-top-right { top:62px; right:6px; }
+@media (max-width:640px) { .maplibregl-ctrl-top-right { top:calc(58px + var(--safe-top)); right:max(4px, env(safe-area-inset-right)); } }
 /* on a wide screen the buttons keep to the left of an open panel on the right (filters or views) */
 @media (min-width:641px) {
   body:has(#filters:not([hidden])) .maplibregl-ctrl-top-right { right:292px; }
   body.nofilters:has(#views:not([hidden])) .maplibregl-ctrl-top-right { right:332px; }                /* views panel alone: 16 + 308 + 8 */
   body:not(.nofilters):has(#views:not([hidden])) .maplibregl-ctrl-top-right { right:620px; }          /* views left of filters: 304 + 308 + 8 */
-  body:not(.rulers-on):has(#side:not([hidden])) #side { max-height:calc(100% - 56px - var(--tb) - 8px - 76px); }
 }
-/* folding of the time scale and of the line of rulers */
-#tbToggle, #rbToggle, #rcShow { position:absolute; top:6px; right:8px; padding:2px 8px; min-width:0; font-size:12px; line-height:18px; z-index:2; }
+/* folding of the bottom time scale and restoring #powerBar */
+#tbToggle { position:absolute; top:6px; right:8px; padding:2px 8px; min-width:0; font-size:12px; line-height:18px; z-index:2; }
 #tbYear { display:inline-flex; align-items:center; font-weight:700; font-size:18px; line-height:1; font-variant-numeric:tabular-nums; margin-top:6px; margin-right:32px; white-space:nowrap; }
-#timebar.min { left:auto; padding:6px 8px 6px 12px; gap:10px; align-items:center; flex-wrap:nowrap; }
+#timebar.min { left:auto; right:16px; bottom:28px; padding:6px 8px 6px 12px; gap:10px; align-items:center; flex-wrap:nowrap; }
 #timebar.min > :not(#tbToggle):not(#tbYear) { display:none; }
 #timebar.min #tbYear { display:inline; font-size:15px; margin-top:0; margin-right:0; }
 #timebar.min #tbToggle { position:static; }
-#rbToggle { top:4px; }
-#rcShow { top:4px; right:44px; }
-body:not(.rulers-on) #rbToggle, body:not(.rulers-on) #rcShow { display:none; }
-#rbShow { display:none; position:absolute; left:16px; bottom:28px; z-index:5; box-shadow:0 1px 8px #0003; }
-body:not(.rulers-on) #rbShow { display:block; }
-@media (max-width:640px) { #rbShow { left:auto; right:8px; bottom:62px; } }          /* above the line with the attribution of the map, which must stay visible */
+#rcShow { position:absolute; left:16px; bottom:calc(var(--tb) + 8px); z-index:6; box-shadow:0 1px 8px #0003; }
+#rcShow[hidden] { display:none !important; }
 body:has(#timebar.min) #yearchip { display:none !important; }          /* the folded time bar already shows the year */
 /* the panels with the content are drawn a moment after the year changes: while they wait (and while the playback runs) they are shown paler */
 #side, #views, #filters { transition:opacity .25s; }
@@ -524,21 +480,23 @@ input[type=range]:focus-visible { outline-offset:4px; }
   #btnInfo, #btnFilters, #btnViews, #btnSearch { min-height:40px; padding:8px 10px; font-size:13px; }
   #btnSearch { min-width:44px; }
   .pclose { padding:10px 14px; }
-  #tbToggle, #rbToggle, #rcShow { padding:8px 14px; font-size:14px; }
-  #rcShow { right:58px; }
+  #tbToggle { padding:8px 14px; font-size:14px; }
   #evmarks button { width:24px; }
   #evmarks button::before { content:""; position:absolute; left:-1px; right:-1px; top:-14px; bottom:-14px; }
   #evmarks button.cl::after { display:block; top:auto; bottom:-7px; right:-6px; min-width:11px; font:700 9px/11px system-ui,sans-serif; }          /* the count under the icon: it does not cover it */
   /* the edges of the screen of a modern phone (notch, gesture bar): the bars keep inside */
-  #timebar { top:calc(52px + var(--safe-top)); left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right)); }
-  #side, #filters, #views { top:calc(52px + var(--safe-top) + var(--tb) + 8px); max-height:calc(100% - 52px - var(--safe-top) - var(--tb) - 8px - 20px - var(--bb)); }
-  body.rulers-on #side, body.rulers-on #filters, body.rulers-on #views { max-height:calc(100% - 52px - var(--safe-top) - var(--tb) - 8px - 20px - var(--bb)); }
-  #yearchip, body:not(.panel-open) #yearchip { top:calc(52px + var(--safe-top) + var(--tb) + 8px); }
-  .maplibregl-ctrl-top-right { top:calc(52px + var(--safe-top) + var(--tb) + 8px); }
-  #bottom { bottom:calc(10px + var(--safe-bottom)); left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right)); }
-  #rbShow { bottom:calc(62px + var(--safe-bottom)); right:max(8px, env(safe-area-inset-right)); }
+  #timebar { top:auto; bottom:calc(26px + var(--safe-bottom)); left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right)); flex-wrap:wrap; gap:6px 10px; padding:8px 54px 10px 10px; }
+  #sliderwrap { order:3; flex:1 0 100%; }
+  #timebar.min { left:auto; right:max(8px, env(safe-area-inset-right)); bottom:calc(26px + var(--safe-bottom)); padding:6px 8px 6px 12px; }
+  #side, #filters, #views { top:calc(52px + var(--safe-top)); max-height:calc(100% - 52px - var(--safe-top) - var(--tb) - 8px); }
+  #yearchip, body:not(.panel-open) #yearchip { top:calc(58px + var(--safe-top)); left:max(8px, env(safe-area-inset-left)); }
+  #epochSel { max-width:118px; }
+  #powerBar { left:max(8px, env(safe-area-inset-left)); right:max(8px, env(safe-area-inset-right)); max-width:none; bottom:calc(var(--tb) + 6px); padding:7px 28px 7px 10px; }
+  #powerBar .pb-port { display:none; }
+  #powerBar .pb-flag { height:20px; }
+  #rcShow { left:max(8px, env(safe-area-inset-left)); bottom:calc(var(--tb) + 6px); }
   #tbYear { margin-right:0; }
-  body:has(#side:not([hidden]), #filters:not([hidden]), #views:not([hidden])) #rulerCard { display:none; }
+  body:has(#side:not([hidden]), #filters:not([hidden]), #views:not([hidden])) #powerBar, body:has(#side:not([hidden]), #filters:not([hidden]), #views:not([hidden])) #rcShow { display:none !important; }
 }
 
 /* a tablet (641-1099 px): the right group of the top bar does not fit in one line (Georgian needs up to 1099 px), so it lives in the menu "..." as on a phone;
@@ -568,9 +526,9 @@ input[type=range]:focus-visible { outline-offset:4px; }
 @keyframes pindrop { from { transform:translateY(-26px) scale(.85); opacity:0; } to { transform:none; opacity:1; } }
 @keyframes pinring { from { transform:scale(.4); opacity:.9; } to { transform:scale(1.7); opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .evpin, .evring { animation:none; } }
-#infoModal.sheet { background:transparent; pointer-events:none; align-items:flex-end; padding:0 8px calc(var(--bb) + 8px); }
+#infoModal.sheet { background:transparent; pointer-events:none; align-items:flex-end; padding:0 8px calc(var(--tb) + 8px); }
 #infoModal.sheet .modalbox { pointer-events:auto; max-height:40vh; }
-@media (max-width:640px) { #infoModal.sheet { padding-bottom:calc(8px + var(--safe-bottom, 0px)); } #infoModal.sheet .modalbox { max-height:42vh; } }
+@media (max-width:640px) { #infoModal.sheet { padding-bottom:calc(var(--tb) + 8px); } #infoModal.sheet .modalbox { max-height:42vh; } }
 
 /* a finger leads the thumb of the slider: the marks of the events do not take touches meanwhile */
 body.sliding #evmarks button { pointer-events:none; }

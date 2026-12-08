@@ -28,6 +28,8 @@ test("the welcome window offers 4 scenarios and the 6-step tour; modal keeps foc
   let c = await card(page);
   assert.match(c.txt, /1 of 6/);
   assert.ok(inside(await hole(page), await center(page, "timebar")), "step 1 lights the time scale");
+  const tbPos = await page.evaluate(() => ({ top: document.getElementById("timebar").getBoundingClientRect().top, h: innerHeight }));
+  assert.ok(tbPos.top > tbPos.h / 2, `timebar is at bottom of viewport (${tbPos.top} > ${tbPos.h / 2})`);
 
   await page.click("#tourCard button.chip.primary");
   c = await card(page);
@@ -52,11 +54,12 @@ test("the welcome window offers 4 scenarios and the 6-step tour; modal keeps foc
   const h4 = await hole(page);
   for (const id of ["thenBtn", "hereBtn", "linkBtn"]) assert.ok(inside(h4, await center(page, id)), "step 4 lights " + id);
 
+  await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
   await page.click("#tourCard button.chip.primary");
   c = await card(page);
   assert.match(c.txt, /5 of 6/);
-  assert.match(c.txt, /Rulers and biography/);
-  assert.ok(inside(await hole(page), await center(page, "rbShow")), "step 5 lights Rulers button");
+  assert.match(c.txt, /Rulers and Tbilisi mayor/);
+  assert.ok(inside(await hole(page), await center(page, "powerBar")), "step 5 lights power bar");
 
   await page.click("#tourCard button.chip.primary");
   c = await card(page);
@@ -144,52 +147,45 @@ test("on a phone the tour started from the panel City closes the panel", async (
   await page.ctx.close();
 });
 
-test("clicking the ruler photo in #rulerCard opens the biography modal", async () => {
+test("clicking a portrait or mayor in #powerBar opens the biography modal and dismiss/restore via #rcShow works", async () => {
   const page = await openPage(browser, url());
   await waitReady(page);
-  await page.click("#rbShow");
-  await page.waitForSelector("#rulerCard .rc-media.clickable", { timeout: 15000 });
-  await page.click("#rulerCard .rc-media.clickable");
+  await page.waitForSelector("#powerBar:not([hidden]) .pb-media .clickable", { timeout: 15000 });
+  await page.click("#powerBar .pb-media .clickable");
   await page.waitForFunction(() => !document.getElementById("infoModal").hidden, null, { timeout: 10000 });
   const bodyTxt = await page.locator("#imBody").innerText();
   assert.ok(bodyTxt.length > 20, "ruler biography modal opened");
   await page.click("#imClose");
-  await page.click("#rulerCard .rc-close");
+  await page.click("#powerBar .pb-close");
   await page.waitForSelector("#rcShow:not([hidden])", { timeout: 5000 });
   await page.click("#rcShow");
-  await page.waitForSelector("#rulerCard:not([hidden])", { timeout: 5000 });
+  await page.waitForSelector("#powerBar:not([hidden])", { timeout: 5000 });
   await page.ctx.close();
 });
 
-test("clicking the second ruler portrait (viceroy) opens the viceroy card, not the emperor", async () => {
+test("clicking the second ruler portrait (viceroy) in #powerBar opens the viceroy card, not the emperor", async () => {
   const page = await openPage(browser, url());
   await waitReady(page);
-  await page.click("#rbShow");
-  await page.waitForFunction(() => document.querySelectorAll("#rulerCard .rc-port.clickable").length >= 2, null, { timeout: 15000 });
-  await page.locator("#rulerCard .rc-port.clickable").nth(1).click();
+  await page.waitForFunction(() => document.querySelectorAll("#powerBar .pb-port.clickable").length >= 2, null, { timeout: 15000 });
+  await page.locator("#powerBar .pb-port.clickable").nth(1).click();
   await page.waitForFunction(() => !document.getElementById("infoModal").hidden, null, { timeout: 10000 });
   const bodyTxt = await page.locator("#imBody").innerText();
   assert.ok(/Viceroy|Наместник|Дондуков|Dondukov|დონდუკოვ/i.test(bodyTxt), "expected viceroy card, got: " + bodyTxt.slice(0, 120));
   await page.ctx.close();
 });
 
-test("USSR dual-tier (#1950): #rulerCard shows 2 portraits and each opens its card with bio and Wikipedia link", async () => {
+test("USSR dual-tier (#1950): #powerBar shows 2 portraits + Gorispolkom chairman and each opens its card", async () => {
   const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=en#1950`);
   await waitReady(page);
-  await page.click("#rbShow");
-  await page.waitForSelector("#rulers .rseg.rg-ussr_leader", { timeout: 15000 });
-  await page.waitForFunction(() => document.querySelectorAll("#rulerCard .rc-port.clickable").length === 2, null, { timeout: 15000 });
-  const bg = await page.evaluate(() => {
-    const seg = document.querySelector("#rulers .rseg.rg-ussr_leader");
-    return seg ? getComputedStyle(seg).backgroundColor : null;
-  });
-  assert.ok(bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent", `.rseg.rg-ussr_leader has non-transparent backgroundColor: ${bg}`);
+  await page.waitForFunction(() => document.querySelectorAll("#powerBar .pb-port.clickable").length === 2, null, { timeout: 15000 });
+  await page.waitForSelector("#powerBar .pb-mayor .pb-item", { timeout: 10000 });
+  assert.match(await page.locator("#powerBar .pb-mayor").innerText(), /Lelashvili/);
 
   for (const [idx, nameRe, bioRe, wikiRe] of [
     [0, /Joseph Stalin/i, /General Secretary of the Communist Party/i, /en\.wikipedia\.org\/wiki\/Joseph_Stalin/],
     [1, /Charkviani/i, /First Secretary of the Communist Party of Georgia/i, /en\.wikipedia\.org\/wiki\/Kandid_Charkviani/],
   ]) {
-    await page.locator("#rulerCard .rc-port.clickable").nth(idx).click();
+    await page.locator("#powerBar .pb-port.clickable").nth(idx).click();
     await page.waitForFunction(() => !document.getElementById("infoModal").hidden, null, { timeout: 10000 });
     const bodyTxt = await page.locator("#imBody").innerText();
     const wikiHrefs = await page.locator('#imBody a[href*="wikipedia.org"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
@@ -199,23 +195,46 @@ test("USSR dual-tier (#1950): #rulerCard shows 2 portraits and each opens its ca
     await page.click("#imClose");
     await page.waitForFunction(() => document.getElementById("infoModal").hidden, null, { timeout: 5000 });
   }
+  await page.locator("#powerBar .pb-mayor .pb-item").first().click();
+  await page.waitForFunction(() => !document.getElementById("infoModal").hidden, null, { timeout: 10000 });
+  assert.match(await page.locator("#imBody").innerText(), /Lelashvili/);
   await page.ctx.close();
 });
 
-test("#yearchip is visible below #timebar when #side is hidden", async () => {
+test("#powerBar displays Tbilisi City Head at 1890, Mayor at 2020, and #searchRes uses real <a href> links", async () => {
+  for (const [yr, expectedRe] of [[1890, /Matinov/i], [2020, /Kaladze/i]]) {
+    const p = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=en#${yr}`);
+    await waitReady(p);
+    await p.waitForSelector("#powerBar .pb-mayor .pb-item", { timeout: 15000 });
+    assert.match(await p.locator("#powerBar .pb-mayor").innerText(), expectedRe, `year ${yr} mayor matches`);
+    await p.ctx.close();
+  }
+  const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=ka#1887`);
+  await waitReady(page);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), "ka", "boot.js sets <html lang='ka'> early");
+  await page.click("#btnSearch");
+  await page.fill("#searchQ", "Sioni");
+  await page.waitForSelector("#searchRes li a.slink[href]", { timeout: 10000 });
+  const href = await page.locator("#searchRes li a.slink").first().getAttribute("href");
+  assert.ok(href && (href.startsWith("?") || href.startsWith("#")), `search item has real href: ${href}`);
+  await page.ctx.close();
+});
+
+test("#yearchip is visible below #top and above bottom #timebar when #side is hidden", async () => {
   const page = await openPage(browser, url());
   await waitReady(page);
   await page.click("#side .pclose");
   await page.waitForFunction(() => document.getElementById("side").hidden, null, { timeout: 5000 });
   const m = await page.evaluate(() => {
-    const yc = document.getElementById("yearchip"), tb = document.getElementById("timebar");
-    const cs = getComputedStyle(yc), yr = yc.getBoundingClientRect(), tr = tb.getBoundingClientRect();
-    return { display: cs.display, text: yc.textContent.trim(), w: yr.width, h: yr.height, top: yr.top, tbBottom: tr.bottom };
+    const yc = document.getElementById("yearchip"), tb = document.getElementById("timebar"), hd = document.getElementById("top");
+    const cs = getComputedStyle(yc), yr = yc.getBoundingClientRect(), tr = tb.getBoundingClientRect(), hr = hd.getBoundingClientRect();
+    return { display: cs.display, text: yc.textContent.trim(), w: yr.width, h: yr.height, top: yr.top, bottom: yr.bottom, topBottom: hr.bottom, tbTop: tr.top };
   });
   assert.notEqual(m.display, "none", "#yearchip is displayed when #side is hidden");
   assert.ok(m.w > 0 && m.h > 0, "#yearchip has non-zero size");
   assert.equal(m.text, "1887", "#yearchip shows active year");
-  assert.ok(m.top >= m.tbBottom - 1, `#yearchip (${m.top}) sits below #timebar (${m.tbBottom})`);
+  assert.ok(m.top >= m.topBottom - 1, `#yearchip (${m.top}) sits below #top (${m.topBottom})`);
+  assert.ok(m.bottom <= m.tbTop + 1, `#yearchip (${m.bottom}) sits above #timebar (${m.tbTop})`);
   await page.ctx.close();
 });
 
@@ -248,45 +267,43 @@ test("clicking a museum marker (showMus) opens a popup with #objShare link", asy
   await page.ctx.close();
 });
 
-test("on desktop (1280x800), #rbShow does not overlap #side when rulers band is closed and #side is open", async () => {
+test("on desktop (1280x800), #powerBar does not overlap #side or #timebar when #side is open", async () => {
   const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=en#1950`, { width: 1280, height: 800 });
   await waitReady(page);
-  await page.waitForFunction(() => !document.getElementById("side").hidden && !document.body.classList.contains("rulers-on"), null, { timeout: 10000 });
+  await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
+  await page.waitForFunction(() => !document.getElementById("side").hidden, null, { timeout: 10000 });
   const m = await page.evaluate(() => {
-    const rb = document.getElementById("rbShow").getBoundingClientRect();
+    const pb = document.getElementById("powerBar").getBoundingClientRect();
     const s = document.getElementById("side").getBoundingClientRect();
-    const overlap = !(rb.right <= s.left || rb.left >= s.right || rb.bottom <= s.top || rb.top >= s.bottom);
-    return {
-      rb: { l: rb.left, t: rb.top, r: rb.right, b: rb.bottom, w: rb.width, h: rb.height },
-      s: { l: s.left, t: s.top, r: s.right, b: s.bottom, w: s.width, h: s.height },
-      overlap,
-    };
+    const tb = document.getElementById("timebar").getBoundingClientRect();
+    const ov = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    return { pb: { l: pb.left, t: pb.top, r: pb.right, b: pb.bottom, w: pb.width, h: pb.height }, s: { l: s.left, t: s.top, r: s.right, b: s.bottom, w: s.width, h: s.height }, overlapSide: ov(pb, s), overlapTb: ov(pb, tb) };
   });
-  assert.ok(m.rb.w > 0 && m.rb.h > 0, `#rbShow is visible: ${JSON.stringify(m.rb)}`);
+  assert.ok(m.pb.w > 0 && m.pb.h > 0, `#powerBar is visible: ${JSON.stringify(m.pb)}`);
   assert.ok(m.s.w > 0 && m.s.h > 0, `#side is visible: ${JSON.stringify(m.s)}`);
-  assert.equal(m.overlap, false, `#rbShow ${JSON.stringify(m.rb)} overlaps #side ${JSON.stringify(m.s)}`);
+  assert.equal(m.overlapSide, false, `#powerBar ${JSON.stringify(m.pb)} overlaps #side ${JSON.stringify(m.s)}`);
+  assert.equal(m.overlapTb, false, "#powerBar does not overlap #timebar");
   await page.ctx.close();
 });
 
-test("on mobile (390x844), #rcShow does not overlap #rbToggle when #rulerCard is closed", async () => {
+test("on mobile (390x844), #rcShow does not overlap #timebar when #powerBar is closed", async () => {
   const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=en#1950`, { width: 390, height: 844 });
   await waitReady(page);
-  await page.click("#rbShow");
-  await page.waitForSelector("#rulerCard .rc-close", { timeout: 15000 });
-  await page.click("#rulerCard .rc-close");
+  await page.waitForSelector("#powerBar:not([hidden]) .pb-close", { timeout: 15000 });
+  await page.click("#powerBar .pb-close");
   await page.waitForSelector("#rcShow:not([hidden])", { timeout: 5000 });
   const m = await page.evaluate(() => {
     const rc = document.getElementById("rcShow").getBoundingClientRect();
-    const rb = document.getElementById("rbToggle").getBoundingClientRect();
-    const overlap = !(rc.right <= rb.left || rc.left >= rb.right || rc.bottom <= rb.top || rc.top >= rb.bottom);
+    const tb = document.getElementById("timebar").getBoundingClientRect();
+    const overlap = !(rc.right <= tb.left || rc.left >= tb.right || rc.bottom <= tb.top || rc.top >= tb.bottom);
     return {
       rc: { l: rc.left, t: rc.top, r: rc.right, b: rc.bottom, w: rc.width, h: rc.height },
-      rb: { l: rb.left, t: rb.top, r: rb.right, b: rb.bottom, w: rb.width, h: rb.height },
+      tb: { l: tb.left, t: tb.top, r: tb.right, b: tb.bottom, w: tb.width, h: tb.height },
       overlap,
     };
   });
   assert.ok(m.rc.w > 0 && m.rc.h > 0, `#rcShow is visible: ${JSON.stringify(m.rc)}`);
-  assert.ok(m.rb.w > 0 && m.rb.h > 0, `#rbToggle is visible: ${JSON.stringify(m.rb)}`);
-  assert.equal(m.overlap, false, `#rcShow ${JSON.stringify(m.rc)} overlaps #rbToggle ${JSON.stringify(m.rb)}`);
+  assert.ok(m.tb.w > 0 && m.tb.h > 0, `#timebar is visible: ${JSON.stringify(m.tb)}`);
+  assert.equal(m.overlap, false, `#rcShow ${JSON.stringify(m.rc)} overlaps #timebar ${JSON.stringify(m.tb)}`);
   await page.ctx.close();
 });

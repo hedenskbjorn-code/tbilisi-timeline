@@ -186,14 +186,12 @@ test("'Reset filters' is off at the start, turns on with any change and brings b
   assert.equal(await ev(() => document.getElementById("filtersReset").disabled), true, "off while everything is as by default");
   await page.setChecked("#showBnd", false);                 // default on
   await page.setChecked("#showEdu", true);                  // default off
-  await page.setChecked("#showRulers", true);               // default off on all widths
   await ev(() => { const o = document.getElementById("op"); o.value = 20; o.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.setChecked("#showResid", true);                // register group on (default off)
   assert.equal(await ev(() => document.getElementById("filtersReset").disabled), false);
   await page.click("#filtersReset");
   assert.equal(await checked("showBnd"), true);
   assert.equal(await checked("showEdu"), false);
-  assert.equal(await checked("showRulers"), false);
   assert.equal(await ev(() => document.getElementById("op").value), "65");
   assert.equal(await ev(() => document.getElementById("opv").textContent), "65%");
   assert.equal(await checked("showResid"), false);

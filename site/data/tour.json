@@ -37,9 +37,9 @@
     "ka": "დროის სკალა"
    },
    "text": {
-    "ru": "Двигайте ползунок, нажмите ▶ или выберите эпоху: выбранный год меняет старый план, границы, здания и события.",
-    "en": "Drag the slider, press ▶ or pick an era: the chosen year updates the old plan, boundaries, buildings and events.",
-    "ka": "ამოძრავეთ სლაიდერი, დააჭირეთ ▶-ს ან აირჩიეთ ეპოქა: არჩეული წელი ცვლის ძველ გეგმას, საზღვრებს, შენობებსა და მოვლენებს."
+    "ru": "Нижняя шкала времени: двигайте ползунок, нажмите ▶ или выберите эпоху — выбранный год меняет старый план, границы, здания и события.",
+    "en": "Bottom time scale: drag the slider, press ▶ or pick an era — the chosen year updates the old plan, boundaries, buildings and events.",
+    "ka": "ქვედა დროის სკალა: ამოძრავეთ სლაიდერი, დააჭირეთ ▶-ს ან აირჩიეთ ეპოქა — არჩეული წელი ცვლის ძველ გეგმას, საზღვრებს, შენობებსა და მოვლენებს."
    }
   },
   {
@@ -58,6 +58,7 @@
    }
   },
   {
+   "mode": "expert",
    "open": "filters",
    "sel": [
     "#fpresets"
@@ -71,6 +72,23 @@
     "ru": "Переключайте готовые режимы («Весь Тбилиси», «Архитектура и храмы», «Утраченный Тбилиси», «Транспорт и улицы») и настраивайте прозрачность старого плана.",
     "en": "Switch ready modes (All Tbilisi, Architecture & churches, Lost Tbilisi, Transport & streets) and adjust the opacity of the old plan.",
     "ka": "გადართეთ მზა რეჟიმები (მთელი თბილისი, არქიტექტურა და ტაძრები, დაკარგული თბილისი, ტრანსპორტი და ქუჩები) და შეცვალეთ ძველი გეგმის გამჭვირვალობა."
+   }
+  },
+  {
+   "mode": "simple",
+   "ids": [
+    "simpleBar",
+    "btnMode"
+   ],
+   "title": {
+    "ru": "Слои и режим «Эксперт»",
+    "en": "Quick layers and Expert mode",
+    "ka": "ფენები და ექსპერტის რეჟიმი"
+   },
+   "text": {
+    "ru": "Включайте шторку сравнения, старый план, границы, архитектуру и религию в один клик. Нужны все 30+ слоёв, события на шкале и полная справка — нажмите «Эксперт» вверху.",
+    "en": "Toggle swipe comparison, old plan, boundaries, architecture and religion in one click. For all 30+ layers, timeline events and full details, press «Expert» at the top.",
+    "ka": "ერთი დაჭერით ჩართეთ შედარების ფარდა, ძველი გეგმა, საზღვრები, არქიტექტურა და რელიგია. ყველა 30+ ფენისა და მოვლენებისთვის დააჭირეთ „ექსპერტი“-ს ზემოთ."
    }
   },
   {
@@ -92,19 +110,18 @@
   },
   {
    "ids": [
-    "rbShow",
-    "rulerCard",
+    "powerBar",
     "rcShow"
    ],
    "title": {
-    "ru": "Правители и биография",
-    "en": "Rulers and biography",
-    "ka": "მმართველები და ბიოგრაფია"
+    "ru": "Власть и мэр Тбилиси",
+    "en": "Rulers and Tbilisi mayor",
+    "ka": "მმართველობა და თბილისის მერი"
    },
    "text": {
-    "ru": "Нажмите «👑 Правители» внизу экрана, чтобы открыть полосу правителей и окно с портретом и флагом. Клик по фото правителя или его имени открывает карточку с биографией.",
-    "en": "Press «👑 Rulers» at the bottom to open the rulers timeline and the portrait & flag window. Click the ruler's photo or name to open their biography card.",
-    "ka": "დააჭირეთ „👑 მმართველები“ ეკრანის ქვედა ნაწილში, რათა გახსნათ მმართველების ზოლი და პორტრეტისა და დროშის ფანჯარა. ფოტოზე ან სახელზე დაჭერით იხსნება ბიოგრაფიის ბარათი."
+    "ru": "Над нижней шкалой показаны государство, правитель и градоначальник или мэр Тбилиси на выбранный год. Нажмите на портрет или имя, чтобы открыть подробную карточку.",
+    "en": "Above the bottom timeline, the power bar shows the country, ruler and Tbilisi city head or mayor for the chosen year. Click any portrait or name to open their full card.",
+    "ka": "ქვედა სკალის ზემოთ ნაჩვენებია არჩეული წლის სახელმწიფო, მმართველი და თბილისის ქალაქის თავი ან მერი. პორტრეტზე ან სახელზე დაჭერით იხსნება დეტალური ბარათი."
    }
   },
   {

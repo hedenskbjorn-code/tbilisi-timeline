@@ -51,21 +51,21 @@ await run("panel Info: tap on the map", async (p) => {
 await run("search window: tap on the map", async (p) => {
   await p.click("#btnSearch"); await p.waitForTimeout(400);
   if (!(await vis(p, "#search"))) throw new Error("the window was not open before the tap");
-  await tap(p, 195, 800); return !(await vis(p, "#search"));
+  await tap(p, 195, 450); return !(await vis(p, "#search"));
 });
 await run("menu more: tap on the map", async (p) => {
   if (!(await vis(p, "#btnMore"))) return "no button";
   await p.click("#btnMore"); await p.waitForTimeout(400);
   if (!(await vis(p, "#moreMenu"))) throw new Error("the window was not open before the tap");
-  await tap(p, 195, 800); return !(await vis(p, "#moreMenu"));
+  await tap(p, 195, 450); return !(await vis(p, "#moreMenu"));
 });
 await run("card on the map (popup): tap on the map beside it", async (p) => {
   await p.click("#btnSearch"); await p.fill("#searchQ", "Mushtaidi"); await p.locator("#searchRes li").first().click();
   await p.waitForSelector(".maplibregl-popup", { timeout: 15000 }); await p.waitForTimeout(1800);
   const pt = await p.evaluate(() => {
     const r = document.querySelector(".maplibregl-popup").getBoundingClientRect();
-    const tb = document.getElementById("timebar").getBoundingClientRect().bottom;
-    return { x: 195, y: r.top > tb + 30 ? Math.round(tb + 16) : Math.round(r.bottom + 20) };
+    const topB = document.getElementById("top").getBoundingClientRect().bottom;
+    return { x: 195, y: r.top > topB + 30 ? Math.round(topB + 16) : Math.round(r.bottom + 20) };
   });
   await tap(p, pt.x, pt.y); return (await p.locator(".maplibregl-popup").count()) === 0;
 });

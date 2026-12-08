@@ -1,4 +1,4 @@
-import { getJSON, prefetchJSON, verUrl } from "./js/net.js?v=46b6ac82";
+import { getJSON, prefetchJSON, verUrl } from "./js/net.js?v=7e4c70e3";
 import { selectPlan, territoryPlans } from "./js/plans.js?v=2282229a";
 import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } from "./js/timeline.js?v=54a1da95";
 (() => {
@@ -10,7 +10,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   const ZOOM_W = [0, 1000, 600, 330, 230, 150, 90, 50, 26];   // width in years of the window of the zoomed time scale (0 = the whole scale)
   let zoomIx = 0, zoomLo = 100, zoomHi = 2026;
   let rulersMedia = null;                                              // portraits of the rulers and flags of the states (data/rulers_media.json, made by tools/fetch_rulers_media.py)
-  let rulersData = null;                                               // forms of state and rulers (data/rulers.json), see buildRulersBand
+  let rulersData = null;                                               // forms of state and rulers (data/rulers.json), see updatePowerBar
   let reopenPopup = null, reopenInfo = null, openPop = null;          // the open card (a popup or the modal) and how to build it again, when the language is switched
   let placesLoading = null, placesFailedAt = 0, placesTimer = null;
   let places = null;                                                   // local names (data/places.json, loaded when the layer is switched on or the search is opened), see ensurePlaces
@@ -29,12 +29,16 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
 
 
   const LANGS = ["ka", "en", "ru"];
-  let lang = "en";
-  const nav = (navigator.language || "en").slice(0, 2);
-  if (LANGS.includes(nav)) lang = nav;
-  try { const s = localStorage.getItem("lang"); if (LANGS.includes(s)) lang = s; } catch (e) {}
-  const q = new URLSearchParams(location.search).get("lang");
-  if (LANGS.includes(q)) lang = q;
+  let lang = LANGS.includes(window.__bootLang) ? window.__bootLang : "en";
+  if (!window.__bootLang) {
+    const nav = (navigator.language || "en").slice(0, 2);
+    if (LANGS.includes(nav)) lang = nav;
+    try { const s = localStorage.getItem("lang"); if (LANGS.includes(s)) lang = s; } catch (e) {}
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(q)) lang = q;
+  }
+  let uiMode = (window.__bootMode === "expert" || window.__bootMode === "simple") ? window.__bootMode : (new URLSearchParams(location.search).has("e2e") ? "expert" : "simple");
+  const layerOn = (id) => !!($(id) && $(id).checked && uiMode === "expert");
   const $ = (id) => document.getElementById(id);
   const t = () => T[lang];
 
@@ -483,10 +487,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     updateSwipe();
     updateThenTitles();
     updateLost();
-    if (map.getLayer("admin-line")) map.setLayoutProperty("admin-line", "visibility", $("showAdmin").checked ? "visible" : "none");
-    const oldOn = $("showAdmin").checked && year >= 1973 && year <= 2005;
+    if (map.getLayer("admin-line")) map.setLayoutProperty("admin-line", "visibility", layerOn("showAdmin") ? "visible" : "none");
+    const oldOn = layerOn("showAdmin") && year >= 1973 && year <= 2005;
     if (map.getLayer("admin-old-line")) map.setLayoutProperty("admin-old-line", "visibility", oldOn ? "visible" : "none");
-    const dOn = $("showDistricts").checked ? "visible" : "none";
+    const dOn = layerOn("showDistricts") ? "visible" : "none";
     for (const id of ["districts-line", "districts-label"]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", dOn);
     if (map.getLayer("districts-label")) map.setLayoutProperty("districts-label", "text-field", ["get", "name_" + lang]);
     syncSections();
@@ -581,7 +585,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     updateSearchUi();
     updateC94Ui();
     updateRelUi();
-    buildRulersBand();
+    updateRuleLine();
+    if (typeof syncModeUi === "function") syncModeUi();
     updateSciUi();
     updateEduUi();
     updateMusUi();
@@ -717,7 +722,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   let c94 = null;
   function updateC94() {
     if (!c94 || !map.getLayer("c94-pt")) return;
-    const on = $("show94").checked && year >= c94.y0 && year < c94.y1;
+    const on = layerOn("show94") && year >= c94.y0 && year < c94.y1;
     for (const id of ["c94-pt", "c94-lb"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   }
   function updateC94Ui() {
@@ -832,7 +837,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const src = map.getSource("stlabels");
     if (!src) return;
     const feats = [];
-    if ($("showStLabels").checked) {
+    if (layerOn("showStLabels")) {
       for (const st of stNames) {
         const g = stGeom[st.geom || st.now.en], iv = st.iv.find((x) => year >= x[0] && year < x[1] && x[2]);
         if (g && iv) feats.push({ type: "Feature", geometry: g, properties: { t: pickName(iv[2]), k: stNames.indexOf(st) } });
@@ -1054,7 +1059,11 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const nm = ev.place[lang] || ev.place.en || "";
     evMarker = new maplibregl.Marker({ element: pinElement(nm), anchor: "bottom" }).setLngLat([ev.place.lng, ev.place.lat]).addTo(map);
     evMarker.getElement().setAttribute("aria-label", nm);        // MapLibre sets its own label "Map marker"
-    const pad = { top: Math.round($("timebar").getBoundingClientRect().bottom) + 16, bottom: Math.min(Math.round(window.innerHeight * 0.42), 380) + (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--bb"), 10) || 0), left: 16, right: 16 };
+    const topB = ($("top") ? Math.round($("top").getBoundingClientRect().bottom) : 52) + 12;
+    const tbTop = $("timebar") ? $("timebar").getBoundingClientRect().top : window.innerHeight;
+    const pbTop = ($("powerBar") && !$("powerBar").hidden) ? $("powerBar").getBoundingClientRect().top : window.innerHeight;
+    const botClear = Math.max(0, Math.round(window.innerHeight - Math.min(tbTop, pbTop)));
+    const pad = { top: topB, bottom: Math.max(botClear + 16, Math.min(Math.round(window.innerHeight * 0.42), 380) + Math.round(botClear * 0.3)), left: 16, right: 16 };
     map.flyTo({ center: [ev.place.lng, ev.place.lat], zoom: ev.place.zoom || 16, padding: pad, duration: 1200 });
   }
   function showHistEvent(ev) {
@@ -1146,9 +1155,11 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   async function runTour() {
     // on a phone the panel Info (it holds the button of the tour) covers the map: it is closed before the tour, and the step "Map" lights the free part of the map
     if (window.matchMedia("(max-width:640px)").matches && $("btnInfo").getAttribute("aria-pressed") === "true") $("btnInfo").click();
-    try { (await import("./js/tour.js?v=5e5bdeed")).startTour({ lang, free: freeRect, panel: window.TT_panels }); } catch (e) { console.error("tour", e && e.message); }
+    if (!rulersData) await ensureRulers();
+    try { (await import("./js/tour.js?v=63438507")).startTour({ lang, free: freeRect, panel: window.TT_panels }); } catch (e) { console.error("tour", e && e.message); }
   }
   $("btnTour").addEventListener("click", runTour);
+  if ($("btnTourMenu")) $("btnTourMenu").addEventListener("click", runTour);
   // the welcome window: a short friendly text at the first visit. Not shown: in the tests (only with ?welcome=1), after a link to a year or to an object, after "Do not show again" (localStorage),
   // twice in one session (sessionStorage). "Start" and a closed window do not switch it off for good.
   const hasReportParam = new URLSearchParams(location.search).has("report");
@@ -1507,7 +1518,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function updateLost() {
     if (!map.getLayer("lost-dot")) return;
-    const on = $("showLost").checked, ghost = $("showGhost").checked;
+    const on = layerOn("showLost"), ghost = layerOn("showGhost");
     map.setLayoutProperty("lost-dot", "visibility", on ? "visible" : "none");
     if (!on) return;
     const feats = lostFeats;
@@ -1697,7 +1708,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }, { passive: true });
 
   function updateDensity() {
-    if (map.getLayer("density-img")) map.setLayoutProperty("density-img", "visibility", $("showDensity").checked && year >= 2015 ? "visible" : "none");
+    if (map.getLayer("density-img")) map.setLayoutProperty("density-img", "visibility", layerOn("showDensity") && year >= 2015 ? "visible" : "none");
   }
 
   let trEvents = [];
@@ -1718,7 +1729,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function updateTransport() {
     const KINDS = { showTrMetro: ["metro_line", "metro_station"], showTrTram: ["tram"], showTrRail: ["railway"], showTrRoad: ["avenue", "road", "bridge"], showTrCable: ["funicular", "cablecar"] };      // the boxes of the group "Transport" and what they switch
-    const allowed = Object.keys(KINDS).filter((id) => $(id).checked).flatMap((id) => KINDS[id]);
+    const allowed = Object.keys(KINDS).filter((id) => layerOn(id)).flatMap((id) => KINDS[id]);
     const on = allowed.length > 0;
     const LINE = ["!=", ["geometry-type"], "Point"], kind = (...k) => ["match", ["get", "kind"], k, true, false];
     const BASE = { "tr-casing": ["all", LINE, kind("avenue")], "tr-line": ["all", LINE, ["!", kind("funicular", "cablecar")]], "tr-ticks": ["all", LINE, kind("tram")],
@@ -1844,7 +1855,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
 
   let streetsLoaded = false;
   async function updateStreets() {
-    const isOn = () => $("showStreets").checked && year >= 1913 && year <= 1953;
+    const isOn = () => layerOn("showStreets") && year >= 1913 && year <= 1953;
     if (isOn() && !streetsLoaded && map.isStyleLoaded()) {
       streetsLoaded = true;
       try {
@@ -1860,7 +1871,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
 
   function updateSettle() {
     if (!map.getLayer("settle-dot")) return;
-    const vis = $("showSettle").checked ? "visible" : "none";
+    const vis = layerOn("showSettle") ? "visible" : "none";
     for (const id of ["settle-dot", "settle-label"]) map.setLayoutProperty(id, "visibility", vis);
     map.setLayoutProperty("settle-label", "text-field", ["get", "name_" + lang]);
     map.setPaintProperty("settle-dot", "circle-color", ["case",
@@ -1997,7 +2008,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     window.TT_closePanels = () => { if (!mq.matches) return; let any = false; for (const k of KEYS) if (st[k]) { st[k] = false; any = true; } if (any) apply(); };
     // on a phone a tap on the map beside an open panel or the search window closes it (the windows of the modal kind close by a tap on their backdrop)
     document.addEventListener("pointerdown", (e) => {
-      if (!mq.matches || !e.target.closest || e.target.closest("#side, #filters, #views, #top, #timebar, #search, .modal, .maplibregl-popup, .maplibregl-ctrl, #tour, button, a, input, select, label, summary")) return;      // a tap on an empty place (the map, the band at the bottom), not on a panel, a control or a window
+      if (!mq.matches || !e.target.closest || e.target.closest("#side, #filters, #views, #top, #simpleBar, #btnMode, #timebar, #powerBar, #rcShow, #search, .modal, .maplibregl-popup, .maplibregl-ctrl, #tour, button, a, input, select, label, summary")) return;      // a tap on an empty place (the map), not on a panel, a control or a window
       window.TT_closePanels();
       if (!$("search").hidden) closeSearch();
     }, true);
@@ -2008,8 +2019,11 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // and a tall card gets its own scrollbar.
   function freeRect() {
     const W = window.innerWidth, H = window.innerHeight, m = 8;
-    const bb = $("bottom").getBoundingClientRect();
-    const r = { left: m, right: W - m, top: $("timebar").getBoundingClientRect().bottom + 4, bottom: (bb.height ? bb.top : H - 30) - m };
+    const sb = (uiMode === "simple" && $("simpleBar")) ? $("simpleBar").getBoundingClientRect().bottom : 0;
+    const topB = Math.max(($("top") ? $("top").getBoundingClientRect().bottom : 52), sb) + 4;
+    const tb = $("timebar") ? $("timebar").getBoundingClientRect().top : H;
+    const pb = ($("powerBar") && !$("powerBar").hidden) ? $("powerBar").getBoundingClientRect().top : H;
+    const r = { left: m, right: W - m, top: topB, bottom: Math.min(tb, pb) - m };
     const mobile = window.matchMedia("(max-width:640px)").matches;
     for (const id of ["side", "filters", "views"]) {
       const el = $(id);
@@ -2049,6 +2063,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // a link ?o=<kind>:<id> opens the card of that object (rl religious, sc science and culture, ed education, pl local names, mn monuments, pq plaques, ms metro station, st street, cat unified catalog)
   async function openLinked(o) {
     const [kind, ...r] = o.split(":"), id = r.join(":");
+    if (uiMode === "simple" && ["pq", "mn", "md", "sc", "ed", "mu", "ms", "pl", "st", "cat"].includes(kind) && typeof applyUiMode === "function") applyUiMode("expert", false);
     const go = (c, pop, y) => { if (y != null && Number.isFinite(y)) year = Math.max(year, y); update(); map.jumpTo({ center: [c.lon, c.lat], zoom: 17 }); pop(c, { lng: c.lon, lat: c.lat }); };
     try {
       if (kind === "cat") {
@@ -2081,9 +2096,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         await ensureRulers();
         const u = rulersData && rulersData.rulers.concat(rulersData.states).find((x) => x.id === id);
         if (u) {
-          $("showRulers").checked = true; rulerCardDismissed = false;
+          powerBarDismissed = false; uiSet("ui_pb", "");
           year = (year >= u.from && year < u.to) ? year : Math.floor(u.from);
-          update(); buildRulersBand(); updateRuleLine(); syncFilterUi(); showRulerCard(u);
+          update(); updateRuleLine(); showRulerCard(u);
         }
       }
     } catch (e) { console.error("link", o, e && e.message); }
@@ -2362,7 +2377,25 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     });
   }
   $("btnVersion").addEventListener("click", showChangelog);
-  $("pagesSel").addEventListener("change", (e) => { if (e.target.value !== "./") location.href = e.target.value + "?lang=" + lang; });
+  $("pagesSel").addEventListener("change", (e) => {
+    const val = e.target.value;
+    if (val === "./") return;
+    const dest = val + "?lang=" + lang;
+    let moved = false;
+    const go = () => { if (!moved) { moved = true; location.href = dest; } };
+    try {
+      const done = setTimeout(go, 150);
+      map.once("render", () => {
+        clearTimeout(done);
+        try {
+          const c = map.getCanvas();
+          if (c) sessionStorage.setItem("map-handoff", JSON.stringify({ img: c.toDataURL("image/jpeg", 0.55), ts: Date.now() }));
+        } catch (err) {}
+        go();
+      });
+      if (map.triggerRepaint) map.triggerRepaint();
+    } catch (err) { go(); }
+  });
 
   // the labels of the page at once, before the data are there (applyLang does the whole job later)
   try {
@@ -2377,8 +2410,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // the lazy layers (places, monuments, plaques, modernism) are loaded when their box is ticked or the search is opened; here they are loaded quietly when the first screen is drawn and the browser is idle (not on a slow
   // connection or with the data saver), so that the search finds their objects at once. The tests (?e2e) keep them lazy, ?idleload=1 switches this on for the test of this very thing.
   map.once("idle", () => {
+    const hs = $("handoffShot");
+    if (hs) { hs.classList.add("fade"); setTimeout(() => hs.remove(), 260); }
     const q = new URLSearchParams(location.search), cn = navigator.connection || {};
-    if ((q.has("e2e") && !q.has("idleload")) || q.has("noidle") || cn.saveData || /^(slow-2g|2g|3g)$/.test(cn.effectiveType || "")) return;
+    const fast = !(q.has("noidle") || cn.saveData || /^(slow-2g|2g|3g)$/.test(cn.effectiveType || ""));
+    if (fast) ensureRulers();
+    if ((q.has("e2e") && !q.has("idleload")) || !fast) return;
     const go = () => { ensureCatalog(); ensurePlaces(); ensureMtskheta(); mpLoad("mon"); mpLoad("plq"); mpLoad("mod"); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 }); else setTimeout(go, 3000);
   });
@@ -2498,7 +2535,6 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     try { trEvents = (await getJSON("data/transport_events.json", 2)).events; } catch (e) { trEvents = []; }
     try { histEvents = (await getJSON("data/history_events.json", 2)).events; buildEvMarks(); addBattleMap(); } catch (e) { histEvents = []; }
     try { popData = await getJSON("data/population.json", 2); updatePop(); } catch (e) { popData = null; }
-    if ($("showRulers") && $("showRulers").checked) ensureRulers();
     try { science = await getJSON("data/science.json", 1); addScience(); } catch (e) { console.error("science", e && e.message); science = []; }
     try { education = await getJSON("data/education.json", 1); addEducation(); } catch (e) { console.error("education", e && e.message); education = []; }
     try {
@@ -2652,7 +2688,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (hy >= MIN && hy <= MAX && hy !== year) { year = hy; update(); }
   });
   $("slider").addEventListener("input", (e) => { const y = v2y(+e.target.value); if (y !== year) { year = y; sliding = true; try { update(); } finally { sliding = false; } } });
-  for (const id of ["showPlan", "showStLabels", "roadLabels", "show94", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showRulers", "showBnd", "showAdmin", "showDistricts", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
+  for (const id of ["showPlan", "showStLabels", "roadLabels", "show94", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showBnd", "showAdmin", "showDistricts", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
   $("op").addEventListener("input", (e) => {
     $("opv").textContent = e.target.value + "%";
     for (const p of plans) if (map.getLayer("plan-" + p.id)) map.setPaintProperty("plan-" + p.id, "raster-opacity", planOpacity());
@@ -2663,7 +2699,6 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function filterDefaults() {
     const d = {};
     for (const el of document.querySelectorAll("#filters input[type=checkbox][id]")) d[el.id] = el.defaultChecked;
-    d.showRulers = false;
     return d;
   }
   function filtersAtDefault() {
@@ -2716,6 +2751,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function syncFilterUi() {
     for (const fn of groupSyncs) fn();
     syncPresets();
+    if (typeof syncSimpleBar === "function") syncSimpleBar();
     const rb = $("filtersReset");
     if (rb) rb.disabled = filtersAtDefault();
     for (const sec of document.querySelectorAll("#filters details.fsec")) {
@@ -2735,11 +2771,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function resetFilters() {
     const d = filterDefaults();
     for (const el of document.querySelectorAll("#filters input[type=checkbox][id]")) {
-      if (el.id === "showRulers" || el.checked === d[el.id]) continue;
+      if (el.checked === d[el.id]) continue;
       el.checked = d[el.id];
       el.dispatchEvent(new Event("change", { bubbles: true }));
     }
-    if ($("showRulers").checked !== d.showRulers) setRulersOn(d.showRulers);
     for (const el of document.querySelectorAll("#filters input[type=range]")) {
       if (el.value === el.defaultValue) continue;
       el.value = el.defaultValue;
@@ -2777,11 +2812,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (id in secState) sec.open = !!secState[id];
     else if (window.innerWidth <= 900) sec.open = id === "f-base";
     if (id === "f-adv" && new URLSearchParams(location.search).has("e2e") && !new URLSearchParams(location.search).has("groups")) sec.open = true;
-    sec.querySelector("summary").addEventListener("click", () => setTimeout(() => {
+    sec.querySelector("summary").addEventListener("click", () => {
+      const next = !sec.open;
       // on a phone one block is open at a time (the panel would be a long strip); the counters in the titles still tell what is on inside the closed ones. Only a click of the visitor does it: the tour opens blocks itself
-      if (sec.open && window.matchMedia("(max-width:640px)").matches) for (const o of document.querySelectorAll("#filters details.fsec")) if (o !== sec && o.open) { o.open = false; secState[o.dataset.sec] = false; }
-      secState[id] = sec.open; try { localStorage.setItem("sec", JSON.stringify(secState)); } catch (e) {}
-    }, 0));      // saved on a click of the visitor only
+      if (next && window.matchMedia("(max-width:640px)").matches) for (const o of document.querySelectorAll("#filters details.fsec")) if (o !== sec && o.open) { o.open = false; secState[o.dataset.sec] = false; }
+      secState[id] = next; try { localStorage.setItem("sec", JSON.stringify(secState)); } catch (e) {}
+    });      // saved on a click of the visitor only
   }
   $("filters").addEventListener("input", (e) => { if (e.target && e.target.type === "range") syncFilterUi(); });
   $("filters").addEventListener("change", syncFilterUi);
@@ -2834,7 +2870,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const win = computeZoomWindow(lo, zoomIx === 0 ? 0 : ZOOM_W[zoomIx], MIN, MAX, FULL_KNOTS);
     zoomLo = win.lo; zoomHi = win.hi; KNOTS = win.knots;
     $("slider").value = Math.round(y2v(year));
-    buildTicks(); buildEpochBand(); buildEvMarks(); buildRulersBand(); updateZoomUi();
+    buildTicks(); buildEpochBand(); buildEvMarks(); updateZoomUi();
   }
   // The window of a zoomed scale stays where it is while the year is inside it (a click on the scale, the slider, an event mark change only the year).
   // It moves when the year leaves it (playback, search, a jump: the window is centred on the year at once) and when the scale itself is dragged or the
@@ -2922,96 +2958,24 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   })();
 
   // forms of state and rulers over Tbilisi: a band under the time scale (two rows with up to two lanes each), a line "who ruled" in the side panel, a card on a click
-  let bandW = 0; const BAND_LEVELS = [24, 48, 96, 192, 384, 768, 1536];    // the band is a lens: it shows this many years around the current year
-  const RULE_MAIN_H = 22, RULE_SUB_H = 14, RULE_GAP = 2;               // the main row of the band (lane 0) and the thin row (lane 1: overlords, second rulers)
   const dispYear = (v) => Math.floor(v + 0.0001);
   const rText = (o) => (o && (o[lang] || o.en)) || "";
-  function syncRulerCardH() {
-    const rc = $("rulerCard");
-    const rch = (rc && !rc.hidden) ? Math.ceil(rc.getBoundingClientRect().height) : 0;
-    document.documentElement.style.setProperty("--rch", rch + "px");
+  function syncPowerBarH() {
+    const pb = $("powerBar");
+    const pbh = (pb && !pb.hidden) ? Math.ceil(pb.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--pb", pbh + "px");
   }
-  // the heights of the time bar (top) and of the bar of rulers (bottom) go to CSS: the panels lie between them; the band of rulers is aligned with the track of the slider
+  // bottom clearance from viewport bottom to top edge of bottom #timebar
   function syncBars() {
-    alignRulers();
-    const tb = $("timebar"), bb = $("bottom"), root = document.documentElement.style;
-    root.setProperty("--tb", Math.round(tb.getBoundingClientRect().height) + "px");
-    const bh = bb.getBoundingClientRect().height;
-    root.setProperty("--bb", (bh ? Math.round(bh) + (window.innerWidth <= 640 ? 10 : 30) : 0) + "px");
-    updateToken();
-    syncRulerCardH();
-    updateRuleSummary();
-    markRulers();
+    const tb = $("timebar"), root = document.documentElement.style;
+    const tbRect = tb ? tb.getBoundingClientRect() : null;
+    const clr = (tbRect && tbRect.height) ? Math.max(0, Math.round(window.innerHeight - tbRect.top)) : 0;
+    root.setProperty("--tb", clr + "px");
+    updatePowerBar();
+    syncPowerBarH();
   }
   window.addEventListener("load", () => syncBars());
-  function alignRulers() {                     // the summary "who rules now" stands left of the slider track, the axis (rulers) has the extent of the slider
-    const ax = $("axis"), rn = $("ruleNow"), bar = $("bottom"), sw = $("sliderwrap").getBoundingClientRect(), b = bar.getBoundingClientRect(), cs = getComputedStyle(bar);
-    if (!ax || !b.width) return;
-    if (!sw.width) {
-      if (window.innerWidth > 640) { rn.style.width = "220px"; ax.style.marginRight = "84px"; }
-      return;
-    }
-    const L = Math.max(0, Math.round(sw.left - b.left - parseFloat(cs.paddingLeft)));
-    rn.style.width = L + "px";
-    ax.style.marginLeft = "0px";
-    ax.style.marginRight = Math.max(0, Math.round(b.right - sw.right - parseFloat(cs.paddingRight))) + "px";
-  }
-  function buildRulersBand() {
-    const box = $("rulers");
-    if (!box) return;
-    const on = $("showRulers") && $("showRulers").checked && rulersData;
-    box.hidden = !on;
-    document.body.classList.toggle("rulers-on", !!on);
-    if (!on) { syncBars(); return; }
-    alignRulers();
-    const c = year + 0.5, cnt = (w) => rulersData.rulers.filter((r) => !r.lane && r.to > c - w / 2 && r.from < c + w / 2).length;
-    if (!bandW || cnt(bandW) < 3 || cnt(bandW) > 16) bandW = BAND_LEVELS.find((w) => cnt(w) >= 5) || BAND_LEVELS[BAND_LEVELS.length - 1];       // the smallest window with at least 5 rulers; kept while it stays between 3 and 16
-    let lo = c - bandW / 2, hi = c + bandW / 2;
-    if (zoomIx > 0) { lo = zoomLo; hi = zoomHi; bandW = hi - lo; }       // a zoomed scale: the same window as the scale above
-    const W = Math.max(0, $("rStates").clientWidth - 16);
-    const shortName = (n) => { const w = n.replace(/\(.*?\)/g, "").trim().split(/\s+/), last = w[w.length - 1]; return /^[IVXLC]+$/.test(last) && w.length > 1 ? w[0] + " " + last : last; };
-    const fill = (row, items, kindOf, nameOf, ruler) => {
-      row.textContent = "";
-      let lanes = 0;
-      const phone = window.matchMedia("(max-width:640px)").matches;      // a phone: one row, the main line only
-      for (const it of items) {
-        if (it.to <= lo || it.from >= hi || (phone && it.lane)) continue;
-        const a = Math.max(it.from, lo), b = Math.min(it.to, hi), x1 = (a - lo) / (hi - lo), x2 = (b - lo) / (hi - lo);
-        const px = (x2 - x1) * W;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "rseg " + kindOf(it) + (it.approx ? " approx" : "") + (it.lane ? " sub" : "");
-        btn.dataset.from = it.from; btn.dataset.to = it.to;
-        const MIN = 6, grow = px < MIN ? (MIN - px) / 2 : 0;           // a term shorter than 6 px is widened to 6 px around its place
-        btn.style.left = "calc(8px + (100% - 16px) * " + x1 + " - " + grow.toFixed(1) + "px)";
-        btn.style.width = px < MIN ? MIN + "px" : "calc((100% - 16px) * " + (x2 - x1) + ")";
-        if (px < MIN) btn.classList.add("short");
-        const lane = it.lane || 0;
-        btn.style.top = (lane ? RULE_MAIN_H + RULE_GAP : 0) + "px";
-        lanes = Math.max(lanes, lane + 1);
-        const full = nameOf(it), sh = ruler ? shortName(full) : full;
-        if (px >= full.length * (lane ? 5.6 : 6.3) + 14) btn.textContent = full;
-        else if (ruler && px >= sh.length * (lane ? 5.6 : 6.3) + 10) btn.textContent = sh;
-        else btn.classList.add("nolabel");       // no text: no padding, so the width is the real length of the term
-        btn.title = nameOf(it) + " \u00B7 " + dispYear(it.from) + "\u2013" + dispYear(it.to);
-        btn.addEventListener("click", () => showRulerCard(it));
-        row.appendChild(btn);
-      }
-      row.style.height = (lanes > 1 && !phone ? RULE_MAIN_H + RULE_GAP + RULE_SUB_H : RULE_MAIN_H) + "px";
-    };
-    fill($("rStates"), rulersData.states, (it) => "rk-" + it.kind, (it) => rText(it.name));
-    fill($("rRulers"), rulersData.rulers, (it) => "rg-" + it.grp, (it) => rText(it.name), true);
-    const tk = $("rticks");                       // years of the lens
-    tk.textContent = "";
-    const step = bandW <= 30 ? 5 : bandW <= 60 ? 10 : bandW <= 120 ? 20 : bandW <= 250 ? 50 : bandW <= 500 ? 100 : 200;
-    for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) {
-      const sp = document.createElement("span");
-      sp.textContent = dispYear(y); sp.style.left = "calc(8px + (100% - 16px) * " + ((y - lo) / (hi - lo)) + ")";
-      tk.appendChild(sp);
-    }
-    markRulers();
-    syncBars();
-  }
+  if (window.ResizeObserver && $("timebar")) new ResizeObserver(() => syncBars()).observe($("timebar"));
   function showRulerCard(it) {
     reopenInfo = () => showRulerCard(it);
     const L = t(), isState = it.kind !== undefined, g = rulersData.groups[isState ? it.kind : it.grp];
@@ -3059,6 +3023,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     ka: { suz: "სუზერენის დროშა, რეკონსტრუქცია", civil: "სამოქალაქო დროშა; სახელმწიფო დროშა არ იყო", recon: "რეკონსტრუქცია", img: "გამოსახულება", cond: "XVIII საუკუნემდე ეს პირობითი გამოსახულებაა (ფრესკა, მინიატურა ან ძეგლი), და არა ცოცხალი პორტრეტი.", flag: "დროშა", open: "ბარათი", showCard: "მმართველის ფანჯრის ჩვენება", src: "ფაილი Commons-ზე" },
   };
   const RGROUP_ORDER = ["king", "emperor", "president", "ussr_leader", "secretary", "head", "viceroy", "wali", "emir"];
+  const CITY_GROUPS = new Set(["mouravi", "city_head", "gorsovet", "mayor"]);
+  const CITY_ORDER = ["mayor", "gorsovet", "city_head", "mouravi"];
   function mediaImg(rel, w, h, alt) {
     const i = document.createElement("img");
     i.src = "data/rulers/" + rel; i.alt = alt || ""; i.loading = "lazy"; i.decoding = "async";
@@ -3075,8 +3041,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     d.appendChild(a); body.appendChild(d);
     if (withCond) { const c = document.createElement("div"); c.className = "small"; c.textContent = R.cond; body.appendChild(c); }
   }
-  let rulersLoading = null, rulerCardDismissed = false;
-  if ($("rcShow")) $("rcShow").addEventListener("click", () => { rulerCardDismissed = false; updateToken(); });
+  let rulersLoading = null, powerBarDismissed = uiGet("ui_pb") === "off";
+  if ($("rcShow")) $("rcShow").addEventListener("click", () => { powerBarDismissed = false; uiSet("ui_pb", ""); ensureRulers().then(() => { updatePowerBar(); syncPowerBarH(); }); });
   function ensureRulers() {
     if (rulersData) return Promise.resolve(rulersData);
     return rulersLoading ||= Promise.all([
@@ -3084,160 +3050,154 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       getJSON("data/rulers_media.json", 1).catch(() => null),
     ]).then(([rd, rm]) => {
       rulersData = rd; rulersMedia = rm; searchIndex = null;
-      buildRulersBand(); updateRuleLine(); syncSections();
+      updateRuleLine(); syncSections();
       if (!$("search").hidden) renderSearch();
       return rulersData;
     }).catch((e) => { console.error("rulers", e && e.message); rulersLoading = null; return null; });
   }
-  // separate floating window for the active ruler portrait and state flag (only when rulers are switched on)
-  function updateToken() {
-    const rc = $("rulerCard"), rcs = $("rcShow"), R = RN[lang] || RN.en;
-    const active = !!(rulersData && $("showRulers").checked);
-    if (rcs) { rcs.hidden = !(active && rulerCardDismissed); rcs.title = R.showCard; rcs.setAttribute("aria-label", R.showCard); }
-    if (!rc) return;
-    if (!active || rulerCardDismissed) { rc.hidden = true; rc.dataset.key = ""; syncRulerCardH(); return; }
+  function activePowerForYear() {
+    if (!rulersData) return null;
     const within = (it) => it.from < year + 1 && it.to > year, mid = (s) => s.from <= year + 0.5 && s.to > year + 0.5;
     const st = rulersData.states.find((s) => mid(s) && !s.lane) || rulersData.states.find(mid) || rulersData.states.find((s) => within(s) && !s.lane) || rulersData.states.find(within);
-    const rl = rulersData.rulers.filter(within).sort((a, b) => RGROUP_ORDER.indexOf(a.grp) - RGROUP_ORDER.indexOf(b.grp)).filter((r, i, a) => a.findIndex((x) => x.name.en === r.name.en) === i).slice(0, 2);
+    const ov = rulersData.states.filter((s) => within(s) && s.lane);
+    const nat = rulersData.rulers.filter((r) => within(r) && !CITY_GROUPS.has(r.grp))
+      .sort((a, b) => RGROUP_ORDER.indexOf(a.grp) - RGROUP_ORDER.indexOf(b.grp))
+      .filter((r, i, a) => a.findIndex((x) => x.name.en === r.name.en) === i)
+      .slice(0, 2);
+    const city = rulersData.rulers.filter((r) => within(r) && CITY_GROUPS.has(r.grp))
+      .sort((a, b) => (CITY_ORDER.indexOf(a.grp) - CITY_ORDER.indexOf(b.grp)) || (b.from - a.from))
+      .filter((r, i, a) => a.findIndex((x) => x.name.en === r.name.en) === i)
+      .slice(0, 2);
+    return { st, ov, nat, city };
+  }
+  // compact power bar directly above bottom #timebar showing state, national ruler(s) and Tbilisi city head / mayor
+  function updatePowerBar() {
+    const pb = $("powerBar"), rcs = $("rcShow"), L = t();
+    const active = !!rulersData;
+    if (rcs) {
+      rcs.hidden = !(active && powerBarDismissed);
+      rcs.textContent = "\uD83D\uDC51 " + L.powerShow;
+      rcs.title = L.powerShow;
+      rcs.setAttribute("aria-label", L.powerShow);
+    }
+    if (!pb) return;
+    if (!active || powerBarDismissed) { pb.hidden = true; pb.dataset.key = ""; syncPowerBarH(); return; }
+    const p = activePowerForYear();
+    const { st, nat, city } = p;
     const fl = st ? flagFor(st.id, year + 0.5) : null;
-    const key = (st ? st.id : "") + "|" + rl.map((r) => r.id).join(",") + "|" + (fl ? fl.i : "") + "|" + lang;
-    if (rc.dataset.key !== key) {
-      rc.dataset.key = key; rc.textContent = "";
+    const key = [st ? st.id : "", nat.map((r) => r.id).join(","), city.map((c) => c.id).join(","), fl ? fl.i : "", lang].join("|");
+    if (pb.dataset.key !== key) {
+      pb.dataset.key = key; pb.textContent = "";
       const closeBtn = document.createElement("button");
-      closeBtn.type = "button"; closeBtn.className = "rc-close"; closeBtn.textContent = "\u00D7";
-      closeBtn.setAttribute("aria-label", t().ariaClose || "close");
-      closeBtn.addEventListener("click", (e) => { e.stopPropagation(); rulerCardDismissed = true; updateToken(); });
-      rc.appendChild(closeBtn);
-      const media = document.createElement("div"); media.className = "rc-media";
+      closeBtn.type = "button"; closeBtn.className = "pb-close"; closeBtn.textContent = "\u00D7";
+      closeBtn.title = L.powerHide; closeBtn.setAttribute("aria-label", L.powerHide);
+      closeBtn.addEventListener("click", (e) => { e.stopPropagation(); powerBarDismissed = true; uiSet("ui_pb", "off"); updatePowerBar(); });
+      pb.appendChild(closeBtn);
       const bindOpen = (el, target, label) => {
         el.classList.add("clickable");
-        el.setAttribute("role", "button");
-        el.tabIndex = 0;
+        if (el.tagName !== "BUTTON") { el.setAttribute("role", "button"); el.tabIndex = 0; }
         if (label) el.title = label;
         const go = (e) => { e.stopPropagation(); showRulerCard(target); };
         el.addEventListener("click", go);
-        el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } });
+        if (el.tagName !== "BUTTON") el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(e); } });
       };
-      for (const r of rl) {
-        const m = rulersMedia && rulersMedia.rulers && rulersMedia.rulers[r.id];
-        const rName = rText(r.name);
-        if (m) {
-          const i = mediaImg(m.i, 48, 60, rName); i.className = "rc-port";
-          bindOpen(i, r, rName);
-          media.appendChild(i);
-        } else {
-          const g = document.createElement("span"); g.className = "rc-ph";
-          const ws = rName.replace(/\(.*?\)/g, "").trim().split(/\s+/);
-          g.textContent = ((ws[0] || "")[0] || "") + (ws.length > 1 && !/^[IVXLC]+$/.test(ws[ws.length - 1]) ? (ws[ws.length - 1][0] || "") : "");
-          bindOpen(g, r, rName);
-          media.appendChild(g);
-        }
-      }
+      const mkBtn = (target, cls) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "pb-item" + (cls ? " " + cls : "");
+        b.textContent = rText(target.name);
+        const role = target.title ? rText(target.title) : (target.form ? rText(target.form) : "");
+        bindOpen(b, target, [role, dispYear(target.from) + "\u2013" + dispYear(target.to)].filter(Boolean).join(" \u00B7 "));
+        return b;
+      };
+      const media = document.createElement("div"); media.className = "pb-media";
       if (fl) {
-        const i = mediaImg(fl.i, 0, 28, R.flag); i.className = "rc-flag";
-        if (st) bindOpen(i, st, rText(st.name));
-        media.appendChild(i);
+        const fi = mediaImg(fl.i, 0, 24, (RN[lang] || RN.en).flag); fi.className = "pb-flag";
+        if (st) bindOpen(fi, st, rText(st.name));
+        media.appendChild(fi);
       }
-      const primary = rl[0] || st;
-      if (media.children.length) {
-        if (primary) {
-          media.classList.add("clickable");
-          media.title = R.open || rText(primary.name);
-          const openPrimary = () => showRulerCard(primary);
-          media.addEventListener("click", openPrimary);
-          if (!media.querySelector('[role="button"]')) {
-            media.setAttribute("role", "button");
-            media.tabIndex = 0;
-            media.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPrimary(); } });
-          }
+      for (const r of nat) {
+        const m = rulersMedia && rulersMedia.rulers && rulersMedia.rulers[r.id];
+        if (!m) continue;
+        const pi = mediaImg(m.i, 34, 42, rText(r.name)); pi.className = "pb-port";
+        bindOpen(pi, r, rText(r.name));
+        media.appendChild(pi);
+      }
+      if (city.length) {
+        const cm = rulersMedia && rulersMedia.rulers && rulersMedia.rulers[city[0].id];
+        if (cm) {
+          if (media.querySelector(".pb-port")) { const dv = document.createElement("span"); dv.className = "pb-div"; dv.setAttribute("aria-hidden", "true"); media.appendChild(dv); }
+          const ci = mediaImg(cm.i, 34, 42, rText(city[0].name)); ci.className = "pb-port pb-mayor-port";
+          bindOpen(ci, city[0], rText(city[0].name));
+          media.appendChild(ci);
         }
-        rc.appendChild(media);
       }
-      if (primary) {
-        const txt = document.createElement("div"); txt.className = "rc-txt";
-        txt.addEventListener("click", () => showRulerCard(primary));
-        const nm = document.createElement("div"); nm.className = "rc-name";
-        if (rl.length) {
-          rl.forEach((r, idx) => {
-            if (idx) nm.appendChild(document.createTextNode(", "));
-            const s = document.createElement("span"); s.className = "rc-nm-item";
-            s.textContent = rText(r.name);
-            bindOpen(s, r, rText(r.name));
-            nm.appendChild(s);
-          });
-        } else {
-          nm.textContent = rText(st.name);
-        }
-        txt.appendChild(nm);
-        const sub = document.createElement("div"); sub.className = "rc-sub";
-        const parts = [];
-        if (rl.length && st) parts.push(rText(st.name));
-        parts.push(dispYear(primary.from) + "\u2013" + dispYear(primary.to));
-        sub.textContent = parts.join(" \u00B7 ");
-        txt.appendChild(sub);
-        rc.appendChild(txt);
+      if (media.children.length) pb.appendChild(media);
+      const body = document.createElement("div"); body.className = "pb-body";
+      if (st) {
+        const row0 = document.createElement("div"); row0.className = "pb-row pb-state-row";
+        row0.appendChild(mkBtn(st, "pb-state"));
+        body.appendChild(row0);
       }
-      rc.setAttribute("aria-label", (st ? rText(st.name) : "") + (rl.length ? ": " + rl.map((r) => rText(r.name)).join(", ") : ""));
+      if (nat.length) {
+        const row1 = document.createElement("div"); row1.className = "pb-row pb-rulers-row";
+        nat.forEach((r, idx) => {
+          if (idx) row1.appendChild(document.createTextNode(", "));
+          row1.appendChild(mkBtn(r, "pb-ruler"));
+        });
+        body.appendChild(row1);
+      }
+      if (city.length) {
+        const row2 = document.createElement("div"); row2.className = "pb-row pb-mayor";
+        const role = document.createElement("span"); role.className = "pb-role";
+        role.textContent = (rText(city[0].title) || rText(rulersData.groups[city[0].grp]) || L.ruleMayor) + ":";
+        row2.appendChild(role);
+        city.forEach((c, idx) => {
+          if (idx) row2.appendChild(document.createTextNode(", "));
+          row2.appendChild(mkBtn(c, ""));
+        });
+        body.appendChild(row2);
+      }
+      pb.appendChild(body);
+      pb.setAttribute("aria-label", [st ? rText(st.name) : "", nat.map((r) => rText(r.name)).join(", "), city.map((c) => rText(c.name)).join(", ")].filter(Boolean).join(" · "));
     }
-    rc.hidden = !(st || rl.length);
-    syncRulerCardH();
+    pb.hidden = !(st || nat.length || city.length);
+    syncPowerBarH();
   }
-  // the highlight of the periods that contain the year (the others are dimmed) and the line at the position of the thumb
-  function markRulers() {
-    const y = year + 0.5;
-    for (const el of document.querySelectorAll("#rulers .rseg")) el.classList.toggle("on", +el.dataset.from <= y && +el.dataset.to > y);
-    const h = $("rhead");
-    if (h) h.style.left = "calc(8px + (100% - 16px) * " + (zoomIx > 0 ? (year + 0.5 - zoomLo) / Math.max(1, zoomHi - zoomLo) : 0.5) + " - 1px)";
-  }
-  // the summary at the left of the band: the form of government, the state, the rulers of the year, in a readable size
-  function updateRuleSummary() {
-    const box = $("ruleNow");
-    if (!box) return;
-    box.textContent = "";
-    if (!rulersData || !$("showRulers").checked) return;
-    const L = t(), within = (it) => it.from < year + 1 && it.to > year;
-    const st = rulersData.states.find((s) => within(s) && !s.lane), ov = rulersData.states.filter((s) => within(s) && s.lane);
-    const rl = rulersData.rulers.filter(within).filter((r, i, a) => a.findIndex((x) => x.name.en === r.name.en && x.grp === r.grp) === i);
-    const line = (cls, txt, sw) => {
-      const d = document.createElement("div"); d.className = cls;
-      if (sw) { const i = document.createElement("i"); i.className = "rsw " + sw; i.setAttribute("aria-hidden", "true"); d.appendChild(i); }
-      d.appendChild(document.createTextNode(txt)); box.appendChild(d); return d;
-    };
-    // the small square before a line has the colour of the row of the band that the line is about
-    if (st) {
-      line("rs1", rText(st.name), "rk-" + st.kind);
-      if (st.form && rText(st.form)) line("rs2", rText(st.form));
-    } else line("rs2", L.ruleNoData);
-    for (const s of ov) line("rs3 ov", (s.kind === "overlord" ? L.ruleOver : L.ruleAdmin) + ": " + rText(s.name), "rk-" + s.kind);
-    for (const r of rl.slice(0, 3)) line("rs3 pr", (rText(r.title) || rText(rulersData.groups[r.grp])) + ": " + rText(r.name), "rg-" + r.grp);
-  }
-  let bandRaf = 0;
-  function scheduleBand() { if (bandRaf) return; bandRaf = requestAnimationFrame(() => { bandRaf = 0; if (rulersData && $("showRulers").checked) buildRulersBand(); }); }
   function updateRuleBar() {
-    scheduleBand();
-    updateToken();
-    updateRuleSummary();
-    markRulers();
+    updatePowerBar();
   }
-  function updateRuleLine() { updateRuleBar(); updateRuleBox(); syncRulerCardH(); }
+  function updateRuleLine() { updateRuleBar(); updateRuleBox(); syncPowerBarH(); }
   function updateRuleBox() {
     const box = $("ruleline");
     if (!box) return;
     box.textContent = "";
-    if (!rulersData || !$("showRulers").checked) return;
+    if (!rulersData) return;
     const L = t(), within = (it) => it.from < year + 1 && it.to > year;
-    const add = (k, v) => { const d = document.createElement("div"); const kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; d.appendChild(kk); d.appendChild(document.createTextNode(v)); box.appendChild(d); };
-    const st = rulersData.states.filter((s) => within(s) && !s.lane), ov = rulersData.states.filter((s) => within(s) && s.lane);
-    const rl = rulersData.rulers.filter(within);
+    const p = activePowerForYear();
+    const sts = rulersData.states.filter((s) => within(s) && !s.lane);
     const head = document.createElement("div");
     head.className = "small";
     head.textContent = L.ruleNow + " (" + year + ")";
     box.appendChild(head);
-    add(L.ruleState, st.length ? st.map((s) => rText(s.name)).join("; ") : L.ruleNoData);
-    for (const s of ov) add(s.kind === "overlord" ? L.ruleOver : L.ruleAdmin, rText(s.name));
-    for (const r of rl) add(rText(r.title) || rText(rulersData.groups[r.grp]), rText(r.name));
+    const addRow = (k, items) => {
+      const d = document.createElement("div"); d.className = "rl-row";
+      const kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": ";
+      d.appendChild(kk);
+      if (!items.length) { d.appendChild(document.createTextNode(L.ruleNoData)); }
+      else items.forEach((it, idx) => {
+        if (idx) d.appendChild(document.createTextNode("; "));
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "rl-link"; b.textContent = rText(it.name);
+        b.addEventListener("click", () => showRulerCard(it));
+        d.appendChild(b);
+      });
+      box.appendChild(d);
+    };
+    addRow(L.ruleState, sts);
+    for (const s of p.ov) addRow(s.kind === "overlord" ? L.ruleOver : L.ruleAdmin, [s]);
+    for (const r of rulersData.rulers.filter((r) => within(r) && !CITY_GROUPS.has(r.grp))) addRow(rText(r.title) || rText(rulersData.groups[r.grp]), [r]);
+    for (const c of rulersData.rulers.filter((r) => within(r) && CITY_GROUPS.has(r.grp))) addRow(rText(c.title) || rText(rulersData.groups[c.grp]) || L.ruleMayor, [c]);
   }
-  $("showRulers").addEventListener("change", () => { if ($("showRulers").checked) { rulerCardDismissed = false; ensureRulers(); } buildRulersBand(); updateRuleLine(); });
 
   // Dragging the timeline with the mouse (or a finger). On the scale under the slider (years and events) the thumb follows the pointer; on the band of the rulers the band is grabbed
   // and pulled: dragging to the left brings later years to the line. A drag starts after 4 px, so a plain click on a year, an event or a ruler still works.
@@ -3284,27 +3244,28 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }, (e, dx, c) => {
       setTo(Math.round(Math.min(MAX, Math.max(MIN, c.y0 - dx * c.span / c.w))));          // the scale follows the pointer: to the right = earlier years
     });
-    const axis = $("axis");
-    if (axis) track(axis, "grabbing", () => ({ y0: year, w: Math.max(1, $("rulers").clientWidth - 16), span: bandW || 100 }), (e, dx, c) => {
-      const lo = v2y(0), hi = v2y(1000);
-      setTo(Math.round(Math.min(hi, Math.max(lo, c.y0 - dx * c.span / c.w))));
-    });
   })();
-  // Rulers band starts hidden by default (see filterDefaults) unless restored via localStorage ui_rb === "on".
   // Secondary header actions (#lang, #fbOpen, #btnSupport, #btnInstall) live in #moreMenu across all widths;
-  // on narrow phones (#max-width:640px) #pagesSel also moves into #moreMenu so the top bar never overflows.
+  // on narrow phones (#max-width:640px) #pagesSel also moves into #moreMenu (and #btnMode in expert mode on <=520px) so the top bar never overflows.
+  let placeHeaderBtns = null;
   {
-    const mq = window.matchMedia("(max-width:820px)"), top = $("top"), menu = $("moreMenu"), group = $("topRight"), pages = $("pagesSel"), more = $("btnMore");
+    const mq = window.matchMedia("(max-width:820px)"), mqMode = window.matchMedia("(max-width:520px)"), top = $("top"), menu = $("moreMenu"), group = $("topRight"), pages = $("pagesSel"), more = $("btnMore"), modeBtn = $("btnMode");
     const close = (retFocus) => {
       const had = menu.contains(document.activeElement);
       menu.hidden = true; more.setAttribute("aria-expanded", "false");
       if (retFocus || had) { try { more.focus(); } catch (e) {} }
     };
     const place = () => {
-      if (!pages) return;
-      if (mq.matches) { if (pages.parentNode !== group) group.insertBefore(pages, $("lang")); }
-      else { if (pages.parentNode !== top) top.insertBefore(pages, more); }
+      if (pages) {
+        if (mq.matches) { if (pages.parentNode !== group) group.insertBefore(pages, $("lang")); }
+        else { if (pages.parentNode !== top) top.insertBefore(pages, more); }
+      }
+      if (modeBtn) {
+        if (uiMode === "expert" && mqMode.matches) { if (modeBtn.parentNode !== group) group.insertBefore(modeBtn, group.firstChild); }
+        else if (modeBtn.parentNode !== top) top.insertBefore(modeBtn, more);
+      }
     };
+    placeHeaderBtns = place;
     more.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; more.setAttribute("aria-expanded", String(!menu.hidden)); });
     document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== more) close(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) close(true); });
@@ -3312,29 +3273,77 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     $("lang").addEventListener("change", () => close(true));
     if (pages) pages.addEventListener("change", () => close(true));
     if (mq.addEventListener) mq.addEventListener("change", place);
+    if (mqMode.addEventListener) mqMode.addEventListener("change", place);
     place();
   }
+  const ARCH_IDS = ["showResid", "showPublic", "showDef", "showOtherB"];
+  function syncSimpleBar() {
+    const sb = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); };
+    sb("sbSwipe", !!($("showSwipe") && $("showSwipe").checked));
+    sb("sbPlan", !!($("showPlan") && $("showPlan").checked));
+    sb("sbBnd", !!($("showBnd") && $("showBnd").checked));
+    sb("sbRel", !!($("showRel") && $("showRel").checked));
+    sb("sbArch", ARCH_IDS.some((id) => $(id) && $(id).checked));
+  }
+  function syncModeUi() {
+    const L = t(), exp = uiMode === "expert", btn = $("btnMode");
+    document.documentElement.classList.toggle("mode-simple", !exp);
+    document.documentElement.classList.toggle("mode-expert", exp);
+    if (btn) {
+      btn.setAttribute("aria-pressed", exp ? "true" : "false");
+      btn.textContent = exp ? L.modeExpert + " \u2713" : L.modeExpert;
+      const tip = exp ? L.modeSimpleTitle : L.modeExpertTitle;
+      btn.title = tip;
+      btn.setAttribute("aria-label", tip);
+    }
+    syncSimpleBar();
+    if (placeHeaderBtns) placeHeaderBtns();
+  }
+  function applyUiMode(mode, save) {
+    uiMode = mode === "expert" ? "expert" : "simple";
+    if (save) uiSet("ui_mode", uiMode);
+    if (uiMode === "simple" && $("filters") && !$("filters").hidden && window.TT_panels) window.TT_panels.set("filters", false);
+    if (uiMode === "expert" && !window.matchMedia("(max-width:640px)").matches && window.TT_panels && $("side") && $("side").hidden) window.TT_panels.set("info", true);
+    syncModeUi();
+    update();
+    requestAnimationFrame(() => { syncBars(); window.dispatchEvent(new Event("resize")); });
+  }
+  if ($("btnMode")) $("btnMode").addEventListener("click", () => applyUiMode(uiMode === "expert" ? "simple" : "expert", true));
+  for (const [bid, cid] of [["sbSwipe", "showSwipe"], ["sbPlan", "showPlan"], ["sbBnd", "showBnd"], ["sbRel", "showRel"]]) {
+    if ($(bid)) $(bid).addEventListener("click", () => {
+      const el = $(cid);
+      if (!el) return;
+      el.checked = !el.checked;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      syncFilterUi();
+    });
+  }
+  if ($("sbArch")) $("sbArch").addEventListener("click", () => {
+    const on = !ARCH_IDS.some((id) => $(id) && $(id).checked);
+    for (const id of ARCH_IDS) {
+      const el = $(id);
+      if (el && el.checked !== on) { el.checked = on; el.dispatchEvent(new Event("change", { bubbles: true })); }
+    }
+    syncFilterUi();
+  });
+  syncModeUi();
   // the owner of the screen decides: the time scale folds to a small pill with the year, the line of rulers hides to a pill "Rulers"; the choice is remembered (not part of the filters)
   function uiGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function uiSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function setTbMin(on, save) {
     $("timebar").classList.toggle("min", !!on);
-    $("tbToggle").textContent = on ? "▼" : "▲";
+    $("tbToggle").textContent = on ? "▲" : "▼";
     const tx = on ? t().tbShow : t().tbHide; $("tbToggle").title = tx; $("tbToggle").setAttribute("aria-label", tx);
     $("tbYear").textContent = year;
     if (save) uiSet("ui_tb", on ? "min" : "");
     requestAnimationFrame(() => { syncBars(); window.dispatchEvent(new Event("resize")); });
   }
   $("tbToggle").addEventListener("click", () => setTbMin(!$("timebar").classList.contains("min"), true));
-  function setRulersOn(on) { $("showRulers").checked = on; if (on) { rulerCardDismissed = false; ensureRulers(); } $("showRulers").dispatchEvent(new Event("change")); uiSet("ui_rb", on ? "on" : "off"); }
-  $("rbToggle").addEventListener("click", () => setRulersOn(false));
-  $("rbShow").addEventListener("click", () => setRulersOn(true));
-  $("showRulers").addEventListener("change", () => uiSet("ui_rb", $("showRulers").checked ? "on" : "off"));
   function updateFoldTitles() {
-    const L = t(); $("rbToggle").title = L.rbHide; $("rbToggle").setAttribute("aria-label", L.rbHide); $("rbShow").textContent = "👑 " + L.rbShow;
+    const L = t();
+    if ($("rcShow")) { $("rcShow").textContent = "\uD83D\uDC51 " + L.powerShow; $("rcShow").title = L.powerShow; $("rcShow").setAttribute("aria-label", L.powerShow); }
     const tx = $("timebar").classList.contains("min") ? L.tbShow : L.tbHide; $("tbToggle").title = tx; $("tbToggle").setAttribute("aria-label", tx);
   }
-  { const v = uiGet("ui_rb"); if (v === "on") $("showRulers").checked = true; if (v === "off") $("showRulers").checked = false; }
   // a low screen (a phone lying on its side): the time scale starts folded to a pill with the year until the visitor has chosen
   if (uiGet("ui_tb") === "min" || (uiGet("ui_tb") === null && window.innerHeight < 600)) setTbMin(true, false);
   updateFoldTitles();
@@ -3371,7 +3380,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function updateScience() {
     syncLegend("showSci", "sciLegend");
     if (!map.getLayer("sci-pt")) return;
-    const on = $("showSci").checked;
+    const on = layerOn("showSci");
     const scBase = ["<=", ["get", "from"], year];
     const scFlt = year >= MAX ? scBase : ["all", ["!", ["get", "undated"]], scBase];
     for (const id of ["sci-pt", "sci-lb"]) {
@@ -3457,7 +3466,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function updateEducation() {
     syncLegend("showEdu", "eduLegend");
     if (!map.getLayer("edu-pt")) return;
-    const on = $("showEdu").checked;
+    const on = layerOn("showEdu");
     for (const id of ["edu-pt", "edu-lb"]) {
       map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
       map.setFilter(id, ["<=", ["get", "from"], year]);
@@ -3683,7 +3692,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function updateMuseums() {
     syncLegend("showMus", "musLegend");
     if (!map.getLayer("mus-pt")) return;
-    const on = $("showMus").checked;
+    const on = layerOn("showMus");
     const musBase = ["<=", ["get", "from"], year];
     const musFlt = year >= MAX ? musBase : ["all", ["!", ["get", "undated"]], musBase];
     for (const id of ["mus-pt", "mus-lb"]) {
@@ -3749,7 +3758,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function updateBattleMap() {
     if (!map.getLayer("battle-pt")) return;
-    const on = $("showBattleMap").checked;
+    const on = layerOn("showBattleMap");
     for (const id of ["battle-pt", "battle-lb"]) {
       map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
       map.setFilter(id, ["<=", ["get", "year"], year]);
@@ -3953,7 +3962,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     updatePlaces();
   }
   function updatePlaces() {
-    const on = $("showPlaces").checked;
+    const on = layerOn("showPlaces");
     if (on && !places) ensurePlaces();
     syncLegend("showPlaces", "placesLegend");
     if (places && !map.getSource("places")) addPlaces();
@@ -4107,7 +4116,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     updateMP(key);
   }
   function updateMP(key) {
-    const m = MP[key], on = $(m.chk).checked;
+    const m = MP[key], on = layerOn(m.chk);
     if (m.sub) $(m.sub).closest("label").hidden = !on;
     if (on && !m.data) mpLoad(key);
     syncLegend(m.chk, m.leg);
@@ -4470,6 +4479,26 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     rows.more = scored.length > 40;
     return rows;
   }
+  function searchHref(r) {
+    const clampY = (y) => Math.min(MAX, Math.max(MIN, Math.round(y)));
+    const qp = (o, y) => "?o=" + encodeURIComponent(o) + "&lang=" + lang + "#" + (y != null && Number.isFinite(+y) ? clampY(+y) : year);
+    if (r.kind === "y") return "#" + clampY(r.year);
+    if (r.kind === "msx") return qp(r.doc.id, r.doc.y);
+    if (r.kind === "u") return qp("u:" + r.u.id, Math.floor(r.u.from));
+    if (r.kind === "o") return qp(String(r.f.properties.id), r.f.properties.ye);
+    if (r.kind === "e") return "#" + clampY(r.ev.year);
+    if (r.kind === "s") return qp("sc:" + r.c.id, r.c.from);
+    if (r.kind === "d") return qp("ed:" + r.c.id, r.c.from);
+    if (r.kind === "mu") return qp("mu:" + r.c.id, r.c.from);
+    if (r.kind === "r") return qp("rl:" + r.r.id, r.r.from);
+    if (r.kind === "m") return qp("ms:" + r.f.properties.id, r.f.properties.y0);
+    if (r.kind === "p") return qp("pl:" + r.c.id);
+    if (r.kind === "mt") return qp("mt:" + r.c.id);
+    if (r.kind === "k") return qp((r.key2 === "mod" ? "md:" : "mn:") + r.c.id, r.c.y);
+    if (r.kind === "q") return qp("pq:" + r.c.id, r.c.y);
+    if (r.kind === "t") return qp("st:" + (r.st.geom || r.st.now.en));
+    return "#" + year;
+  }
   function renderSearch() {
     const L = t(), ul = $("searchRes");
     ul.textContent = "";
@@ -4535,9 +4564,17 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         a.textContent = (p.fn === "religious" ? "\u26EA " : "\uD83C\uDFDB\uFE0F ") + (nm || "\u2014");
         b.textContent = [ad, (L.classes[p.cls] || p.cls), yr].filter(Boolean).join(" \u00B7 ");
       }
-      li.appendChild(a); if (b.textContent) li.appendChild(b);
+      const link = document.createElement("a");
+      link.className = "slink";
+      link.href = searchHref(r);
+      link.appendChild(a); if (b.textContent) link.appendChild(b);
+      link.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        pickSearch(r);
+      });
+      li.appendChild(link);
       li.addEventListener("mousedown", (e) => e.preventDefault());
-      li.addEventListener("click", () => pickSearch(r));
       li.dataset.i = i;
       ul.appendChild(li);
     });
@@ -4633,7 +4670,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       return;
     }
     if (r.kind === "u") {
-      $("showRulers").checked = true; rulerCardDismissed = false; ensureRulers(); buildRulersBand(); updateRuleLine(); syncFilterUi();
+      powerBarDismissed = false; uiSet("ui_pb", ""); ensureRulers(); updateRuleLine();
       showRulerCard(r.u);
       return;
     }
@@ -4686,7 +4723,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   updateSearchUi();
 
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", update);
-  window.addEventListener("resize", () => { if (urbanSnaps.length || plans.length) buildTicks(); buildEpochBand(); buildRulersBand(); });
+  window.addEventListener("resize", () => { if (urbanSnaps.length || plans.length) buildTicks(); buildEpochBand(); syncBars(); });
   $("slider").value = Math.round(y2v(year));
   $("year").textContent = year;
 })();

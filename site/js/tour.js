@@ -49,7 +49,8 @@ export async function startTour({ lang, onClose, free, panel }) {
   FREE = free || null;
   try { if (!data) data = await (await fetch("data/tour.json")).json(); } catch (e) { return; }
   const T = (o) => (o && (o[lang] || o.en)) || "";
-  const steps = data.steps.filter((s) => (s.open && panel) || rectOf(s));       // a step that opens a panel is kept: its elements are on the screen only after the panel is open
+  const isSimple = document.documentElement.classList.contains("mode-simple");
+  const steps = data.steps.filter((s) => (!s.mode || s.mode === (isSimple ? "simple" : "expert")) && ((s.open && panel) || rectOf(s)));       // mode-specific steps; a step that opens a panel is kept: its elements are on the screen only after the panel is open
   if (!steps.length) return;
   if (!document.getElementById("tourCss")) { const st = document.createElement("style"); st.id = "tourCss"; st.textContent = CSS; document.head.appendChild(st); }
   const before = document.activeElement;

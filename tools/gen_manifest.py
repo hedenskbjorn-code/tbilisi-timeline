@@ -20,7 +20,7 @@ APP_PATH = SITE / "app.js"
 
 # Local shell assets referenced in index.html (ES module app.js includes site/js/*.js)
 ASSET_TAG_RE = re.compile(
-    r'(<(?:script\b[^>]*\bsrc|link\b[^>]*\brel="stylesheet"[^>]*\bhref)=")([^"?#]+)(?:\?v=[0-9a-f]{8})?(")',
+    r'(<(?:script\b[^>]*\bsrc|link\b[^>]*\brel="(?:stylesheet|modulepreload)"[^>]*\bhref)=")([^"?#]+)(?:\?v=[0-9a-f]{8})?(")',
     re.IGNORECASE,
 )
 MODULE_URL_RE = re.compile(r'"\./(js/[^"/?#]+\.js)(?:\?v=[0-9a-f]{8})?"')
