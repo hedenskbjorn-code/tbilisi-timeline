@@ -2427,7 +2427,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (hs) { hs.classList.add("fade"); setTimeout(() => hs.remove(), 260); }
     const q = new URLSearchParams(location.search), cn = navigator.connection || {};
     const fast = !(q.has("noidle") || cn.saveData || /^(slow-2g|2g|3g)$/.test(cn.effectiveType || ""));
-    if (fast) ensureRulers();
+    ensureRulers();
     if ((q.has("e2e") && !q.has("idleload")) || !fast) return;
     const go = () => { ensureCatalog(); ensurePlaces(); ensureMtskheta(); mpLoad("mon"); mpLoad("plq"); mpLoad("mod"); };
     if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 6000 }); else setTimeout(go, 3000);
@@ -3089,7 +3089,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const active = !!rulersData;
     if (rcs) {
       rcs.hidden = !(active && powerBarDismissed);
-      rcs.textContent = "\uD83D\uDC51 " + L.powerShow;
+      rcs.textContent = "";
+      rcs.append(mkIco("crown"), " " + L.powerShow);
       rcs.title = L.powerShow;
       rcs.setAttribute("aria-label", L.powerShow);
     }

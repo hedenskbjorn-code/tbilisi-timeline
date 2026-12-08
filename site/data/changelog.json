@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.10.1",
+  "date": "2026-12-08",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Исправлено наложение пунктов легенды слоёв («Наука и образование», «Культура», «Связь и печать») из-за конфликта класса .ico, а также загрузка панели правителей и градоначальника на медленном мобильном интернете и SVG-иконка короны на кнопке «Власть и мэр».",
+    "en": "Fixed overlapping layer legend items (Science & education, Culture, Communications) caused by an .ico class collision, ensured the power/mayor bar loads on slow mobile connections, and replaced the remaining crown emoji on the toggle button with the unified SVG icon.",
+    "ka": "გასწორდა ფენების ლეგენდის ელემენტების გადაფარვა (.ico კლასის კონფლიქტი), უზრუნველყოფილია ხელისუფლებისა და მერის ზოლის ჩატვირთვა ნელ მობილურ ინტერნეტზეც და «ხელისუფლება და მერი» ღილაკის გვირგვინის იკონა გადაყვანილია ერთიან SVG-ზე."
+   }
+  ]
+ },
+ {
   "version": "1.10.0",
   "date": "2026-12-08",
   "items": [
