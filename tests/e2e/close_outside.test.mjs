@@ -64,8 +64,15 @@ await run("card on the map (popup): tap on the map beside it", async (p) => {
   await p.waitForSelector(".maplibregl-popup", { timeout: 15000 }); await p.waitForTimeout(1800);
   const pt = await p.evaluate(() => {
     const r = document.querySelector(".maplibregl-popup").getBoundingClientRect();
-    const topB = document.getElementById("top").getBoundingClientRect().bottom;
-    return { x: 195, y: r.top > topB + 30 ? Math.round(topB + 16) : Math.round(r.bottom + 20) };
+    const mapEl = document.getElementById("map");
+    for (const y of [Math.round(r.top - 24), Math.round(r.bottom + 24), 120, 260, 420, 520]) {
+      for (const x of [195, 30, 360]) {
+        if (y < 60 || y > 780) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && mapEl.contains(hit) && !hit.closest(".maplibregl-popup,.maplibregl-ctrl")) return { x, y };
+      }
+    }
+    return { x: 195, y: 120 };
   });
   await tap(p, pt.x, pt.y); return (await p.locator(".maplibregl-popup").count()) === 0;
 });
