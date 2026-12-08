@@ -26,6 +26,16 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   const COARSE = new Set(["century", "half", "mixed"]);
 
   const T = window.TT_I18N;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  function mkIco(id, cls = "ico") {
+    const s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true");
+    const u = document.createElementNS(SVG_NS, "use");
+    u.setAttribute("href", "#i-" + id);
+    s.appendChild(u);
+    return s;
+  }
+  function setIco(el, id, cls = "ico") { if (!el) return; el.textContent = ""; el.appendChild(mkIco(id, cls)); }
 
 
   const LANGS = ["ka", "en", "ru"];
@@ -269,7 +279,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   map.addControl({
     onAdd() {
       const box = document.createElement("div"); box.className = "maplibregl-ctrl maplibregl-ctrl-group";
-      const b1 = document.createElement("button"); b1.type = "button"; b1.className = "thenctl"; b1.id = "thenBtn"; b1.textContent = "\u21C4";
+      const b1 = document.createElement("button"); b1.type = "button"; b1.className = "thenctl"; b1.id = "thenBtn"; b1.appendChild(mkIco("swipe"));
       b1.addEventListener("click", () => {
         const cb = $("showSwipe"), turnOn = !cb.checked;
         if (turnOn) {
@@ -279,14 +289,14 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         }
         cb.checked = turnOn; update(); syncUrl();
       });
-      const b2 = document.createElement("button"); b2.type = "button"; b2.className = "linkctl"; b2.id = "linkBtn"; b2.textContent = "\uD83D\uDD17";
+      const b2 = document.createElement("button"); b2.type = "button"; b2.className = "linkctl"; b2.id = "linkBtn"; b2.appendChild(mkIco("link"));
       b2.addEventListener("click", async () => {
         syncUrl();
         const url = location.href;
-        try { await navigator.clipboard.writeText(url); b2.textContent = "\u2713"; setTimeout(() => { b2.textContent = "\uD83D\uDD17"; }, 1600); }
+        try { await navigator.clipboard.writeText(url); setIco(b2, "check"); setTimeout(() => setIco(b2, "link"), 1600); }
         catch (e) { window.prompt(t().linkTitle, url); }
       });
-      const b3 = document.createElement("button"); b3.type = "button"; b3.className = "thenctl"; b3.id = "hereBtn"; b3.textContent = "\uD83D\uDCCD";
+      const b3 = document.createElement("button"); b3.type = "button"; b3.className = "thenctl"; b3.id = "hereBtn"; b3.appendChild(mkIco("pin"));
       b3.addEventListener("click", () => { const cb = $("showHere"); cb.checked = !cb.checked; cb.dispatchEvent(new Event("change", { bubbles: true })); });
       box.appendChild(b1); box.appendChild(b3); box.appendChild(b2); return box;
     },
@@ -985,7 +995,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     m.textContent = L.stMore;
     box.appendChild(m);
   }
-  const EV_ICON = { unrest: "\uD83D\uDD6F\uFE0F", oldest: "\uD83C\uDFF0", build: "\uD83C\uDFD7\uFE0F", invasion: "\u2694\uFE0F", battle: "\uD83D\uDDE1\uFE0F", earthquake: "\uD83C\uDFDA\uFE0F", fire: "\uD83D\uDD25", flood: "\uD83C\uDF0A", power: "\uD83C\uDFDB\uFE0F", science: "\uD83D\uDD2C", other: "\uD83D\uDCCC" };
+  const EV_ICON = { unrest: "ev-unrest", oldest: "ev-oldest", build: "ev-build", invasion: "ev-invasion", battle: "ev-battle", earthquake: "ev-earthquake", fire: "ev-fire", flood: "ev-flood", power: "ev-power", science: "ev-science", other: "ev-other" };
   function buildEvMarks() {
     const box = $("evmarks");
     if (!box) return;
@@ -1002,7 +1012,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       const b = document.createElement("button");
       b.type = "button";
       const first = g.list[0];
-      b.textContent = EV_ICON[first.cat] || EV_ICON.other;
+      b.appendChild(mkIco(EV_ICON[first.cat] || EV_ICON.other, "ico evico"));
       b.style.left = `calc(8px + (100% - 16px) * ${y2v(first.year) / 1000})`;
       if (g.list.length === 1) {
         b.title = first.date + " \u00B7 " + (first[lang] || first.en);
@@ -1026,7 +1036,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         const d = document.createElement("div");
         d.className = "evrow";
         const txt = ev[lang] || ev.en;
-        d.textContent = (EV_ICON[ev.cat] || EV_ICON.other) + " " + ev.date + " \u00B7 " + (txt.length > 130 ? txt.slice(0, 127) + "\u2026" : txt);
+        d.appendChild(mkIco(EV_ICON[ev.cat] || EV_ICON.other, "ico evico"));
+        const sp = document.createElement("span");
+        sp.textContent = ev.date + " \u00B7 " + (txt.length > 130 ? txt.slice(0, 127) + "\u2026" : txt);
+        d.appendChild(sp);
         d.tabIndex = 0;
         d.addEventListener("click", () => { year = ev.year; update(); showHistEvent(ev); });
         d.addEventListener("keydown", (e) => { if (e.key === "Enter") d.click(); });
@@ -1279,7 +1292,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   map.addControl({
     onAdd() {
       const box = document.createElement("div"); box.className = "maplibregl-ctrl maplibregl-ctrl-group";
-      nearBtn = document.createElement("button"); nearBtn.type = "button"; nearBtn.className = "nearctl"; nearBtn.textContent = "\uD83D\uDEB6";
+      nearBtn = document.createElement("button"); nearBtn.type = "button"; nearBtn.className = "nearctl"; nearBtn.appendChild(mkIco("walk"));
       nearBtn.addEventListener("click", askNear); box.appendChild(nearBtn); updateLocTitles(); return box;
     },
     onRemove() {},
@@ -2841,7 +2854,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   let speedIx = 1;
   try { const k = parseInt(localStorage.getItem("speed"), 10); if (k >= 0 && k < SPEEDS.length) speedIx = k; } catch (e) {}
   $("speed").textContent = "×" + SPEEDS[speedIx][0];
-  function stopPlay() { clearInterval(timer); timer = null; $("play").textContent = "▶"; playing = false; document.body.classList.remove("playing"); flushPanels(); }
+  function stopPlay() { clearInterval(timer); timer = null; setIco($("play"), "play"); playing = false; document.body.classList.remove("playing"); flushPanels(); }
   function startPlay() {
     clearInterval(timer);
     playing = true; document.body.classList.add("playing");
@@ -2854,7 +2867,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   $("play").addEventListener("click", () => {
     if (timer) { stopPlay(); return; }
     if (year >= MAX) year = MIN;
-    $("play").textContent = "❚❚";
+    setIco($("play"), "pause");
     startPlay();
   });
   $("speed").addEventListener("click", () => {
@@ -3332,7 +3345,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function uiSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function setTbMin(on, save) {
     $("timebar").classList.toggle("min", !!on);
-    $("tbToggle").textContent = on ? "▲" : "▼";
+    setIco($("tbToggle"), on ? "chev-u" : "chev-d");
     const tx = on ? t().tbShow : t().tbHide; $("tbToggle").title = tx; $("tbToggle").setAttribute("aria-label", tx);
     $("tbYear").textContent = year;
     if (save) uiSet("ui_tb", on ? "min" : "");
@@ -3341,7 +3354,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   $("tbToggle").addEventListener("click", () => setTbMin(!$("timebar").classList.contains("min"), true));
   function updateFoldTitles() {
     const L = t();
-    if ($("rcShow")) { $("rcShow").textContent = "\uD83D\uDC51 " + L.powerShow; $("rcShow").title = L.powerShow; $("rcShow").setAttribute("aria-label", L.powerShow); }
+    if ($("rcShow")) { const r = $("rcShow"); r.textContent = ""; r.append(mkIco("crown"), " " + L.powerShow); r.title = L.powerShow; r.setAttribute("aria-label", L.powerShow); }
     const tx = $("timebar").classList.contains("min") ? L.tbShow : L.tbHide; $("tbToggle").title = tx; $("tbToggle").setAttribute("aria-label", tx);
   }
   // a low screen (a phone lying on its side): the time scale starts folded to a pill with the year until the visitor has chosen

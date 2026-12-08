@@ -33,7 +33,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c2b4a">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=3b2b8a29">
+<link rel="stylesheet" href="style.css?v=00969fc3">
 <link rel="modulepreload" href="js/net.js?v=7e4c70e3">
 <link rel="modulepreload" href="js/plans.js?v=2282229a">
 <link rel="modulepreload" href="js/timeline.js?v=54a1da95">
@@ -44,19 +44,50 @@
 <script defer src="translit.js?v=b5808863"></script>
 <script defer src="photo.js?v=42c7bb80"></script>
 <script defer src="pwa.js?v=8fd80544"></script>
-<script defer src="support.js?v=a426beaf"></script>
-<script type="module" src="app.js?v=079ae0c4"></script>
+<script defer src="support.js?v=a8a0688f"></script>
+<script type="module" src="app.js?v=77e0a690"></script>
 </head>
 <body>
+<svg class="icosprite" aria-hidden="true"><defs>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-8.5-8.8A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 8.5 4.4C19 15.5 12 20 12 20z"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8v6m0 0l-2.5-2.5M12 14l2.5-2.5M10 18h4"/></symbol>
+  <symbol id="i-swipe" viewBox="0 0 24 24"><path d="M8 7l-4 5 4 5M16 7l4 5-4 5M12 4v16"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1.5 1.5M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1.5-1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M9 21l2-6 3 2v4M14 11l3 2M7 13l3-3 3 1 1 4"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5.5l11 6.5-11 6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ev-unrest" viewBox="0 0 24 24"><path d="M12 3c1.5 2 2 3.2 2 4.3a2 2 0 1 1-4 0C10 6.2 10.5 5 12 3zM9 11h6v9H9zM7 20h10"/></symbol>
+  <symbol id="i-ev-oldest" viewBox="0 0 24 24"><path d="M4 20V8h3v3h3V8h4v3h3V8h3v12H4zM10 20v-5a2 2 0 1 1 4 0v5"/></symbol>
+  <symbol id="i-ev-build" viewBox="0 0 24 24"><path d="M4 20h16M6 20V7l6-3 6 3v13M10 11h4M10 15h4"/></symbol>
+  <symbol id="i-ev-invasion" viewBox="0 0 24 24"><path d="M5 19L19 5M14 14l4 4M19 19L5 5M10 14l-4 4"/></symbol>
+  <symbol id="i-ev-battle" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></symbol>
+  <symbol id="i-ev-earthquake" viewBox="0 0 24 24"><path d="M2 13h4l2.5-6 3.5 11 3-8 2 3h5"/></symbol>
+  <symbol id="i-ev-fire" viewBox="0 0 24 24"><path d="M12 3c2.8 3.2 6 6.2 6 10a6 6 0 1 1-12 0c0-2.4 1.3-4.5 2.7-6 .2 1.8 1.3 2.8 2.3 3 0-2.4.4-4.8 1-7z"/></symbol>
+  <symbol id="i-ev-flood" viewBox="0 0 24 24"><path d="M3 10c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></symbol>
+  <symbol id="i-ev-power" viewBox="0 0 24 24"><path d="M4 9l8-5 8 5H4zM5 19h14M7 9v10M12 9v10M17 9v10"/></symbol>
+  <symbol id="i-ev-science" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3M7.5 14.5h9"/></symbol>
+  <symbol id="i-ev-other" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></symbol>
+</defs></svg>
 <div id="map"></div>
 <div id="loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="loadingTxt"></span></div>
 <div id="map2" aria-hidden="true"></div>
-<div id="swipebar" hidden role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="3" aria-valuemax="97" aria-valuenow="50"><div class="knob">⇄</div></div>
+<div id="swipebar" hidden role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="3" aria-valuemax="97" aria-valuenow="50"><div class="knob"><svg class="ico" aria-hidden="true"><use href="#i-swipe"/></svg></div></div>
 <div id="swl" class="swlab" hidden><span id="swlTxt"></span><select id="swPlan"></select><span id="swAcc"></span></div><div id="swr" class="swlab" hidden></div>
 <div id="yearchip"></div>
 
 <header id="top">
-  <button id="btnSearch" class="chip" type="button" aria-expanded="false">&#128269;</button>
+  <button id="btnSearch" class="chip" type="button" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></button>
   <button id="btnInfo" class="chip" data-i="btnInfo" aria-pressed="true"></button>
   <button id="btnViews" class="chip" data-i="btnViews" aria-pressed="false"></button>
   <h1 id="title"></h1>
@@ -64,12 +95,12 @@
   <select id="pagesSel" class="chip"></select>
   <button id="btnFilters" class="chip" data-i="btnFilters" aria-pressed="false"></button>
   <button id="btnMode" class="chip" type="button" aria-pressed="false" data-i="modeExpert"></button>
-  <button id="btnMore" class="chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">&#8943;</button>
+  <button id="btnMore" class="chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button>
   <div id="moreMenu" hidden>
     <div id="topRight">
-      <button id="btnSupport" class="chip" type="button">&#10084;</button>
+      <button id="btnSupport" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button>
       <button id="btnTourMenu" class="chip" type="button" data-i="tourBtn"></button>
-      <button id="btnInstall" class="chip" type="button" hidden>&#128242;</button>
+      <button id="btnInstall" class="chip" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg></button>
       <button id="fbOpen" class="chip" data-i="fbBtn"></button>
       <select id="lang" class="chip" aria-label="Language"><option value="ka">ქართული</option><option value="en">English</option><option value="ru">Русский</option></select>
     </div>
@@ -77,7 +108,7 @@
 </header>
 
 <div id="simpleBar" role="toolbar" aria-label="Quick layers">
-  <button id="sbSwipe" class="chip mini" type="button" aria-pressed="false">&#8644; <span data-i="sbSwipe"></span></button>
+  <button id="sbSwipe" class="chip mini" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-swipe"/></svg> <span data-i="sbSwipe"></span></button>
   <button id="sbPlan" class="chip mini" type="button" aria-pressed="true" data-i="sbPlan"></button>
   <button id="sbBnd" class="chip mini" type="button" aria-pressed="true" data-i="sbBnd"></button>
   <button id="sbArch" class="chip mini" type="button" aria-pressed="false" data-i="sbArch"></button>
@@ -258,17 +289,17 @@
       <div><i class="sw sw-dist"></i><span data-i="legDistLine"></span></div>
       <div><i class="sw sw-plan"></i><span data-i="legPlan"></span></div>
       <div class="lg-h" data-i="legIcons"></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M9 6H15M6.5 10H17.5M9 15.5L15 17.5" stroke="#b8860b" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span data-i="legIcoOrtho"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V20.5M6.5 9.5H17.5" stroke="#1971c2" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span data-i="legIcoCath"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L19 16H5ZM12 20.5L19 8H5Z" stroke="#2f9e44" stroke-width="2" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoJew"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6A6.5 6.5 0 1 0 15.5 18A5.2 5.2 0 1 1 15.5 6Z" fill="#087f5b"/><circle cx="17.5" cy="12" r="1.4" fill="#087f5b"/></svg><span data-i="legIcoMus"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V21M9 6H15M6.5 10H17.5M9 15.5L15 17.5" stroke="#b8860b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoOrtho"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5V20.5M6.5 9.5H17.5" stroke="#1971c2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoCath"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L19 16H5ZM12 20.5L19 8H5Z" stroke="#2f9e44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoJew"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6A6.5 6.5 0 1 0 15.5 18A5.2 5.2 0 1 1 15.5 6Z" stroke="#087f5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="17.5" cy="12" r="1.2" fill="#087f5b"/></svg><span data-i="legIcoMus"></span></div>
       <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9L12 4L20 9ZM5 19H19M7 9V19M12 9V19M17 9V19" stroke="#0b7285" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg><span data-i="legIcoMuseum"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4L10 11.5M13 3L16 5M9 13H13.5M13 8.5Q18.5 11.5 15 18.5M6.5 19.5H17.5" stroke="#1c7ed6" stroke-width="2.1" stroke-linecap="round" fill="none"/></svg><span data-i="legIcoSci"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5Q8 4.5 4 6.5V18.5Q8 16.5 12 18.5Q16 16.5 20 18.5V6.5Q16 4.5 12 6.5V18.5" stroke="#9c36b5" stroke-width="1.9" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoEdu"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L14.5 15.5H9.5ZM7 15.5H17V19.5H7Z" stroke="#1864ab" stroke-width="1.9" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoMon"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="6.5" width="15" height="11" stroke="#a61e4d" stroke-width="1.9" fill="none"/><path d="M8 10H16M8 13.5H14" stroke="#a61e4d" stroke-width="1.9" stroke-linecap="round"/></svg><span data-i="legIcoPlq"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="6.5" width="13" height="12" stroke="#8b5a2b" stroke-width="1.9" fill="none"/><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#8b5a2b" stroke-width="1.9" stroke-linecap="round"/></svg><span data-i="legIcoLost"></span></div>
-      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M14 14L18 18M19 19L5 5M10 14L6 18" stroke="#c92a2a" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span data-i="legIcoBattle"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4L10 11.5M13 3L16 5M9 13H13.5M13 8.5Q18.5 11.5 15 18.5M6.5 19.5H17.5" stroke="#1c7ed6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoSci"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5Q8 4.5 4 6.5V18.5Q8 16.5 12 18.5Q16 16.5 20 18.5V6.5Q16 4.5 12 6.5V18.5" stroke="#9c36b5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoEdu"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5L14.5 15.5H9.5ZM7 15.5H17V19.5H7Z" stroke="#1864ab" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoMon"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="6.5" width="15" height="11" stroke="#a61e4d" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M8 10H16M8 13.5H14" stroke="#a61e4d" stroke-width="2" stroke-linecap="round"/></svg><span data-i="legIcoPlq"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="6.5" width="13" height="12" stroke="#8b5a2b" stroke-width="2" stroke-linejoin="round" fill="none"/><path d="M4.5 4.5L19.5 19.5M19.5 4.5L4.5 19.5" stroke="#8b5a2b" stroke-width="2" stroke-linecap="round"/></svg><span data-i="legIcoLost"></span></div>
+      <div><svg class="lico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M14 14L18 18M19 19L5 5M10 14L6 18" stroke="#c92a2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span data-i="legIcoBattle"></span></div>
       <div class="lg-h" data-i="legNames"></div>
       <div><span class="lg-label lg-district" data-i="legDistEx"></span><span data-i="legDistName"></span></div>
       <div><i class="dot setl-before"></i><span data-i="legSetBefore"></span></div>
@@ -280,12 +311,12 @@
 </aside>
 
 <aside id="powerBar" hidden aria-live="polite"></aside>
-<button id="rcShow" class="chip" type="button" hidden>&#128081;</button>
+<button id="rcShow" class="chip" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-crown"/></svg></button>
 <div id="timebar">
-  <button id="play" class="chip" aria-label="play">▶</button>
+  <button id="play" class="chip" aria-label="play"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
   <button id="speed" class="chip" aria-label="speed">×2</button>
   <select id="epochSel" class="chip"></select>
-  <div id="zoombox"><button id="zoomL" class="chip" type="button">&#9664;</button><button id="zoomOut" class="chip" type="button">&minus;</button><button id="zoomIn" class="chip" type="button">+</button><button id="zoomR" class="chip" type="button">&#9654;</button><span id="zoomLbl"></span></div>
+  <div id="zoombox"><button id="zoomL" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-chev-l"/></svg></button><button id="zoomOut" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button><button id="zoomIn" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button><button id="zoomR" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-chev-r"/></svg></button><span id="zoomLbl"></span></div>
   <div id="sliderwrap">
     <div id="sliderrow">
       <div id="epochBand" aria-hidden="true"></div>
@@ -294,7 +325,7 @@
     <div id="ticks"></div>
     <div id="evmarks"></div>
   </div>
-  <span id="tbYear"></span><button id="tbToggle" class="chip" type="button">&#9660;</button>
+  <span id="tbYear"></span><button id="tbToggle" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-chev-d"/></svg></button>
 </div>
 
 <div id="fbModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitleH">

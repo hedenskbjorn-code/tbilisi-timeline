@@ -14,7 +14,13 @@
 
   function retext() {
     const b = $("btnSupport"); if (b) { b.title = S().btn; b.setAttribute("aria-label", S().btn); }
-    const s = $("btnSupportSide"); if (s) s.textContent = "❤ " + S().btn;
+    const s = $("btnSupportSide");
+    if (s) {
+      s.textContent = "";
+      const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use");
+      svg.setAttribute("class", "ico"); svg.setAttribute("aria-hidden", "true"); u.setAttribute("href", "#i-heart"); svg.appendChild(u);
+      s.append(svg, " " + S().btn);
+    }
     if (modal && !modal.hidden) fill();
   }
   async function loadCfg() {
