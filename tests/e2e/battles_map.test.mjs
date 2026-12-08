@@ -73,8 +73,7 @@ test("clicking a battle point opens its event card and labels switch language", 
   assert.ok(/Narikala|1749|Erekle|Abdul-Beg|628|1524/i.test(infoTxt), "info card shows battle/siege details: " + infoTxt.slice(0, 120));
   assert.ok((await page.locator("#imReport").count()) === 1, "report button present");
 
-  await page.click("#btnMore");
-  await page.selectOption("#lang", "ka");
+  await page.click('#langSeg .lg[data-lang="ka"]');
   await page.waitForTimeout(250);
   const kaLabel = await page.evaluate(() => {
     const feats = window.TT_E2E.map.getSource("battle-map").serialize().data.features;

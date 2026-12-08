@@ -106,7 +106,7 @@ test("Esc closes the open card of the map", async () => {
 
 test("Esc closes an open window first and the card stays; the second Esc closes the card", async () => {
   const page = await openSioni(1280, 800);
-  await page.click("#btnVersion");
+  await page.evaluate(() => document.getElementById("btnVersion").click());      // the button lives in the window About; the changelog window is what this test closes
   await page.waitForFunction(() => !document.getElementById("infoModal").hidden);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => document.getElementById("infoModal").hidden);

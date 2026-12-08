@@ -34,19 +34,19 @@
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=c901b3d2">
+<link rel="stylesheet" href="style.css?v=7984fc2d">
 <link rel="modulepreload" href="js/net.js?v=7e4c70e3">
 <link rel="modulepreload" href="js/plans.js?v=2282229a">
 <link rel="modulepreload" href="js/timeline.js?v=54a1da95">
 <!-- the scripts are loaded in parallel with the page and run in this order after the page is parsed -->
 <script defer src="config.js?v=36f6eee6"></script>
 <script defer src="vendor/maplibre-gl.js?v=e877fe22"></script>
-<script defer src="i18n.js?v=79cc5f33"></script>
+<script defer src="i18n.js?v=23e39a5b"></script>
 <script defer src="translit.js?v=b5808863"></script>
 <script defer src="photo.js?v=42c7bb80"></script>
 <script defer src="pwa.js?v=8fd80544"></script>
 <script defer src="support.js?v=a8a0688f"></script>
-<script type="module" src="app.js?v=f7b6d173"></script>
+<script type="module" src="app.js?v=f7a787e6"></script>
 </head>
 <body>
 <svg class="icosprite" aria-hidden="true"><defs>
@@ -96,14 +96,22 @@
   <select id="pagesSel" class="chip"></select>
   <button id="btnFilters" class="chip" data-i="btnFilters" aria-pressed="false"></button>
   <button id="btnMode" class="chip" type="button" aria-pressed="false" data-i="modeExpert"></button>
+  <div id="langSeg" role="group" aria-label="Language">
+    <button id="langCur" class="lgcur" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langList"><span id="langCurTxt">RU</span><svg class="ico lgchev" aria-hidden="true"><use href="#i-chev-d"/></svg></button>
+    <div id="langList" class="lgs">
+      <button type="button" class="lg" data-lang="ru" lang="ru" aria-pressed="false" title="Русский">RU</button>
+      <button type="button" class="lg" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
+      <button type="button" class="lg" data-lang="ka" lang="ka" aria-pressed="false" title="ქართული">KA</button>
+    </div>
+  </div>
   <button id="btnMore" class="chip" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu"><svg class="ico" aria-hidden="true"><use href="#i-more"/></svg></button>
   <div id="moreMenu" hidden>
     <div id="topRight">
+      <button id="btnAbout" class="chip" type="button" data-i="aboutBtn"></button>
       <button id="btnSupport" class="chip" type="button"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button>
       <button id="btnTourMenu" class="chip" type="button" data-i="tourBtn"></button>
       <button id="btnInstall" class="chip" type="button" hidden><svg class="ico" aria-hidden="true"><use href="#i-install"/></svg></button>
       <button id="fbOpen" class="chip" data-i="fbBtn"></button>
-      <select id="lang" class="chip" aria-label="Language"><option value="ka">ქართული</option><option value="en">English</option><option value="ru">Русский</option></select>
     </div>
   </div>
 </header>
@@ -127,15 +135,12 @@
     <div id="year">1887</div>
     <div id="count"></div>
   </div>
-  <button id="btnTour" class="chip primary" type="button" data-i="tourBtn"></button>
+  <button id="btnTour" class="chip mini" type="button" data-i="tourBtn"></button>
   <details class="sec" id="secCity" data-sec="city" open><summary data-i="secCity"></summary>
     <div id="planline"></div>
     <div id="bndline"></div>
     <div id="arealine"></div>
     <div id="popbox" class="small" hidden></div>
-  </details>
-  <details class="sec" id="secPower" data-sec="power" open><summary data-i="secPower"></summary>
-    <div id="ruleline"></div>
   </details>
   <details class="sec" id="secTransport" data-sec="transport"><summary data-i="secTransport"></summary>
     <div id="trevents" class="small" hidden></div>
@@ -144,13 +149,7 @@
     <div id="stnames" class="small" hidden></div>
   </details>
   <details id="distinfo"><summary id="distsum"></summary><div id="distbody"></div></details>
-
-  <details id="how"><summary data-i="howTitle"></summary><div id="howtext"></div></details>
-  <p class="small"><a href="entrances/" id="entrLink" target="_blank" rel="noopener" data-i="entrLink"></a></p>
-  <p id="note" class="small"></p>
-  <details id="about"><summary data-i="aboutTitle"></summary><div id="abouttext"></div><button type="button" id="btnBiblio" class="chip" data-i="biblioBtn"></button></details>
-  <button id="btnVersion" class="chip" type="button" style="margin-top:8px">v</button>
-  <button id="btnSupportSide" class="chip supportside" type="button"></button>
+  <button id="btnAboutSide" class="chip mini aboutside" type="button" data-i="aboutBtn"></button>
 </aside>
 <aside id="views" hidden>
   <div class="phead"><span data-i="viewsTitle"></span><button class="pclose" data-panel="views" aria-label="close">×</button></div>
@@ -193,6 +192,7 @@
       <label class="row" id="rowNoPhoto" hidden><input type="checkbox" id="showNoPhoto"> <span id="noPhotoL"></span></label>
       <div class="row" id="rowNear" hidden><button type="button" id="btnNear" class="chip"></button></div>
     </div>
+    <div class="fcat" data-i="fcatBuild"></div>
     <div class="gm" data-gm="reg">
       <div class="gmhead"><label class="row"><input type="checkbox" class="gmaster"> <span data-i="gmReg"></span></label><button type="button" class="gmtoggle chip mini" aria-expanded="false" aria-label="open the group">▸</button></div>
       <div class="gmkids" hidden>
@@ -228,21 +228,21 @@
     <label class="row"><input type="checkbox" id="showMod"> <span data-i="showMod"></span></label>
     <label class="row"><input type="checkbox" id="showLost" checked> <span data-i="showLost"></span></label>
     <label class="row sub"><input type="checkbox" id="showGhost"> <span data-i="showGhost"></span></label>
+    <div class="fcat" data-i="fcatLand"></div>
     <label class="row"><input type="checkbox" id="showBnd" checked> <span data-i="showBnd"></span></label>
     <label class="row"><input type="checkbox" id="showAdmin" checked> <span data-i="showAdmin"></span></label>
     <label class="row"><input type="checkbox" id="showDistricts" checked> <span data-i="showDistricts"></span></label>
     <label class="row"><input type="checkbox" id="showSettle" checked> <span data-i="showSettle"></span></label>
     <label class="row"><input type="checkbox" id="showWater" checked> <span data-i="showWater"></span></label>
     <label class="row"><input type="checkbox" id="showDensity"> <span data-i="showDensity"></span></label>
-    <label class="row"><input type="checkbox" id="roadLabels" checked> <span data-i="roadLabels"></span></label>
+    <div class="fcat" data-i="fcatStreets"></div>
     <label class="row"><input type="checkbox" id="showStLabels" checked> <span data-i="showStLabels"></span></label>
+    <label class="row"><input type="checkbox" id="roadLabels" checked> <span data-i="roadLabels"></span></label>
     <label class="row"><input type="checkbox" id="showStreets"> <span data-i="showStreets"></span></label>
     <label class="row"><input type="checkbox" id="showPlaces"> <span data-i="showPlaces"></span></label>
     <div id="placesLegend" class="small rellegend" hidden></div>
     <label class="row sub" id="rowPlaceAreas" hidden><input type="checkbox" id="showPlaceAreas"> <span data-i="showPlaceAreas"></span></label>
-    <label class="row"><input type="checkbox" id="show94" checked> <span data-i="show94"></span></label>
-    <label class="row"><input type="checkbox" id="showBattles" checked> <span data-i="showBattles"></span></label>
-    <label class="row"><input type="checkbox" id="showBattleMap"> <span data-i="showBattleMap"></span></label>
+    <div class="fcat" data-i="fcatHist"></div>
     <div class="gm" data-gm="tr">
       <div class="gmhead"><label class="row"><input type="checkbox" class="gmaster"> <span data-i="secTransport"></span></label><button type="button" class="gmtoggle chip mini" aria-expanded="false" aria-label="open the group">▸</button></div>
       <div class="gmkids" hidden>
@@ -253,6 +253,9 @@
         <label class="row sub"><input type="checkbox" id="showTrCable" checked> <span data-i="trSubCable"></span></label>
       </div>
     </div>
+    <label class="row"><input type="checkbox" id="showBattles" checked> <span data-i="showBattles"></span></label>
+    <label class="row"><input type="checkbox" id="showBattleMap"> <span data-i="showBattleMap"></span></label>
+    <label class="row"><input type="checkbox" id="show94" checked> <span data-i="show94"></span></label>
   </details>
   <div hidden><input type="checkbox" id="showSwipe"><input type="checkbox" id="showHere"></div>
 
@@ -343,6 +346,17 @@
     <div class="modalbtns"><button type="button" id="fbCancel" class="chip" data-i="fbCancel"></button><button type="submit" id="fbSend" class="chip primary" data-i="fbSend"></button></div>
     <p id="fbStatus" class="small"></p>
   </form>
+</div>
+
+<div id="aboutModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="abTitle">
+  <div class="modalbox">
+    <h2 id="abTitle" data-i="aboutBtn"></h2>
+    <details id="how"><summary data-i="howTitle"></summary><div id="howtext"></div></details>
+    <p class="small"><a href="entrances/" id="entrLink" target="_blank" rel="noopener" data-i="entrLink"></a></p>
+    <p id="note" class="small"></p>
+    <details id="about"><summary data-i="aboutTitle"></summary><div id="abouttext"></div><button type="button" id="btnBiblio" class="chip" data-i="biblioBtn"></button></details>
+    <div class="modalbtns aboutacts"><button id="btnVersion" class="chip" type="button">v</button><button id="btnSupportSide" class="chip supportside" type="button"></button><button type="button" id="abClose" class="chip" data-i="viewClose"></button></div>
+  </div>
 </div>
 
 <div id="infoModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="imTitle">

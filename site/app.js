@@ -565,9 +565,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     document.title = t().title;
     if (typeof feedbackRefreshCtx === "function") feedbackRefreshCtx();
     $("title").textContent = t().title;
-    $("lang").value = lang;
+    syncLangUi();
     if ($("loading") && !$("loading").hidden) $("loadingTxt").textContent = t()[loadKey];
-    $("lang").setAttribute("aria-label", t().ariaLang);
     $("slider").setAttribute("aria-label", t().ariaYear);
     if ($("entrLink")) $("entrLink").href = "entrances/?lang=" + lang;
     { const sel = $("pagesSel");                                               // the sections of the site: the map, the walking route, the running route
@@ -708,20 +707,22 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }
     if (!marked.some((p) => Math.abs(p - last) < 12)) round.push(last);
     round.unshift(lo);
-    const width = Math.max(box.clientWidth - 16, 300);
-    const rows = [[], []];                                   // x positions of labels already placed on each of two rows
-    const fits = (r, x) => rows[r].every((q) => Math.abs(q - x) >= 34);
+    const width = Math.max(box.clientWidth - 16, 260);
+    const mob = window.matchMedia("(max-width:640px)").matches;
+    const gap = mob ? 48 : 46;
+    const rows = [[], []], tickXs = [];                      // x positions of labels on up to 2 rows, and of tick lines
+    const fits = (r, x) => rows[r].every((q) => Math.abs(q - x) >= gap);
     const items = [];
-    for (const y of marked) {                                // snapshot years first: always get a tick, a label if there is room
+    for (const y of marked) {                                // snapshot years first: label if room, tick only if not piled on another
       const x = (y2v(y) / 1000) * width;
-      const r = fits(0, x) ? 0 : fits(1, x) ? 1 : -1;
-      if (r >= 0) rows[r].push(x);
-      items.push({ y, cls: "plan", r, label: r >= 0 });
+      const r = fits(0, x) ? 0 : (!mob && fits(1, x)) ? 1 : -1;
+      if (r >= 0) { rows[r].push(x); tickXs.push(x); items.push({ y, cls: "plan", r, label: true }); }
+      else if (tickXs.every((q) => Math.abs(q - x) >= 7)) { tickXs.push(x); items.push({ y, cls: "plan", r: -1, label: false }); }
     }
     for (const y of round) {                                 // round years only where they do not collide
       const x = (y2v(y) / 1000) * width;
-      const r = fits(0, x) ? 0 : fits(1, x) ? 1 : -1;
-      if (r >= 0) { rows[r].push(x); items.push({ y, cls: "", r, label: true }); }
+      const r = fits(0, x) ? 0 : (!mob && fits(1, x)) ? 1 : -1;
+      if (r >= 0) { rows[r].push(x); tickXs.push(x); items.push({ y, cls: "", r, label: true }); }
     }
     for (const it of items) add(it.y, (it.cls + (it.r === 1 ? " r2" : "") + (it.label ? "" : " nl")).trim());
   }
@@ -1001,7 +1002,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (!box) return;
     box.textContent = "";
     // markers that would overlap on the scale are merged into one marker with a count; a click on it lists the events
-    const W = Math.max(0, box.clientWidth - 16), GAP = window.matchMedia("(max-width:640px)").matches ? 26 : 19;
+    const W = Math.max(0, box.clientWidth - 16), GAP = window.matchMedia("(max-width:640px)").matches ? 32 : 28;
     const items = histEvents.filter((ev) => (ev.cat !== "battle" || $("showBattles").checked) && ev.year >= zoomLo && ev.year <= zoomHi).map((ev) => ({ ev, x: 8 + W * (y2v(ev.year) / 1000) })).sort((a, b) => a.x - b.x || a.ev.year - b.ev.year);
     const groups = [];
     for (const it of items) {
@@ -1048,7 +1049,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     });
     $("imTitle").textContent = L.evCluster;
   }
-  { let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (histEvents.length) buildEvMarks(); }, 150); }); }
+  { let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { buildTicks(); buildEpochBand(); if (histEvents.length) buildEvMarks(); }, 150); }); }
   let evMarker = null;
   // a red pin on the map at the place of the event, the map flies there; the card of the event is a sheet at the bottom (the map stays in sight)
   function pinElement(label) {
@@ -1144,6 +1145,20 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function closeInfo() { ++infoToken; reopenInfo = null; try { const u = new URL(location.href); if (/^st:/.test(u.searchParams.get("o") || "")) { u.searchParams.delete("o"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {} const was = !$("infoModal").hidden; $("infoModal").hidden = true; if (evMarker) { evMarker.remove(); evMarker = null; } if (was) { giveFocusBack(infoFocus); infoFocus = null; } }
   $("imClose").addEventListener("click", closeInfo);
+  // the window "About the project": how to use, notes, sources, literature, version, support (it used to be at the bottom of the panel City)
+  let aboutFocus = null;
+  function openAbout() {
+    aboutFocus = document.activeElement;
+    $("aboutModal").hidden = false;
+    const box = $("aboutModal").querySelector(".modalbox"); if (box) box.scrollTop = 0;
+    $("abClose").focus();
+  }
+  function closeAbout() { const was = !$("aboutModal").hidden; $("aboutModal").hidden = true; if (was) { giveFocusBack(aboutFocus, "#btnAboutSide", "#btnMore"); aboutFocus = null; } }
+  $("btnAbout").addEventListener("click", openAbout);
+  $("btnAboutSide").addEventListener("click", openAbout);
+  $("abClose").addEventListener("click", closeAbout);
+  $("aboutModal").addEventListener("click", (e) => { if (e.target === $("aboutModal")) closeAbout(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("aboutModal").hidden && $("infoModal").hidden && $("viewModal").hidden && $("fbModal").hidden && !document.querySelector(".modal:not([hidden]):not(#aboutModal)")) closeAbout(); });
   $("imReport").addEventListener("click", () => { const name = $("imTitle").textContent; closeInfo(); openFeedback({ id: "info", name: name.slice(0, 80), reg: "-" }); });
   $("infoModal").addEventListener("click", (e) => { if (e.target === $("infoModal")) closeInfo(); });
   function trapModalTab(modal) {
@@ -1156,7 +1171,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       f[(k + (e.shiftKey ? f.length - 1 : 1) + f.length) % f.length].focus();
     });
   }
-  for (const id of ["infoModal", "viewModal", "fbModal"]) trapModalTab($(id));
+  for (const id of ["infoModal", "viewModal", "fbModal", "aboutModal"]) trapModalTab($(id));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("infoModal").hidden) closeInfo(); });
   // Esc closes the open card of the map; an open window (the info, the picture viewer, the form, the search, the menu) takes the key first (the capture phase runs before their own handlers)
   document.addEventListener("keydown", (e) => {
@@ -2414,7 +2429,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   try {
     document.title = t().title;
     $("title").textContent = t().title;
-    $("lang").value = lang;
+    syncLangUi();
     document.querySelectorAll("[data-i]").forEach((el) => { if (typeof t()[el.dataset.i] === "string") el.textContent = t()[el.dataset.i]; });
   } catch (e) { /* applyLang will do it */ }
   setLoading("loadMap");
@@ -2840,14 +2855,32 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (openPop && reopenPopup) { const rp = reopenPopup; openPop.remove(); rp(); }
     } catch (e) { console.error("card", e && e.message); }
   }
-  $("lang").addEventListener("change", (e) => {
-    lang = e.target.value;
+  // the language switcher lives in the top bar at every width: RU / EN / KA in a row, on a phone one button with the current code that opens the list
+  function syncLangUi() {
+    const seg = $("langSeg");
+    if (!seg) return;
+    seg.setAttribute("aria-label", t().ariaLang);
+    for (const b of seg.querySelectorAll(".lg")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    $("langCurTxt").textContent = lang.toUpperCase();
+    $("langCur").setAttribute("aria-label", t().ariaLang + ": " + lang.toUpperCase());
+  }
+  function setLang(l) {
+    if (!l || l === lang || !T[l]) return;
+    lang = l;
     try { localStorage.setItem("lang", lang); } catch (e) {}
     applyLang();
     buildEvMarks();
     layoutSwipe();
     refreshCard();
-  });
+  }
+  {
+    const seg = $("langSeg"), cur = $("langCur");
+    const shut = (ret) => { seg.classList.remove("open"); cur.setAttribute("aria-expanded", "false"); if (ret) cur.focus(); };
+    cur.addEventListener("click", (e) => { e.stopPropagation(); const o = !seg.classList.contains("open"); seg.classList.toggle("open", o); cur.setAttribute("aria-expanded", String(o)); });
+    for (const b of seg.querySelectorAll(".lg")) b.addEventListener("click", () => { const was = seg.classList.contains("open"); setLang(b.dataset.lang); shut(was); });
+    document.addEventListener("click", (e) => { if (seg.classList.contains("open") && !seg.contains(e.target)) shut(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && seg.classList.contains("open")) { e.stopPropagation(); shut(true); } }, true);
+  }
 
   let timer = null;
   const SPEEDS = [[1, 240], [2, 120], [3, 80]];          // playback speed: x1 (4 years/s after 1700), x2 (8), x3 (12, the original speed)
@@ -3271,7 +3304,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     };
     const place = () => {
       if (pages) {
-        if (mq.matches) { if (pages.parentNode !== group) group.insertBefore(pages, $("lang")); }
+        if (mq.matches) { if (pages.parentNode !== group) group.insertBefore(pages, $("btnAbout")); }
         else { if (pages.parentNode !== top) top.insertBefore(pages, more); }
       }
       if (modeBtn) {
@@ -3284,7 +3317,6 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target) && e.target !== more) close(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) close(true); });
     menu.addEventListener("click", (e) => { if (e.target.closest("button")) close(false); });
-    $("lang").addEventListener("change", () => close(true));
     if (pages) pages.addEventListener("change", () => close(true));
     if (mq.addEventListener) mq.addEventListener("change", place);
     if (mqMode.addEventListener) mqMode.addEventListener("change", place);

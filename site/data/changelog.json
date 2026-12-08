@@ -4,6 +4,12 @@
   "date": "2026-12-08",
   "items": [
    {
+    "t": "new",
+    "ru": "Улучшения интерфейса: переключатель языка RU · EN · KA вынесен в верхнюю панель (на узких экранах сворачивается в кнопку со списком); панель «Город» освобождена от служебного блока и дубля власти — справка, источники, литература, версия и поддержка перенесены в отдельное окно «О проекте» в меню ⋯; слои сгруппированы по 4 категориям с короткими подписями; убраны наложения годов и меток на шкале времени, улучшен мобильный «Простой режим» (подсказка прокрутки, плотный фон панелей) и убран дубль шторки справа.",
+    "en": "UI/UX improvements: moved the RU · EN · KA language switcher into the top bar (collapsing into a compact selector button on narrow screens); slimmed down the City panel by removing the duplicate power section and moving help, sources, bibliography, version, and support into a dedicated About window under ⋯; organized filters into 4 clear categories with concise 1-line labels; fixed timeline tick/event overlaps, added mobile quick-bar scroll hint and opaque panels, and removed duplicate swipe controls in Simple mode.",
+    "ka": "ინტერფეისის გაუმჯობესება: ენის გადამრთველი RU · EN · KA გამოტანილია ზედა პანელში (ვიწრო ეკრანებზე იკეცება კომპაქტურ ღილაკად); «ქალაქის» პანელი გათავისუფლდა სერვისული ბლოკისა და ხელისუფლების დუბლირებისგან — ინსტრუქცია, წყაროები, ლიტერატურა, ვერსია და მხარდაჭერა გადატანილია «პროექტის შესახებ» ფანჯარაში; ფენები დალაგდა 4 კატეგორიად; მოიხსნა წლებისა და მოვლენების გადაფარვა დროის შკალაზე, გაუმჯობესდა მობილური პანელების კითხვადობა და მარტივ რეჟიმში მოიხსნა ფარდის დუბლირება."
+   },
+   {
     "t": "fix",
     "ru": "Исправлено наложение пунктов легенды слоёв («Наука и образование», «Культура», «Связь и печать») из-за конфликта класса .ico, а также загрузка панели правителей и градоначальника на медленном мобильном интернете и SVG-иконка короны на кнопке «Власть и мэр».",
     "en": "Fixed overlapping layer legend items (Science & education, Culture, Communications) caused by an .ico class collision, ensured the power/mayor bar loads on slow mobile connections, and replaced the remaining crown emoji on the toggle button with the unified SVG icon.",

@@ -119,18 +119,19 @@ test("on a phone the card stays inside the screen at every step and the panel of
   await page.ctx.close();
 });
 
-test("the button of the tour is the first control of the panel City; the button of the version is in the panel", async () => {
+test("the button of the tour is the first control of the panel City; the button of the version is in the window About", async () => {
   const page = await openPage(browser, url());
   await waitReady(page);
   const o = await page.evaluate(() => {
     const side = document.getElementById("side"), first = [...side.querySelectorAll("button:not(.pclose)")][0];
     const tb = document.getElementById("btnTour").getBoundingClientRect(), sb = side.getBoundingClientRect();
-    return { first: first && first.id, tourTop: tb.top - sb.top, inTop: !!document.querySelector("#top #btnVersion"), inSide: !!document.querySelector("#side #btnVersion") };
+    return { first: first && first.id, tourTop: tb.top - sb.top, inTop: !!document.querySelector("#top #btnVersion"), inSide: !!document.querySelector("#side #btnVersion"), inAbout: !!document.querySelector("#aboutModal #btnVersion") };
   });
   assert.equal(o.first, "btnTour", "the first button of the panel");
   assert.ok(o.tourTop < 160, "it is seen without scrolling: " + o.tourTop);
   assert.equal(o.inTop, false, "no version button in the top bar");
-  assert.equal(o.inSide, true);
+  assert.equal(o.inSide, false, "the panel City does not hold the version button");
+  assert.equal(o.inAbout, true);
   await page.ctx.close();
 });
 
