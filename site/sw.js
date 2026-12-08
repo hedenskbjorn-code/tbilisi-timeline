@@ -1,6 +1,6 @@
 // Service worker of the site: (1) the application shell works without network (the last seen data too), (2) accepts a photo shared to the site from the share menu of the phone
 // (Web Share Target: POST ./share-target) and leaves it for the page to pick up. Heavy things (tiles, photos, topographic maps) are never cached here.
-const VERSION = "tt-87af2d16";
+const VERSION = "tt-540ccd71";
 const SHARE_CACHE = "tt-share";
 const BASE = self.registration.scope;                                  // ends with "/"
 const SHELL = ["index.html", "boot.js?v=16700ace", "app.js?v=77e0a690", "js/net.js?v=7e4c70e3", "js/plans.js?v=2282229a", "js/timeline.js?v=54a1da95", "js/tour.js?v=63438507", "i18n.js?v=79cc5f33", "photo.js?v=42c7bb80", "pwa.js?v=8fd80544", "support.js?v=a8a0688f", "stats.js?v=d4621ad4", "config.js?v=36f6eee6", "style.css?v=aae1c48a", "translit.js?v=b5808863", "vendor/maplibre-gl.js?v=e877fe22", "vendor/maplibre-gl.css?v=576b085f", "manifest.webmanifest", "img/pwa/icon-192.png", "data/manifest.json"];
