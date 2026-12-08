@@ -12,8 +12,11 @@ html,body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:1
 #simpleBar { position:absolute; top:56px; left:16px; z-index:5; display:flex; flex-wrap:wrap; gap:6px; max-width:calc(100% - 80px); pointer-events:none; }
 #simpleBar .chip { pointer-events:auto; padding:5px 10px; font-size:12.5px; box-shadow:0 1px 6px #0003; white-space:nowrap; }
 #simpleBar .chip[aria-pressed="true"] { background:var(--accent-bg); color:var(--on-accent); border-color:var(--accent-bg); }
-#simpleBar .sbop { pointer-events:auto; width:64px; height:26px; margin:0 2px; accent-color:var(--accent); cursor:pointer; align-self:center; flex:none; }
-#simpleBar .sbop[hidden] { display:none; }
+#simpleBar .sbopwrap { pointer-events:auto; display:inline-flex; align-items:center; gap:5px; padding:3px 8px; flex:none; cursor:default; }
+#simpleBar .sbopwrap[hidden] { display:none; }
+#simpleBar .sbopwrap svg.ico { width:14px; height:14px; color:var(--muted); vertical-align:middle; }
+#simpleBar .sbop { pointer-events:auto; width:56px; height:18px; margin:0; accent-color:var(--accent); cursor:pointer; flex:none; }
+#simpleBar .sbopwrap output { font-size:11.5px; color:var(--muted); min-width:28px; text-align:right; font-variant-numeric:tabular-nums; }
 #simpleBar #sbPlan[data-empty="1"] { opacity:.62; }
 html:not(.mode-simple) #simpleBar { display:none !important; }
 html.mode-simple #btnInfo, html.mode-simple #btnFilters, html.mode-simple #side, html.mode-simple #filters, html.mode-simple #evmarks, html.mode-simple #zoombox, html.mode-simple #yearchip, html.mode-simple #thenBtn, html.mode-simple #hereBtn { display:none !important; }
@@ -22,7 +25,8 @@ html.mode-simple #views { top:96px; right:16px; max-height:calc(100% - 96px - va
 @media (max-width:640px) {
   #simpleBar { top:calc(58px + var(--safe-top)); left:max(8px, env(safe-area-inset-left)); right:max(62px, env(safe-area-inset-right)); max-width:none; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; gap:4px; padding:0 20px 2px 0; -webkit-mask-image:linear-gradient(90deg, #000 calc(100% - 20px), transparent); mask-image:linear-gradient(90deg, #000 calc(100% - 20px), transparent); }
   #simpleBar .chip { padding:4px 8px; font-size:12px; }
-  #simpleBar .sbop { width:52px; }
+  #simpleBar .sbopwrap { padding:3px 6px; gap:4px; }
+  #simpleBar .sbop { width:46px; }
   html.mode-simple #views { top:calc(96px + var(--safe-top)); max-height:calc(100% - 96px - var(--safe-top) - var(--tb) - 8px); }
 }
 .spacer { flex:1; }

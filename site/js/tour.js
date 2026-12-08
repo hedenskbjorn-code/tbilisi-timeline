@@ -8,7 +8,8 @@ const CSS = `
 #tourHole::after{content:"";position:absolute;inset:-6px;border-radius:14px;border:2px solid #fff;opacity:.7;animation:tourPulse 1.6s ease-out infinite}
 @keyframes tourPulse{0%{transform:scale(.97);opacity:.8}100%{transform:scale(1.08);opacity:0}}
 @media (prefers-reduced-motion:reduce){#tourHole{transition:none}#tourHole::after{animation:none}}
-#tourCard{position:fixed;box-sizing:border-box;width:min(340px,calc(100vw - 16px));background:var(--panel,#fff);color:var(--fg,#222);border-radius:12px;padding:14px 16px;box-shadow:0 6px 28px #0006;font-size:14px;line-height:1.4}
+#tourCard{position:fixed;box-sizing:border-box;width:min(340px,calc(100vw - 16px));background:var(--bg,#fff);color:var(--fg,#222);border-radius:12px;padding:14px 16px;box-shadow:0 6px 28px #0006;font-size:14px;line-height:1.4}
+#tourCard .tbadge{display:inline-block;margin:0 0 6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;background:color-mix(in srgb,var(--accent,#b4412c) 14%,transparent);color:var(--accent,#b4412c)}
 #tourCard h3{margin:0 0 6px;font-size:16px}
 #tourCard p{margin:0 0 12px}
 #tourCard .tf{display:flex;align-items:center;gap:8px}
@@ -41,17 +42,23 @@ function rectOf(step) {
   }
   const rs = [...ids.map((id) => document.getElementById(id)), ...(step.sel || []).flatMap((q) => [...document.querySelectorAll(q)])].map(visible).filter(Boolean);
   if (!rs.length) return null;
-  return { left: Math.min(...rs.map((r) => r.left)), top: Math.min(...rs.map((r) => r.top)), right: Math.max(...rs.map((r) => r.right)), bottom: Math.max(...rs.map((r) => r.bottom)) };
+  return {
+    left: Math.max(4, Math.min(...rs.map((r) => r.left))),
+    top: Math.max(4, Math.min(...rs.map((r) => r.top))),
+    right: Math.min(innerWidth - 4, Math.max(...rs.map((r) => r.right))),
+    bottom: Math.min(innerHeight - 4, Math.max(...rs.map((r) => r.bottom))),
+  };
 }
 
-export async function startTour({ lang, onClose, free, panel }) {
+export async function startTour({ lang, mode, url, onClose, free, panel }) {
   if (document.getElementById("tour")) return;
   FREE = free || null;
-  try { if (!data) data = await (await fetch("data/tour.json")).json(); } catch (e) { return; }
+  try { if (!data) data = await (await fetch(url || "data/tour.json")).json(); } catch (e) { return; }
   const T = (o) => (o && (o[lang] || o.en)) || "";
-  const isSimple = document.documentElement.classList.contains("mode-simple");
-  const steps = data.steps.filter((s) => (!s.mode || s.mode === (isSimple ? "simple" : "expert")) && ((s.open && panel) || rectOf(s)));       // mode-specific steps; a step that opens a panel is kept: its elements are on the screen only after the panel is open
+  const activeMode = mode || (document.documentElement.classList.contains("mode-simple") ? "simple" : "expert");
+  const steps = data.steps.filter((s) => (!s.mode || s.mode === activeMode) && ((s.open && panel) || rectOf(s)));       // mode-specific steps; a step that opens a panel is kept: its elements are on the screen only after the panel is open
   if (!steps.length) return;
+  try { localStorage.setItem("tour_" + activeMode, "1"); localStorage.setItem("tour", "1"); } catch (e) {}
   if (!document.getElementById("tourCss")) { const st = document.createElement("style"); st.id = "tourCss"; st.textContent = CSS; document.head.appendChild(st); }
   const before = document.activeElement;
   const root = document.createElement("div"), hole = document.createElement("div"), card = document.createElement("div");
@@ -60,7 +67,9 @@ export async function startTour({ lang, onClose, free, panel }) {
   root.append(hole, card);
   document.body.appendChild(root);
   let i = 0;
-  const h3 = document.createElement("h3"), p = document.createElement("p"), tf = document.createElement("div"), tc = document.createElement("span");
+  const badge = document.createElement("div"), h3 = document.createElement("h3"), p = document.createElement("p"), tf = document.createElement("div"), tc = document.createElement("span");
+  badge.className = "tbadge";
+  badge.textContent = T(activeMode === "simple" ? data.ui.badgeSimple : data.ui.badgeExpert);
   h3.id = "tourTitle";
   tf.className = "tf"; tc.className = "tc";
   const back = document.createElement("button"), skip = document.createElement("button"), next = document.createElement("button");
@@ -68,7 +77,7 @@ export async function startTour({ lang, onClose, free, panel }) {
   back.className = "chip"; next.className = "chip primary"; skip.className = "skip";
   back.textContent = T(data.ui.prev); skip.textContent = T(data.ui.skip);
   tf.append(tc, skip, back, next);
-  card.append(h3, p, tf);
+  card.append(badge, h3, p, tf);
   const place = () => {
     const s = steps[i], r = rectOf(s);
     if (!r) return;
@@ -117,7 +126,7 @@ export async function startTour({ lang, onClose, free, panel }) {
     if (tbWasMin) { const tb = document.getElementById("timebar"); if (tb) tb.classList.add("min"); tbWasMin = false; }
     removeEventListener("resize", place);
     root.remove();
-    try { localStorage.setItem("tour", "1"); } catch (e) {}
+    try { localStorage.setItem("tour_" + activeMode, "1"); localStorage.setItem("tour", "1"); } catch (e) {}
     if (before && before.focus) { try { before.focus(); } catch (e) {} }
     if (onClose) onClose();
   };

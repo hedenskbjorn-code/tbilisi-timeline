@@ -34,7 +34,7 @@
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=84761a7d">
+<link rel="stylesheet" href="style.css?v=bf404cfe">
 <link rel="modulepreload" href="js/net.js?v=7e4c70e3">
 <link rel="modulepreload" href="js/plans.js?v=2282229a">
 <link rel="modulepreload" href="js/timeline.js?v=54a1da95">
@@ -46,7 +46,7 @@
 <script defer src="photo.js?v=42c7bb80"></script>
 <script defer src="pwa.js?v=8fd80544"></script>
 <script defer src="support.js?v=a8a0688f"></script>
-<script type="module" src="app.js?v=d151a692"></script>
+<script type="module" src="app.js?v=71154bfe"></script>
 </head>
 <body>
 <svg class="icosprite" aria-hidden="true"><defs>
@@ -79,6 +79,7 @@
   <symbol id="i-ev-power" viewBox="0 0 24 24"><path d="M4 9l8-5 8 5H4zM5 19h14M7 9v10M12 9v10M17 9v10"/></symbol>
   <symbol id="i-ev-science" viewBox="0 0 24 24"><path d="M9 3h6M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3M7.5 14.5h9"/></symbol>
   <symbol id="i-ev-other" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></symbol>
+  <symbol id="i-opacity" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></symbol>
 </defs></svg>
 <div id="map"></div>
 <div id="loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="loadingTxt"></span></div>
@@ -119,7 +120,7 @@
 <div id="simpleBar" role="toolbar" aria-label="Quick layers">
   <button id="sbSwipe" class="chip mini" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-swipe"/></svg> <span data-i="sbSwipe"></span></button>
   <button id="sbPlan" class="chip mini" type="button" aria-pressed="true" data-i="sbPlan"></button>
-  <input id="sbOp" class="sbop" type="range" min="10" max="100" value="65" aria-label="Plan opacity">
+  <span id="sbOpWrap" class="chip mini sbopwrap"><svg class="ico" aria-hidden="true"><use href="#i-opacity"/></svg><input id="sbOp" class="sbop" type="range" min="10" max="100" value="65" aria-label="Plan opacity"><output id="sbOpv">65%</output></span>
   <button id="sbBnd" class="chip mini" type="button" aria-pressed="true" data-i="sbBnd"></button>
   <button id="sbArch" class="chip mini" type="button" aria-pressed="false" data-i="sbArch"></button>
   <button id="sbRel" class="chip mini" type="button" aria-pressed="true" data-i="sbRel"></button>

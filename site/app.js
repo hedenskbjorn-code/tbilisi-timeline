@@ -63,7 +63,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   let urbanSnaps = [], urbanMeta = {}, distHist = null, distModern = [];
   let year = 1887;
   const h = parseInt((location.hash || "").slice(1), 10);
-  if (h >= MIN && h <= MAX) year = h;
+  const hadInitHash = h >= MIN && h <= MAX;
+  if (hadInitHash) year = h;
 
   // Basemap: OpenFreeMap. If it cannot be loaded (blocked or throttled in some countries), the map falls back to a plain background
   // with our own glyphs, so that all historical layers still work. ?base=off forces the fallback, ?base=bad simulates an unreachable basemap.
@@ -1183,23 +1184,30 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (!$("infoModal").hidden || !$("viewModal").hidden || !$("fbModal").hidden || document.querySelector(".modal:not([hidden])") || !$("search").hidden || !$("moreMenu").hidden) return;
     openPop.remove();
   }, true);
-  // the guided tour (site/tour.js, data/tour.json): loaded when it is asked for, from the welcome window or from the button "?" of the menu
-  async function runTour() {
-    // on a phone the panel Info (it holds the button of the tour) covers the map: it is closed before the tour, and the step "Map" lights the free part of the map
-    if (window.matchMedia("(max-width:640px)").matches && $("btnInfo").getAttribute("aria-pressed") === "true") $("btnInfo").click();
+  // the guided tour (site/tour.js, data/tour.json): two dedicated guides (Simple mode on entry, Expert mode on first switch)
+  async function runTour(forceMode) {
+    if ($("moreMenu") && !$("moreMenu").hidden) { $("moreMenu").hidden = true; $("btnMore").setAttribute("aria-expanded", "false"); }
+    // on a phone the panel Info covers the map: close it before the tour starts
+    if (window.matchMedia("(max-width:640px)").matches && $("side") && !$("side").hidden && window.TT_panels) window.TT_panels.set("info", false);
     if (!rulersData) await ensureRulers();
-    try { (await import("./js/tour.js?v=63438507")).startTour({ lang, free: freeRect, panel: window.TT_panels }); } catch (e) { console.error("tour", e && e.message); }
+    try { (await import("./js/tour.js?v=8a5fd491")).startTour({ lang, mode: forceMode || uiMode, url: await verUrl("data/tour.json"), free: freeRect, panel: window.TT_panels }); } catch (e) { console.error("tour", e && e.message); }
   }
-  $("btnTour").addEventListener("click", runTour);
-  if ($("btnTourMenu")) $("btnTourMenu").addEventListener("click", runTour);
-  // the welcome window: a short friendly text at the first visit. Not shown: in the tests (only with ?welcome=1), after a link to a year or to an object, after "Do not show again" (localStorage),
-  // twice in one session (sessionStorage). "Start" and a closed window do not switch it off for good.
+  $("btnTour").addEventListener("click", () => runTour());
+  if ($("btnTourMenu")) $("btnTourMenu").addEventListener("click", () => runTour());
+  // Auto-start the interactive tour on a clean first visit (Simple mode on entry; Expert mode on first switch to Expert).
+  // ?welcome=1 opens the classic Welcome window; ?tour=simple|expert forces a specific tour.
   const hasReportParam = new URLSearchParams(location.search).has("report");
   function maybeWelcome() {
-    const sp = new URLSearchParams(location.search), force = sp.get("welcome") === "1";
-    let never = false, seen = false;
-    try { never = localStorage.getItem("welcome") === "1"; seen = sessionStorage.getItem("welcome") === "1"; } catch (e) {}
-    if (!force && (sp.has("e2e") || sp.has("o") || sp.has("report") || hasReportParam || !$("fbModal").hidden || (h >= MIN && h <= MAX) || never || seen)) return;
+    const sp = new URLSearchParams(location.search), force = sp.get("welcome") === "1", tourParam = sp.get("tour");
+    if (tourParam === "simple" || tourParam === "expert") { runTour(tourParam); return; }
+    let never = false;
+    try { never = localStorage.getItem("welcome") === "1"; } catch (e) {}
+    if (!force && (sp.has("e2e") || sp.has("o") || sp.has("report") || hasReportParam || !$("fbModal").hidden || hadInitHash || never)) return;
+    if (!force) {
+      if (uiMode === "simple" && !uiGet("tour_simple")) { runTour("simple"); return; }
+      if (uiMode === "expert" && !uiGet("tour_expert")) { runTour("expert"); return; }
+      return;
+    }
     try { sessionStorage.setItem("welcome", "1"); } catch (e) {}
     const L = t(), n = (x) => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     const streets = stNames.filter((x) => x.iv.some((v) => v[2]) || (x.undated && x.undated.length)).length;
@@ -2725,6 +2733,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   $("op").addEventListener("input", (e) => {
     $("opv").textContent = e.target.value + "%";
     if ($("sbOp")) $("sbOp").value = e.target.value;
+    if ($("sbOpv")) $("sbOpv").textContent = e.target.value + "%";
     for (const p of plans) if (map.getLayer("plan-" + p.id)) map.setPaintProperty("plan-" + p.id, "raster-opacity", planOpacity());
     if (map.getLayer("topo")) map.setPaintProperty("topo", "raster-opacity", topoOpacity());
   });
@@ -3339,12 +3348,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       bp.setAttribute("aria-pressed", planOn && hasMap ? "true" : "false");
       bp.dataset.empty = hasMap ? "" : "1";
     }
-    const sop = $("sbOp");
-    if (sop) {
-      sop.hidden = !(planOn && hasMap && !swOn);
-      if ($("op")) sop.value = $("op").value;
+    const sop = $("sbOp"), sow = $("sbOpWrap");
+    if (sow && sop) {
+      sow.hidden = !(planOn && hasMap && !swOn);
+      if ($("op")) { sop.value = $("op").value; if ($("sbOpv")) $("sbOpv").textContent = $("op").value + "%"; }
       sop.setAttribute("aria-label", t().planOpacity);
-      sop.title = t().planOpacity;
+      sow.title = t().planOpacity;
     }
     sb("sbBnd", !!($("showBnd") && $("showBnd").checked));
     sb("sbRel", !!($("showRel") && $("showRel").checked));
@@ -3374,6 +3383,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     syncModeUi();
     update();
     requestAnimationFrame(() => { syncBars(); window.dispatchEvent(new Event("resize")); });
+    if (save && uiMode === "expert" && !new URLSearchParams(location.search).has("e2e") && !uiGet("tour_expert")) {
+      setTimeout(() => { if (uiMode === "expert" && !uiGet("tour_expert")) runTour("expert"); }, 380);
+    }
   }
   if ($("btnMode")) $("btnMode").addEventListener("click", () => applyUiMode(uiMode === "expert" ? "simple" : "expert", true));
   if ($("sbSwipe")) $("sbSwipe").addEventListener("click", toggleSwipe);

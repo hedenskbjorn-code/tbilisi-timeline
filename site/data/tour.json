@@ -24,10 +24,21 @@
    "ru": "из",
    "en": "of",
    "ka": "/"
+  },
+  "badgeSimple": {
+   "ru": "Простой режим",
+   "en": "Simple mode",
+   "ka": "მარტივი რეჟიმი"
+  },
+  "badgeExpert": {
+   "ru": "Режим «Эксперт»",
+   "en": "Expert mode",
+   "ka": "ექსპერტის რეჟიმი"
   }
  },
  "steps": [
   {
+   "mode": "simple",
    "ids": [
     "timebar"
    ],
@@ -37,78 +48,29 @@
     "ka": "დროის სკალა"
    },
    "text": {
-    "ru": "Нижняя шкала времени: двигайте ползунок, нажмите ▶ или выберите эпоху — выбранный год меняет старый план, границы, здания и события.",
-    "en": "Bottom time scale: drag the slider, press ▶ or pick an era — the chosen year updates the old plan, boundaries, buildings and events.",
-    "ka": "ქვედა დროის სკალა: ამოძრავეთ სლაიდერი, დააჭირეთ ▶-ს ან აირჩიეთ ეპოქა — არჩეული წელი ცვლის ძველ გეგმას, საზღვრებს, შენობებსა და მოვლენებს."
-   }
-  },
-  {
-   "ids": [
-    "btnSearch"
-   ],
-   "title": {
-    "ru": "Поиск и единая карточка",
-    "en": "Search and unified cards",
-    "ka": "ძიება და ერთიანი ბარათი"
-   },
-   "text": {
-    "ru": "Ищите улицы (в том числе по старым названиям), дома и события. В карточке показаны фазы строительства, фото на Викискладе и кнопка возврата к поиску.",
-    "en": "Search streets (including former names), houses and events. Each card shows building phases, Wikimedia Commons photos and a button back to search results.",
-    "ka": "ეძებეთ ქუჩები (ძველი სახელებითაც), სახლები და მოვლენები. ბარათში ნაჩვენებია მშენებლობის ფაზები, ვიკისაწყობის ფოტოები და ძიებაზე დაბრუნების ღილაკი."
-   }
-  },
-  {
-   "mode": "expert",
-   "open": "filters",
-   "sel": [
-    "#fpresets"
-   ],
-   "title": {
-    "ru": "Режимы карты",
-    "en": "Map modes",
-    "ka": "რუკის რეჟიმები"
-   },
-   "text": {
-    "ru": "Переключайте готовые режимы («Весь Тбилиси», «Архитектура и храмы», «Утраченный Тбилиси», «Транспорт и улицы») и настраивайте прозрачность старого плана.",
-    "en": "Switch ready modes (All Tbilisi, Architecture & churches, Lost Tbilisi, Transport & streets) and adjust the opacity of the old plan.",
-    "ka": "გადართეთ მზა რეჟიმები (მთელი თბილისი, არქიტექტურა და ტაძრები, დაკარგული თბილისი, ტრანსპორტი და ქუჩები) და შეცვალეთ ძველი გეგმის გამჭვირვალობა."
+    "ru": "Двигайте ползунок, нажмите ▶ для анимации или выберите эпоху слева — выбранный год сразу меняет старый план, границы города и постройки.",
+    "en": "Drag the slider, press ▶ to animate, or pick an era on the left — the chosen year immediately updates the old plan, city boundaries and buildings.",
+    "ka": "ამოძრავეთ სლაიდერი, დააჭირეთ ▶-ს ანიმაციისთვის ან აირჩიეთ ეპოქა მარცხნივ — არჩეული წელი ცვლის ძველ გეგმას, ქალაქის საზღვრებსა და შენობებს."
    }
   },
   {
    "mode": "simple",
    "ids": [
-    "simpleBar",
-    "btnMode"
+    "simpleBar"
    ],
    "title": {
-    "ru": "Слои и режим «Эксперт»",
-    "en": "Quick layers and Expert mode",
-    "ka": "ფენები და ექსპერტის რეჟიმი"
+    "ru": "Быстрые слои и прозрачность плана",
+    "en": "Quick layers and plan opacity",
+    "ka": "სწრაფი ფენები და გეგმის გამჭვირვალობა"
    },
    "text": {
-    "ru": "Включайте шторку сравнения, старый план, границы, архитектуру и религию в один клик. Нужны все 30+ слоёв, события на шкале и полная справка — нажмите «Эксперт» вверху.",
-    "en": "Toggle swipe comparison, old plan, boundaries, architecture and religion in one click. For all 30+ layers, timeline events and full details, press «Expert» at the top.",
-    "ka": "ერთი დაჭერით ჩართეთ შედარების ფარდა, ძველი გეგმა, საზღვრები, არქიტექტურა და რელიგია. ყველა 30+ ფენისა და მოვლენებისთვის დააჭირეთ „ექსპერტი“-ს ზემოთ."
+    "ru": "В один клик включайте «Шторку» сравнения с современной картой, проверяйте год старого плана («План · 1887»), меняйте его прозрачность ползунком ◐ % и переключайте границы, архитектуру, религию и утраченные здания (на телефоне полосу можно прокрутить).",
+    "en": "In one click toggle Swipe comparison against today's map, see the active plan year («Plan · 1887»), adjust its opacity with the ◐ % slider, and toggle boundaries, architecture, religion and lost buildings (scroll sideways on a phone).",
+    "ka": "ერთი დაჭერით ჩართეთ შედარების «ფარდა» თანამედროვე რუკასთან, იხილეთ აქტიური გეგმის წელი («გეგმა · 1887»), შეცვალეთ მისი გამჭვირვალობა ◐ %-ით და გადართეთ საზღვრები, არქიტექტურა, რელიგია და დაკარგული შენობები (ტელეფონზე ზოლი გვერდზე იფურცლება)."
    }
   },
   {
-   "ids": [
-    "thenBtn",
-    "hereBtn",
-    "linkBtn"
-   ],
-   "title": {
-    "ru": "Тогда и сейчас",
-    "en": "Then and now",
-    "ka": "მაშინ და ახლა"
-   },
-   "text": {
-    "ru": "Кнопки справа на карте: ⇄ открывает шторку сравнения со старым планом (1735–1913), 📍 проверяет точку на всех планах, 🔗 копирует ссылку на текущий экран. Архивные фото и рисунки — в «Видах» вверху.",
-    "en": "Buttons on the right of the map: ⇄ opens the swipe comparison with an old plan (1735–1913), 📍 checks a point across all plans, 🔗 copies a link to the current view. Archival photos and drawings are in «Views» at the top.",
-    "ka": "რუკის მარჯვენა ღილაკები: ⇄ ხსნის ძველ გეგმასთან (1735–1913) შედარების ფარდას, 📍 ამოწმებს წერტილს ყველა გეგმაზე, 🔗 აკოპირებს ბმულს. არქივული ფოტოები და ნახატები ზემოთ „ხედებშია“."
-   }
-  },
-  {
+   "mode": "simple",
    "ids": [
     "powerBar",
     "rcShow"
@@ -119,12 +81,148 @@
     "ka": "მმართველობა და თბილისის მერი"
    },
    "text": {
-    "ru": "Над нижней шкалой показаны государство, правитель и градоначальник или мэр Тбилиси на выбранный год. Нажмите на портрет или имя, чтобы открыть подробную карточку.",
-    "en": "Above the bottom timeline, the power bar shows the country, ruler and Tbilisi city head or mayor for the chosen year. Click any portrait or name to open their full card.",
-    "ka": "ქვედა სკალის ზემოთ ნაჩვენებია არჩეული წლის სახელმწიფო, მმართველი და თბილისის ქალაქის თავი ან მერი. პორტრეტზე ან სახელზე დაჭერით იხსნება დეტალური ბარათი."
+    "ru": "Здесь показаны государство, правитель и градоначальник или мэр Тбилиси в выбранном году (на телефоне панель свёрнута в кнопку «Власть и мэр»). Нажмите на портрет или имя, чтобы открыть биографию.",
+    "en": "Shows the country, ruler and Tbilisi city head or mayor for the chosen year (collapsed into «Power & mayor» on a phone). Click any portrait or name to open their card.",
+    "ka": "აქ ნაჩვენებია არჩეული წლის სახელმწიფო, მმართველი და თბილისის ქალაქის თავი ან მერი (ტელეფონზე ჩაკეცილია ღილაკში «მმართველობა და მერი»). პორტრეტზე ან სახელზე დაჭერით იხსნება ბიოგრაფია."
    }
   },
   {
+   "mode": "simple",
+   "ids": [
+    "btnSearch",
+    "btnViews"
+   ],
+   "title": {
+    "ru": "Поиск и исторические виды",
+    "en": "Search and historical views",
+    "ka": "ძიება და ისტორიული ხედები"
+   },
+   "text": {
+    "ru": "Через поиск находите улицы (включая старые названия), здания, школы, музеи или год — выбранный объект сразу откроется и появится на карте. Кнопка «Виды» открывает старые гравюры и фото.",
+    "en": "Use Search to find streets (including former names), buildings, schools, museums or a year — any result opens and appears on the map. «Views» opens archival drawings and photographs.",
+    "ka": "ძიებით იპოვეთ ქუჩები (ძველი სახელებითაც), შენობები, სკოლები, მუზეუმები ან წელი — არჩეული ობიექტი გაიხსნება და რუკაზე გამოჩნდება. «ხედები» ხსნის ძველ ნახატებსა და ფოტოებს."
+   }
+  },
+  {
+   "mode": "simple",
+   "ids": [
+    "langSeg",
+    "btnMore"
+   ],
+   "title": {
+    "ru": "Язык, разделы и «О проекте»",
+    "en": "Language, pages and About",
+    "ka": "ენა, გვერდები და პროექტის შესახებ"
+   },
+   "text": {
+    "ru": "Язык (RU / EN / KA) всегда можно переключить в шапке. В меню ⋯ собраны «О проекте» с источниками, «Сообщить об ошибке», «Поддержать» и, на телефоне, ссылки на Мцхету, «Подъезды» и маршруты.",
+    "en": "Switch language (RU / EN / KA) anytime in the top bar. Open ⋯ for «About the project» with sources, «Report a problem», «Support», and on phones links to Mtskheta, Entrances, Museums and routes.",
+    "ka": "ენის შეცვლა (RU / EN / KA) ყოველთვის შეგიძლიათ ზედა ზოლში. ⋯ მენიუშია «პროექტის შესახებ» წყაროებით, «შეცდომის შეტყობინება», «მხარდაჭერა» და ტელეფონზე — მცხეთის, სადარბაზოებისა და მარშრუტების ბმულები."
+   }
+  },
+  {
+   "mode": "simple",
+   "ids": [
+    "btnMode"
+   ],
+   "title": {
+    "ru": "Режим «Эксперт»",
+    "en": "Expert mode",
+    "ka": "ექსპერტის რეჟიმი"
+   },
+   "text": {
+    "ru": "Когда захочется глубже — нажмите «Эксперт»: откроются все 30+ слоёв, исторические события на шкале, панель «Город» с графиком населения и инструменты сравнения. При первом переходе запустится отдельный гид.",
+    "en": "Ready to go deeper? Press «Expert» to unlock all 30+ layers, historical events on the timeline, the City panel with population chart and comparison tools. Switching the first time starts a dedicated Expert guide.",
+    "ka": "როცა მეტი დეტალი დაგჭირდებათ, დააჭირეთ «ექსპერტს»: გაიხსნება 30+ ფენა, ისტორიული მოვლენები სკალაზე, «ქალაქის» პანელი მოსახლეობის გრაფიკით და შედარების ინსტრუმენტები. პირველ გადართვაზე გაეშვება ცალკე გიდი."
+   }
+  },
+  {
+   "mode": "expert",
+   "ids": [
+    "timebar"
+   ],
+   "title": {
+    "ru": "Шкала времени, зум и события",
+    "en": "Time scale, zoom and events",
+    "ka": "დროის სკალა, ზუმი და მოვლენები"
+   },
+   "text": {
+    "ru": "В режиме «Эксперт» можно приблизить шкалу до десятилетий (−/+), перетаскивать её рукой и нажимать на значки событий под годами (осады, пожары, землетрясения, стройки).",
+    "en": "In Expert mode you can zoom the timeline into decades (−/+), drag it sideways and click historical event icons under the years (sieges, fires, earthquakes, milestones).",
+    "ka": "ექსპერტის რეჟიმში შეგიძლიათ სკალის მიახლოება ათწლეულებამდე (−/+), ხელით გადაწევა და წლების ქვეშ მოვლენების ნიშნებზე (ალყები, ხანძრები, მიწისძვრები) დაჭერა."
+   }
+  },
+  {
+   "mode": "expert",
+   "ids": [
+    "btnSearch",
+    "btnInfo"
+   ],
+   "title": {
+    "ru": "Поиск и панель «Город»",
+    "en": "Search and City panel",
+    "ka": "ძიება და «ქალაქის» პანელი"
+   },
+   "text": {
+    "ru": "Ищите улицы по старым названиям, школы, станции метро и правителей. Кнопка «Город» показывает точность плана на выбранный год, площадь, график населения, транспорт и переименования улиц.",
+    "en": "Search streets by former names, schools, metro stations and rulers. «City» shows plan accuracy for the year, area, population chart, transport changes and street renamings.",
+    "ka": "ეძებეთ ქუჩები ძველი სახელებით, სკოლები, მეტროს სადგურები და მმართველები. ღილაკი «ქალაქი» აჩვენებს გეგმის სიზუსტეს, ფართობს, მოსახლეობის გრაფიკს, ტრანსპორტსა და ქუჩების გადარქმევებს."
+   }
+  },
+  {
+   "mode": "expert",
+   "open": "filters",
+   "sel": [
+    "#fpresets"
+   ],
+   "title": {
+    "ru": "Режимы карты и слои",
+    "en": "Map modes and layers",
+    "ka": "რუკის რეჟიმები და ფენები"
+   },
+   "text": {
+    "ru": "Сверху — 4 готовых пресета («Весь Тбилиси», «Архитектура», «Утраченный Тбилиси», «Транспорт»), а ниже — 4 группы слоёв (здания, границы, улицы, история) и выбор между старыми планами и топокартами.",
+    "en": "At the top are 4 ready modes (All Tbilisi, Architecture, Lost Tbilisi, Transport), followed by 4 layer categories (buildings, boundaries, streets, history) and switching between old plans and Soviet topo maps.",
+    "ka": "ზემოთ 4 მზა რეჟიმია (მთელი თბილისი, არქიტექტურა, დაკარგული თბილისი, ტრანსპორტი), ქვემოთ კი — 4 კატეგორია (შენობები, საზღვრები, ქუჩები, ისტორია) და ძველი გეგმებისა თუ ტოპორუკების არჩევა."
+   }
+  },
+  {
+   "mode": "expert",
+   "ids": [
+    "thenBtn",
+    "hereBtn",
+    "linkBtn"
+   ],
+   "title": {
+    "ru": "Инструменты сравнения",
+    "en": "Comparison tools",
+    "ka": "შედარების ინსტრუმენტები"
+   },
+   "text": {
+    "ru": "Кнопки справа на карте: шторка сравнения с сегодняшним Тбилиси, «Что было здесь» (клик по любому месту вырезает его сразу из всех планов 1735–1913 годов) и копирование точной ссылки.",
+    "en": "Buttons on the right of the map: swipe comparison against today, «What was here» (click any spot to compare it across every plan from 1735 to 1913) and copy exact view link.",
+    "ka": "რუკის მარჯვენა ღილაკები: შედარების ფარდა დღევანდელ თბილისთან, «რა იყო აქ» (ნებისმიერ წერტილზე დაჭერით ჭრის მას 1735–1913 წლების ყველა გეგმიდან) და ზუსტი ბმულის კოპირება."
+   }
+  },
+  {
+   "mode": "expert",
+   "ids": [
+    "powerBar",
+    "rcShow"
+   ],
+   "title": {
+    "ru": "Власть и мэр Тбилиси",
+    "en": "Rulers and Tbilisi mayor",
+    "ka": "მმართველობა და თბილისის მერი"
+   },
+   "text": {
+    "ru": "Здесь собраны государство, правители и мэр или градоначальник выбранного года — с портретами и биографиями. Вернуться в облегчённый вид можно в любой момент кнопкой «Эксперт ✓» (на телефоне — в меню ⋯).",
+    "en": "Shows the country, rulers and mayor or city head with portraits and cards. Return to Simple mode anytime via «Expert ✓» (inside ⋯ on narrow phones).",
+    "ka": "აქ მოცემულია სახელმწიფო, მმართველები და მერი ან ქალაქის თავი პორტრეტებითა და ბარათებით. მარტივ რეჟიმში დაბრუნება ნებისმიერ დროს შეგიძლიათ ღილაკით «ექსპერტი ✓» (ვიწრო ტელეფონზე — ⋯ მენიუში)."
+   }
+  },
+  {
+   "mode": "expert",
    "ids": [
     "pagesSel",
     "btnMore"
@@ -135,9 +233,9 @@
     "ka": "საიტის სხვა გვერდები"
    },
    "text": {
-    "ru": "В списке разделов (на телефоне — в меню «Ещё») есть отдельные страницы: Мцхета, «Утраченный Тбилиси», «Подъезды», «Музеи» и беговые маршруты.",
-    "en": "Open the sections menu (under «More» on mobile) for dedicated pages: Mtskheta, Lost Tbilisi, Entrances, Museums, and Running routes.",
-    "ka": "განყოფილებების მენიუში (მობილურზე — „მეტი“-ში) იხილავთ ცალკეულ გვერდებს: მცხეთა, დაკარგული თბილისი, სადარბაზოები, მუზეუმები და სარბენი მარშრუტები."
+    "ru": "В списке разделов (на телефоне — в меню ⋯) открываются отдельные экскурсии и каталоги: Мцхета, «Утраченный Тбилиси», «Парадные Тбилиси», «Музеи» и беговые маршруты, а также «О проекте» и форма ошибок.",
+    "en": "Open the sections list (under ⋯ on mobile) for dedicated pages: Mtskheta, Lost Tbilisi, Entrances, Museums and Running routes, plus «About the project» and error reports.",
+    "ka": "განყოფილებების სიაში (მობილურზე — ⋯ მენიუში) იხსნება ცალკე გვერდები: მცხეთა, დაკარგული თბილისი, სადარბაზოები, მუზეუმები და სარბენი მარშრუტები, ასევე «პროექტის შესახებ» და შეცდომის შეტყობინება."
    }
   }
  ]

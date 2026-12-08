@@ -100,9 +100,11 @@ test("#simpleBar toggles swipe, old plan, boundaries, architecture and religion 
   assert.equal(await page.evaluate(() => document.getElementById("showBnd").checked), true);
 
   assert.match((await page.textContent("#sbPlan")).trim(), /1887/, "#sbPlan shows active plan year");
-  assert.equal(await page.evaluate(() => !document.getElementById("sbOp").hidden), true, "#sbOp visible when plan is on");
+  assert.equal(await page.evaluate(() => !document.getElementById("sbOpWrap").hidden), true, "#sbOpWrap visible when plan is on");
+  assert.equal((await page.textContent("#sbOpv")).trim(), "65%", "#sbOpv starts at 65%");
   await page.evaluate(() => { const s = document.getElementById("sbOp"); s.value = "40"; s.dispatchEvent(new Event("input", { bubbles: true })); });
   assert.equal(await page.evaluate(() => document.getElementById("op").value), "40", "#sbOp syncs with #op");
+  assert.equal((await page.textContent("#sbOpv")).trim(), "40%", "#sbOpv updates to 40%");
 
   await page.click("#sbLost");
   assert.equal(await page.evaluate(() => document.getElementById("sbLost").getAttribute("aria-pressed")), "true");
@@ -118,7 +120,7 @@ test("#simpleBar toggles swipe, old plan, boundaries, architecture and religion 
   await page.evaluate(() => { location.hash = "#1500"; });
   await page.waitForFunction(() => document.getElementById("tbYear").textContent.trim() === "1500", null, { timeout: 5000 });
   assert.equal(await page.evaluate(() => document.getElementById("sbPlan").dataset.empty), "1", "#sbPlan dimmed when no plan exists");
-  assert.equal(await page.evaluate(() => document.getElementById("sbOp").hidden), true, "#sbOp hidden when no plan exists");
+  assert.equal(await page.evaluate(() => document.getElementById("sbOpWrap").hidden), true, "#sbOpWrap hidden when no plan exists");
   await page.click("#sbSwipe");
   assert.ok(+(await page.textContent("#tbYear")).trim() >= 1735, "#sbSwipe jumps to nearest plan year");
   await page.click("#sbSwipe");
@@ -153,13 +155,15 @@ test("#powerBar displays verified mayor portrait (.pb-mayor-port) at 1890 & 2020
   }
 });
 
-test("Simple mode tour launches from #btnMore -> #btnTourMenu and shows quick layers & Expert step", async () => {
+test("Simple mode tour launches from #btnMore -> #btnTourMenu and shows badge, quick layers & Expert step", async () => {
   const page = await openPage(browser, `${server.url}/?base=off&nostats=1&mode=simple&lang=en#1890`);
   await waitReady(page);
   await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
   await page.click("#btnMore");
   await page.click("#btnTourMenu");
   await page.waitForSelector("#tourCard", { timeout: 10000 });
+  const badge = (await page.textContent("#tourCard .tbadge")).trim();
+  assert.equal(badge, "Simple mode");
   const titles = [];
   for (let k = 0; k < 7; k++) {
     titles.push(await page.locator("#tourTitle").innerText());
@@ -168,8 +172,82 @@ test("Simple mode tour launches from #btnMore -> #btnTourMenu and shows quick la
     await btn.click();
     if (/Done/i.test(txt)) break;
   }
-  assert.ok(titles.some((t) => /Quick layers and Expert mode/i.test(t)), `Simple tour includes quick layers step: ${titles.join(" | ")}`);
+  assert.equal(titles.length, 6, "Simple tour has 6 steps");
+  assert.ok(titles.some((t) => /Quick layers and plan opacity/i.test(t)), `Simple tour includes quick layers step: ${titles.join(" | ")}`);
+  assert.ok(titles.some((t) => /Expert mode/i.test(t)), `Simple tour includes Expert step: ${titles.join(" | ")}`);
   assert.equal(await page.locator("#tour").count(), 0);
+  await page.ctx.close();
+});
+
+async function walkTour(page, expectedBadge) {
+  await page.waitForSelector("#tourCard", { timeout: 15000 });
+  assert.equal((await page.textContent("#tourCard .tbadge")).trim(), expectedBadge);
+  const steps = [];
+  for (;;) {
+    await page.waitForTimeout(300);
+    const info = await page.evaluate(() => {
+      const c = document.getElementById("tourCard").getBoundingClientRect();
+      const h = document.getElementById("tourHole").getBoundingClientRect();
+      return {
+        title: document.getElementById("tourTitle").innerText,
+        txt: document.getElementById("tourCard").innerText,
+        c: { l: c.left, t: c.top, r: c.right, b: c.bottom, w: innerWidth, h: innerHeight },
+        h: { l: h.left, t: h.top, r: h.right, b: h.bottom },
+      };
+    });
+    assert.ok(info.c.l >= 0 && info.c.t >= 0 && info.c.r <= info.c.w + 1 && info.c.b <= info.c.h + 1, `${expectedBadge} card inside screen: ${JSON.stringify(info.c)}`);
+    steps.push(info.title);
+    const btn = page.locator("#tourCard button.chip.primary");
+    const done = /Done/i.test(await btn.innerText());
+    await btn.click();
+    if (done) break;
+    assert.ok(steps.length < 10, "no infinite tour loop");
+  }
+  await page.waitForFunction(() => !document.getElementById("tour"), null, { timeout: 5000 });
+  return steps;
+}
+
+test("two-stage auto-tutorial on desktop (1280x800): Simple on first entry, Expert on first switch", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&lang=en`, { width: 1280, height: 800 });
+  await waitReady(page);
+  const sSteps = await walkTour(page, "Simple mode");
+  assert.equal(sSteps.length, 6, "Simple auto-tour has 6 steps on desktop");
+  assert.equal(await page.evaluate(() => localStorage.getItem("tour_simple")), "1");
+
+  // Reloading does NOT re-open Simple tour
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await waitReady(page);
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator("#tour").count(), 0, "Simple tour does not auto-repeat on reload");
+
+  // Switching to Expert mode for the first time auto-starts Expert tour
+  await page.click("#btnMode");
+  const eSteps = await walkTour(page, "Expert mode");
+  assert.equal(eSteps.length, 6, "Expert auto-tour has 6 steps on desktop");
+  assert.ok(eSteps.some((t) => /Map modes and layers/i.test(t)), "Expert tour shows map modes & layers");
+  assert.equal(await page.evaluate(() => localStorage.getItem("tour_expert")), "1");
+  assert.equal(await page.evaluate(() => document.getElementById("filters").hidden), true, "filters panel restored after Expert tour");
+
+  // Switching back to Simple and to Expert again does NOT auto-start Expert tour a second time
+  await page.click("#btnMode");
+  await page.waitForTimeout(200);
+  await page.click("#btnMode");
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator("#tour").count(), 0, "Expert tour does not auto-repeat");
+  assert.deepEqual(realErrors(page), []);
+  await page.ctx.close();
+});
+
+test("two-stage auto-tutorial on mobile (390x844): Simple on first entry, Expert on first switch, all steps fit screen", async () => {
+  const page = await openPage(browser, `${server.url}/?base=off&nostats=1&lang=en`, { width: 390, height: 844 });
+  await waitReady(page);
+  const sSteps = await walkTour(page, "Simple mode");
+  assert.equal(sSteps.length, 6, "Simple auto-tour shows all 6 steps on mobile");
+
+  await page.click("#btnMode");
+  const eSteps = await walkTour(page, "Expert mode");
+  assert.equal(eSteps.length, 6, "Expert auto-tour shows all 6 steps on mobile");
+  assert.deepEqual(realErrors(page), []);
   await page.ctx.close();
 });
 
