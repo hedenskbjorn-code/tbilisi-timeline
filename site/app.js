@@ -48,7 +48,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (LANGS.includes(q)) lang = q;
   }
   let uiMode = (window.__bootMode === "expert" || window.__bootMode === "simple") ? window.__bootMode : (new URLSearchParams(location.search).has("e2e") ? "expert" : "simple");
-  const layerOn = (id) => !!($(id) && $(id).checked && uiMode === "expert");
+  let simpleLost = false;
+  const searchRevealed = new Set();
+  const layerOn = (id) => !!($(id) && $(id).checked && (uiMode === "expert" || (id === "showLost" && simpleLost) || searchRevealed.has(id)));
   const $ = (id) => document.getElementById(id);
   const t = () => T[lang];
 
@@ -275,20 +277,21 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const sw = parseFloat(new URLSearchParams(location.search).get("sw"));
     if (isFinite(sw) && sw >= 0.03 && sw <= 0.97) { swipeFrac = sw; $("showSwipe").checked = true; }
   }
+  function toggleSwipe() {
+    const cb = $("showSwipe"), turnOn = !cb.checked;
+    if (turnOn) {
+      if (!$("showPlan").checked) $("showPlan").checked = true;
+      if (explicitTopo()) { $("topoSel").value = "auto"; syncFilterUi(); }
+      if (!currentPlan(year)) { const tb = territoryPlans(plans); if (tb.length) year = year < tb[0].year ? tb[0].year : tb[tb.length - 1].year; }   // the nearest plan
+    }
+    cb.checked = turnOn; update(); syncUrl(); syncFilterUi();
+  }
   // the buttons of the map: "then and now" (the bar on/off; a year without a plan jumps to the nearest plan) and "copy the link to this view"
   map.addControl({
     onAdd() {
       const box = document.createElement("div"); box.className = "maplibregl-ctrl maplibregl-ctrl-group";
       const b1 = document.createElement("button"); b1.type = "button"; b1.className = "thenctl"; b1.id = "thenBtn"; b1.appendChild(mkIco("swipe"));
-      b1.addEventListener("click", () => {
-        const cb = $("showSwipe"), turnOn = !cb.checked;
-        if (turnOn) {
-          if (!$("showPlan").checked) $("showPlan").checked = true;
-          if (explicitTopo()) { $("topoSel").value = "auto"; syncFilterUi(); }
-          if (!currentPlan(year)) { const tb = territoryPlans(plans); if (tb.length) year = year < tb[0].year ? tb[0].year : tb[tb.length - 1].year; }   // the nearest plan
-        }
-        cb.checked = turnOn; update(); syncUrl();
-      });
+      b1.addEventListener("click", toggleSwipe);
       const b2 = document.createElement("button"); b2.type = "button"; b2.className = "linkctl"; b2.id = "linkBtn"; b2.appendChild(mkIco("link"));
       b2.addEventListener("click", async () => {
         syncUrl();
@@ -629,6 +632,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // the window "Literature and sources": the list is made by tools/build_bibliography.py from the data of the events
   let biblioData = null;
   async function showBiblio() {
+    if ($("aboutModal") && !$("aboutModal").hidden) $("aboutModal").hidden = true;
     try {
       if (!biblioData) {
         const r = await fetch("data/bibliography.json");
@@ -2386,6 +2390,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     b.setAttribute("aria-label", t().chgTitle);
   }
   async function showChangelog() {
+    if ($("aboutModal") && !$("aboutModal").hidden) $("aboutModal").hidden = true;
     reopenInfo = () => showChangelog();
     if (!changelog) { try { changelog = await getJSON("data/changelog.json", 1); } catch (e) { changelog = null; } }
     const L = t();
@@ -2719,6 +2724,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   for (const id of ["showPlan", "showStLabels", "roadLabels", "show94", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showBnd", "showAdmin", "showDistricts", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
   $("op").addEventListener("input", (e) => {
     $("opv").textContent = e.target.value + "%";
+    if ($("sbOp")) $("sbOp").value = e.target.value;
     for (const p of plans) if (map.getLayer("plan-" + p.id)) map.setPaintProperty("plan-" + p.id, "raster-opacity", planOpacity());
     if (map.getLayer("topo")) map.setPaintProperty("topo", "raster-opacity", topoOpacity());
   });
@@ -3087,8 +3093,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     d.appendChild(a); body.appendChild(d);
     if (withCond) { const c = document.createElement("div"); c.className = "small"; c.textContent = R.cond; body.appendChild(c); }
   }
-  let rulersLoading = null, powerBarDismissed = uiGet("ui_pb") === "off";
-  if ($("rcShow")) $("rcShow").addEventListener("click", () => { powerBarDismissed = false; uiSet("ui_pb", ""); ensureRulers().then(() => { updatePowerBar(); syncPowerBarH(); }); });
+  let rulersLoading = null, powerBarDismissed = uiGet("ui_pb") === "off" || (uiGet("ui_pb") === null && window.innerWidth <= 640);
+  if ($("rcShow")) $("rcShow").addEventListener("click", () => { powerBarDismissed = false; uiSet("ui_pb", "on"); ensureRulers().then(() => { updatePowerBar(); syncPowerBarH(); }); });
   function ensureRulers() {
     if (rulersData) return Promise.resolve(rulersData);
     return rulersLoading ||= Promise.all([
@@ -3309,7 +3315,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       }
       if (modeBtn) {
         if (uiMode === "expert" && mqMode.matches) { if (modeBtn.parentNode !== group) group.insertBefore(modeBtn, group.firstChild); }
-        else if (modeBtn.parentNode !== top) top.insertBefore(modeBtn, more);
+        else if (modeBtn.parentNode !== top) top.insertBefore(modeBtn, $("langSeg") || more);
       }
     };
     placeHeaderBtns = place;
@@ -3325,11 +3331,25 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   const ARCH_IDS = ["showResid", "showPublic", "showDef", "showOtherB"];
   function syncSimpleBar() {
     const sb = (id, on) => { const b = $(id); if (b) b.setAttribute("aria-pressed", on ? "true" : "false"); };
-    sb("sbSwipe", !!($("showSwipe") && $("showSwipe").checked));
-    sb("sbPlan", !!($("showPlan") && $("showPlan").checked));
+    const pl = currentPlan(year), tp = topoWanted(), planOn = !!($("showPlan") && $("showPlan").checked), hasMap = !!(pl || tp), swOn = !!($("showSwipe") && $("showSwipe").checked);
+    sb("sbSwipe", swOn);
+    const bp = $("sbPlan");
+    if (bp) {
+      bp.textContent = pl ? t().sbPlan + " \u00B7 " + pl.year : tp ? t().sbTopo : t().sbNoPlan;
+      bp.setAttribute("aria-pressed", planOn && hasMap ? "true" : "false");
+      bp.dataset.empty = hasMap ? "" : "1";
+    }
+    const sop = $("sbOp");
+    if (sop) {
+      sop.hidden = !(planOn && hasMap && !swOn);
+      if ($("op")) sop.value = $("op").value;
+      sop.setAttribute("aria-label", t().planOpacity);
+      sop.title = t().planOpacity;
+    }
     sb("sbBnd", !!($("showBnd") && $("showBnd").checked));
     sb("sbRel", !!($("showRel") && $("showRel").checked));
     sb("sbArch", ARCH_IDS.some((id) => $(id) && $(id).checked));
+    sb("sbLost", simpleLost && !!($("showLost") && $("showLost").checked));
   }
   function syncModeUi() {
     const L = t(), exp = uiMode === "expert", btn = $("btnMode");
@@ -3347,6 +3367,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function applyUiMode(mode, save) {
     uiMode = mode === "expert" ? "expert" : "simple";
+    if (uiMode === "simple") searchRevealed.clear();
     if (save) uiSet("ui_mode", uiMode);
     if (uiMode === "simple" && $("filters") && !$("filters").hidden && window.TT_panels) window.TT_panels.set("filters", false);
     if (uiMode === "expert" && !window.matchMedia("(max-width:640px)").matches && window.TT_panels && $("side") && $("side").hidden) window.TT_panels.set("info", true);
@@ -3355,7 +3376,14 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     requestAnimationFrame(() => { syncBars(); window.dispatchEvent(new Event("resize")); });
   }
   if ($("btnMode")) $("btnMode").addEventListener("click", () => applyUiMode(uiMode === "expert" ? "simple" : "expert", true));
-  for (const [bid, cid] of [["sbSwipe", "showSwipe"], ["sbPlan", "showPlan"], ["sbBnd", "showBnd"], ["sbRel", "showRel"]]) {
+  if ($("sbSwipe")) $("sbSwipe").addEventListener("click", toggleSwipe);
+  if ($("sbOp")) $("sbOp").addEventListener("input", (e) => {
+    const o = $("op");
+    if (!o) return;
+    o.value = e.target.value;
+    o.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  for (const [bid, cid] of [["sbPlan", "showPlan"], ["sbBnd", "showBnd"], ["sbRel", "showRel"]]) {
     if ($(bid)) $(bid).addEventListener("click", () => {
       const el = $(cid);
       if (!el) return;
@@ -3364,6 +3392,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       syncFilterUi();
     });
   }
+  if ($("sbLost")) $("sbLost").addEventListener("click", () => {
+    simpleLost = !simpleLost;
+    if (simpleLost && $("showLost") && !$("showLost").checked) $("showLost").checked = true;
+    updateLost();
+    syncSimpleBar();
+  });
   if ($("sbArch")) $("sbArch").addEventListener("click", () => {
     const on = !ARCH_IDS.some((id) => $(id) && $(id).checked);
     for (const id of ARCH_IDS) {
@@ -4683,6 +4717,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (boxes.length && !boxes.some((bid) => $(bid).checked)) $(boxes[0]).checked = true;
     } else if (r.kind === "m") {
       $("showTrMetro").checked = true;
+      if (uiMode === "simple") searchRevealed.add("showTrMetro");
     }
     year = target;
     update();
@@ -4696,14 +4731,18 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }
     if (r.kind === "k" || r.kind === "q") {
       const m = MP[r.key2];
-      $(m.chk).checked = true; if (r.c.y == null && m.sub) $(m.sub).checked = true; updateMP(r.key2);
+      $(m.chk).checked = true; if (r.c.y == null && m.sub) $(m.sub).checked = true;
+      if (uiMode === "simple") searchRevealed.add(m.chk);
+      updateMP(r.key2);
       if (openPop) openPop.remove();
       map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 17), duration: 1200 });
       popupMP(r.key2, r.c, { lng: r.c.lon, lat: r.c.lat });
       return;
     }
     if (r.kind === "p") {
-      $("showPlaces").checked = true; updatePlaces();
+      $("showPlaces").checked = true;
+      if (uiMode === "simple") searchRevealed.add("showPlaces");
+      updatePlaces();
       if (openPop) openPop.remove();
       map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 15.5), duration: 1200 });
       popupPlace(r.c, { lng: r.c.lon, lat: r.c.lat });
@@ -4716,24 +4755,30 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       return;
     }
     if (r.kind === "u") {
-      powerBarDismissed = false; uiSet("ui_pb", ""); ensureRulers(); updateRuleLine();
+      powerBarDismissed = false; uiSet("ui_pb", "on"); ensureRulers(); updateRuleLine();
       showRulerCard(r.u);
       return;
     }
     if (r.kind === "s") {
-      $("showSci").checked = true; updateScience();
+      $("showSci").checked = true;
+      if (uiMode === "simple") searchRevealed.add("showSci");
+      updateScience();
       map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
       popupSci(r.c, { lng: r.c.lon, lat: r.c.lat });
       return;
     }
     if (r.kind === "d") {
-      $("showEdu").checked = true; updateEducation();
+      $("showEdu").checked = true;
+      if (uiMode === "simple") searchRevealed.add("showEdu");
+      updateEducation();
       map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
       popupEdu(r.c, { lng: r.c.lon, lat: r.c.lat });
       return;
     }
     if (r.kind === "mu") {
-      $("showMus").checked = true; updateMuseums();
+      $("showMus").checked = true;
+      if (uiMode === "simple") searchRevealed.add("showMus");
+      updateMuseums();
       map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
       popupMus(r.c, { lng: r.c.lon, lat: r.c.lat });
       return;

@@ -34,19 +34,19 @@
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=7984fc2d">
+<link rel="stylesheet" href="style.css?v=84761a7d">
 <link rel="modulepreload" href="js/net.js?v=7e4c70e3">
 <link rel="modulepreload" href="js/plans.js?v=2282229a">
 <link rel="modulepreload" href="js/timeline.js?v=54a1da95">
 <!-- the scripts are loaded in parallel with the page and run in this order after the page is parsed -->
 <script defer src="config.js?v=36f6eee6"></script>
 <script defer src="vendor/maplibre-gl.js?v=e877fe22"></script>
-<script defer src="i18n.js?v=23e39a5b"></script>
+<script defer src="i18n.js?v=0db4f77d"></script>
 <script defer src="translit.js?v=b5808863"></script>
 <script defer src="photo.js?v=42c7bb80"></script>
 <script defer src="pwa.js?v=8fd80544"></script>
 <script defer src="support.js?v=a8a0688f"></script>
-<script type="module" src="app.js?v=f7a787e6"></script>
+<script type="module" src="app.js?v=d151a692"></script>
 </head>
 <body>
 <svg class="icosprite" aria-hidden="true"><defs>
@@ -119,9 +119,11 @@
 <div id="simpleBar" role="toolbar" aria-label="Quick layers">
   <button id="sbSwipe" class="chip mini" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-swipe"/></svg> <span data-i="sbSwipe"></span></button>
   <button id="sbPlan" class="chip mini" type="button" aria-pressed="true" data-i="sbPlan"></button>
+  <input id="sbOp" class="sbop" type="range" min="10" max="100" value="65" aria-label="Plan opacity">
   <button id="sbBnd" class="chip mini" type="button" aria-pressed="true" data-i="sbBnd"></button>
   <button id="sbArch" class="chip mini" type="button" aria-pressed="false" data-i="sbArch"></button>
   <button id="sbRel" class="chip mini" type="button" aria-pressed="true" data-i="sbRel"></button>
+  <button id="sbLost" class="chip mini" type="button" aria-pressed="false" data-i="sbLost"></button>
 </div>
 
 <div id="search" role="search" hidden>

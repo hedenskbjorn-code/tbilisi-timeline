@@ -113,10 +113,9 @@ test("the window About holds how to use, sources, version and support; it opens 
   await page.waitForSelector("#aboutModal:not([hidden])");
   await page.click("#btnVersion");
   await page.waitForSelector("#infoModal:not([hidden])");
+  assert.equal(await page.locator("#aboutModal:not([hidden])").count(), 0, "opening changelog closes About so modals never stack");
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator("#aboutModal:not([hidden])").count(), 1, "Escape closes the changelog first, About stays");
-  await page.click("#abClose");
-  assert.equal(await page.locator("#aboutModal:not([hidden])").count(), 0);
+  assert.equal(await page.locator("#infoModal:not([hidden])").count(), 0);
   await page.ctx.close();
 });
 

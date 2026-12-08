@@ -290,7 +290,9 @@ test("on desktop (1280x800), #powerBar does not overlap #side or #timebar when #
 test("on mobile (390x844), #rcShow does not overlap #timebar when #powerBar is closed", async () => {
   const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=en#1950`, { width: 390, height: 844 });
   await waitReady(page);
-  await page.waitForSelector("#powerBar:not([hidden]) .pb-close", { timeout: 15000 });
+  await page.waitForSelector("#rcShow:not([hidden])", { timeout: 15000 });
+  await page.click("#rcShow");
+  await page.waitForSelector("#powerBar:not([hidden]) .pb-close", { timeout: 10000 });
   await page.click("#powerBar .pb-close");
   await page.waitForSelector("#rcShow:not([hidden])", { timeout: 5000 });
   const m = await page.evaluate(() => {

@@ -99,12 +99,44 @@ test("#simpleBar toggles swipe, old plan, boundaries, architecture and religion 
   await page.click("#sbBnd");
   assert.equal(await page.evaluate(() => document.getElementById("showBnd").checked), true);
 
+  assert.match((await page.textContent("#sbPlan")).trim(), /1887/, "#sbPlan shows active plan year");
+  assert.equal(await page.evaluate(() => !document.getElementById("sbOp").hidden), true, "#sbOp visible when plan is on");
+  await page.evaluate(() => { const s = document.getElementById("sbOp"); s.value = "40"; s.dispatchEvent(new Event("input", { bubbles: true })); });
+  assert.equal(await page.evaluate(() => document.getElementById("op").value), "40", "#sbOp syncs with #op");
+
+  await page.click("#sbLost");
+  assert.equal(await page.evaluate(() => document.getElementById("sbLost").getAttribute("aria-pressed")), "true");
+  await page.click("#sbLost");
+  assert.equal(await page.evaluate(() => document.getElementById("sbLost").getAttribute("aria-pressed")), "false");
+
   await page.click("#sbSwipe");
   assert.equal(await page.evaluate(() => !document.getElementById("swipebar").hidden && document.getElementById("showSwipe").checked), true);
   await page.click("#sbSwipe");
   assert.equal(await page.evaluate(() => document.getElementById("swipebar").hidden), true);
 
+  // On a year without a plan (#1500), #sbPlan shows "No plan" and #sbSwipe jumps to the nearest plan (1735)
+  await page.evaluate(() => { location.hash = "#1500"; });
+  await page.waitForFunction(() => document.getElementById("tbYear").textContent.trim() === "1500", null, { timeout: 5000 });
+  assert.equal(await page.evaluate(() => document.getElementById("sbPlan").dataset.empty), "1", "#sbPlan dimmed when no plan exists");
+  assert.equal(await page.evaluate(() => document.getElementById("sbOp").hidden), true, "#sbOp hidden when no plan exists");
+  await page.click("#sbSwipe");
+  assert.ok(+(await page.textContent("#tbYear")).trim() >= 1735, "#sbSwipe jumps to nearest plan year");
+  await page.click("#sbSwipe");
+
   assert.deepEqual(realErrors(page), []);
+  await page.ctx.close();
+});
+
+test("searching for an expert-layer object in Simple mode reveals its layer on the map", async () => {
+  const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&mode=simple&lang=en#1950`);
+  await waitReady(page);
+  await page.click("#btnSearch");
+  await page.fill("#searchQ", "Cycling School");
+  await page.waitForSelector("#searchRes li", { timeout: 10000 });
+  await page.locator("#searchRes li").first().click();
+  await page.waitForSelector(".maplibregl-popup", { timeout: 10000 });
+  const eduVis = await page.evaluate(() => window.TT_E2E && window.TT_E2E.map.getLayoutProperty("edu-pt", "visibility"));
+  assert.equal(eduVis, "visible", "edu-pt layer becomes visible after search in Simple mode");
   await page.ctx.close();
 });
 
@@ -172,9 +204,12 @@ test("switching to Expert mode reveals all panels and persists across reload; sw
   await page.ctx.close();
 });
 
-test("mobile (390x844) Simple mode has zero overlap between #top, #simpleBar, #powerBar and #timebar", async () => {
+test("mobile (390x844) Simple mode starts with #powerBar collapsed to #rcShow and has zero overlap when expanded", async () => {
   const page = await openPage(browser, `${server.url}/?base=off&nostats=1&lang=en#1887`, { width: 390, height: 844 });
   await waitReady(page);
+  await page.waitForSelector("#rcShow:not([hidden])", { timeout: 15000 });
+  assert.equal(await page.evaluate(() => document.getElementById("powerBar").hidden), true, "#powerBar collapsed by default on mobile");
+  await page.click("#rcShow");
   await page.waitForSelector("#powerBar:not([hidden])", { timeout: 15000 });
   const m = await page.evaluate(() => {
     const r = (id) => document.getElementById(id).getBoundingClientRect();
