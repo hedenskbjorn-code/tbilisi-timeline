@@ -159,6 +159,7 @@ svg.evico { width:14px; height:14px; stroke-width:2; }
 #types .types-title { margin:0 0 2px; }
 #typelist .row { margin:4px 0 0; }
 .pop a { color:var(--accent); }
+.pop .src, .pop .src a { color:var(--muted); font-size:11px; text-decoration:underline; text-underline-offset:2px; }
 
 #about { margin-top:10px; font-size:12px; color:var(--muted); }
 #about summary { cursor:pointer; }

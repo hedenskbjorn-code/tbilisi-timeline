@@ -1,5 +1,29 @@
 [
  {
+  "version": "1.10.3",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "t": "new",
+    "ru": "На сайт выгружены биографии (638 из 812) и переводы надписей на русский и английский (571) для мемориальных досок, а также описания 2 599 зданий из реестра культурного наследия (загружаются по мере открытия карточек).",
+    "en": "Published biographies (638 of 812) and Russian/English inscription translations (571) for memorial plaques, plus descriptions for 2,599 cultural heritage register buildings (loaded lazily when opening cards).",
+    "ka": "საიტზე გამოქვეყნდა მემორიალური დაფების ბიოგრაფიები (638 / 812) და წარწერების რუსული/ინგლისური თარგმანები (571), ასევე კულტურული მემკვიდრეობის რეესტრის 2 599 შენობის აღწერა."
+   },
+   {
+    "t": "fix",
+    "ru": "Переведены на русский и английский 244 поля скульпторов и архитекторов в слое памятников и скульптур, а также исправлены смешанные символы в 6 русских описаниях зданий реестра.",
+    "en": "Translated 244 sculptor and architect credits into Russian and English in the monuments and sculptures layer, and fixed mixed-script characters in 6 Russian register building descriptions.",
+    "ka": "ძეგლებისა და ქანდაკებების ფენაში რუსულ და ინგლისურ ენებზე ითარგმნა მოქანდაკეებისა და არქიტექტორების 244 ველი; გასწორდა შერეული სიმბოლოები რეესტრის 6 შენობის რუსულ აღწერაში."
+   },
+   {
+    "t": "fix",
+    "ru": "Ссылки на Википедию и источники в карточках объектов стали компактнее и спокойнее по цвету, чтобы не отвлекать от основного текста.",
+    "en": "Made Wikipedia and source links in object cards smaller and more muted so they do not distract from the main text.",
+    "ka": "ობიექტების ბარათებში ვიკიპედიისა და წყაროების ბმულები უფრო კომპაქტური და მშვიდი ფერის გახდა, რათა ძირითადი ტექსტის კითხვას ხელი არ შეუშალოს."
+   }
+  ]
+ },
+ {
   "version": "1.10.2",
   "date": "2026-12-15",
   "items": [
