@@ -1,6 +1,6 @@
 {
  "updated": "2026-11-20",
- "events": 374,
+ "events": 384,
  "books": [
   {
    "id": "istoria2012",
@@ -48,12 +48,6 @@
    "events": 14
   },
   {
-   "id": "floods",
-   "ref": "А. Амиранашвили, Ц. Басилашвили, Э. Элизбарашвили, О. Варазанашвили. Катастрофические паводки в окрестностях Тбилиси. Труды Института гидрометеорологии.",
-   "links": [],
-   "events": 11
-  },
-  {
    "id": "calendar",
    "ref": "Кавказский календарь на 1856 год; Кавказский календарь на 1886 год.",
    "links": [
@@ -66,6 +60,12 @@
      "u": "https://archive.org/details/kavkazskijkalendarna1886god60"
     }
    ],
+   "events": 12
+  },
+  {
+   "id": "floods",
+   "ref": "А. Амиранашвили, Ц. Басилашвили, Э. Элизбарашвили, О. Варазанашвили. Катастрофические паводки в окрестностях Тбилиси. Труды Института гидрометеорологии.",
+   "links": [],
    "events": 11
   },
   {
@@ -408,14 +408,14 @@
   {
    "host": "ru.wikipedia.org",
    "name": "Wikipedia (ru)",
-   "pages": 38,
-   "events": 106
+   "pages": 40,
+   "events": 109
   },
   {
    "host": "ka.wikipedia.org",
    "name": "Wikipedia (ka)",
-   "pages": 21,
-   "events": 49
+   "pages": 23,
+   "events": 51
   },
   {
    "host": "ka.wikisource.org",
@@ -472,6 +472,12 @@
    "events": 4
   },
   {
+   "host": "georgica.journals.humanities.tsu.ge",
+   "name": "georgica.journals.humanities.tsu.ge",
+   "pages": 1,
+   "events": 4
+  },
+  {
    "host": "cyberleninka.ru",
    "name": "cyberleninka.ru",
    "pages": 2,
@@ -522,6 +528,12 @@
   {
    "host": "idfi.ge",
    "name": "idfi.ge",
+   "pages": 1,
+   "events": 1
+  },
+  {
+   "host": "de.wikipedia.org",
+   "name": "de.wikipedia.org",
    "pages": 1,
    "events": 1
   },

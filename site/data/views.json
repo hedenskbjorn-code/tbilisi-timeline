@@ -2142,8 +2142,8 @@
    "ka": "ხოჯივანქის ღვთისმშობლის სომხური ეკლესია (1936-1938 წლებამდე)"
   },
   "author": {
-   "ru": "Անհայտ է",
-   "en": "Անհայտ է",
+   "ru": "Автор неизвестен",
+   "en": "Author unknown",
    "ka": "ავტორი უცნობია"
   },
   "note": {
@@ -3230,7 +3230,7 @@
   },
   "author": {
    "ru": "Александр Асатиани",
-   "en": "AlexandreAssatiani",
+   "en": "Alexandre Assatiani",
    "ka": "ალექსანდრე ასათიანი"
   },
   "note": {
@@ -4095,9 +4095,9 @@
   "window": 5,
   "image": "data/views/own2010_rike_park.webp",
   "title": {
-   "ru": "Парк Рике до завершения благоустройства, март 2010",
-   "en": "Rike Park before its landscaping was finished, March 2010",
-   "ka": "რიყის პარკი კეთილმოწყობის დასრულებამდე, 2010 წლის მარტი"
+   "ru": "Территория собора Самеба, март 2010",
+   "en": "Grounds of Sameba Cathedral, March 2010",
+   "ka": "სამების საკათედრო ტაძრის ტერიტორია, 2010 წლის მარტი"
   },
   "author": {
    "ru": "Михаил Диденко",
@@ -4573,5 +4573,107 @@
    "en": "copyright of the author; published with his permission",
    "ka": "საავტორო უფლებები ეკუთვნის ავტორს; ქვეყნდება მისი ნებართვით"
   }
+ },
+ {
+  "id": "mtskheta_abuladze_monastery_1870s",
+  "year": 1875,
+  "commons": "File:Georgian Military Road, Monastery in Mtskheta.jpg",
+  "title": {
+   "ru": "Военно-Грузинская дорога: монастырь в Мцхете (1870-е)",
+   "en": "Georgian Military Road, Monastery in Mtskheta (1870s)",
+   "ka": "საქართველოს სამხედრო გზა: მონასტერი მცხეთაში (1870-იანი წწ.)"
+  },
+  "author": {
+   "ru": "составитель Джордж Кеннан, 1870-е (Public domain)",
+   "en": "George Kennan, compiler, 1870s (Public domain)",
+   "ka": "ჯორჯ კენანი (შემდგენელი), 1870-იანი წწ. (Public domain)"
+  },
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Georgian_Military_Road%2C_Monastery_in_Mtskheta.jpg?width=1000",
+  "page": "https://commons.wikimedia.org/wiki/File:Georgian_Military_Road%2C_Monastery_in_Mtskheta.jpg"
+ },
+ {
+  "id": "mtskheta_abuladze_station_1870s",
+  "year": 1875,
+  "commons": "File:Georgian Military Road, Station in Mtskheta.jpg",
+  "title": {
+   "ru": "Военно-Грузинская дорога: станция в Мцхете (фото И. Абуладзе, 1870-е)",
+   "en": "Georgian Military Road, Station in Mtskheta (photo by Ilia Abuladze, 1870s)",
+   "ka": "საქართველოს სამხედრო გზა: სადგური მცხეთაში (ილია აბულაძის ფოტო, 1870-იანი წწ.)"
+  },
+  "author": {
+   "ru": "Илья Абуладзе, 1870-е (Public domain)",
+   "en": "Ilia Abuladze, 1870s (Public domain)",
+   "ka": "ილია აბულაძე, 1870-იანი წწ. (Public domain)"
+  },
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Georgian_Military_Road%2C_Station_in_Mtskheta.jpg?width=1000",
+  "page": "https://commons.wikimedia.org/wiki/File:Georgian_Military_Road%2C_Station_in_Mtskheta.jpg"
+ },
+ {
+  "id": "mtskheta_abuladze_view_1870s",
+  "year": 1875,
+  "commons": "File:Mtskheta, former capital of Georgia.jpg",
+  "title": {
+   "ru": "Мцхета — древняя столица Грузии (фото И. Абуладзе, 1870-е)",
+   "en": "Mtskheta, former capital of Georgia (photo by Ilia Abuladze, 1870s)",
+   "ka": "მცხეთა — საქართველოს ძველი დედაქალაქი (ილია აბულაძის ფოტო, 1870-იანი წწ.)"
+  },
+  "author": {
+   "ru": "Илья Абуладзе / Джордж Кеннан, 1870-е (Public domain)",
+   "en": "Ilia Abuladze / George Kennan, 1870s (Public domain)",
+   "ka": "ილია აბულაძე / ჯორჯ კენანი, 1870-იანი წწ. (Public domain)"
+  },
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Mtskheta%2C_former_capital_of_Georgia.jpg?width=1000",
+  "page": "https://commons.wikimedia.org/wiki/File:Mtskheta%2C_former_capital_of_Georgia.jpg"
+ },
+ {
+  "id": "mtskheta_ermakov_2224_1895",
+  "year": 1895,
+  "commons": "File:Ermakov 2224. Воен-гpyз. дор. Мцхетъ, почтовая станция.jpg",
+  "title": {
+   "ru": "Военно-Грузинская дорога: Мцхет, почтовая станция (фото Д. Ермакова, до 1896)",
+   "en": "Georgian Military Road: Mtskheta post station (photo by D. Ermakov, before 1896)",
+   "ka": "საქართველოს სამხედრო გზა: მცხეთის საფოსტო სადგური (დ. ერმაკოვის ფოტო, 1896 წლამდე)"
+  },
+  "author": {
+   "ru": "Дмитрий Ермаков, до 1896 (Public domain)",
+   "en": "Dmitri Ermakov, before 1896 (Public domain)",
+   "ka": "დიმიტრი ერმაკოვი, 1896 წლამდე (Public domain)"
+  },
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ermakov_2224._%D0%92%D0%BE%D0%B5%D0%BD-%D0%B3py%D0%B7._%D0%B4%D0%BE%D1%80._%D0%9C%D1%86%D1%85%D0%B5%D1%82%D1%8A%2C_%D0%BF%D0%BE%D1%87%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D1%81%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg?width=1000",
+  "page": "https://commons.wikimedia.org/wiki/File:Ermakov_2224._%D0%92%D0%BE%D0%B5%D0%BD-%D0%B3py%D0%B7._%D0%B4%D0%BE%D1%80._%D0%9C%D1%86%D1%85%D0%B5%D1%82%D1%8A%2C_%D0%BF%D0%BE%D1%87%D1%82%D0%BE%D0%B2%D0%B0%D1%8F_%D1%81%D1%82%D0%B0%D0%BD%D1%86%D0%B8%D1%8F.jpg"
+ },
+ {
+  "id": "mtskheta_ermakov_general_1900",
+  "year": 1900,
+  "commons": "File:Ermakov. General view of Mtskheta.jpg",
+  "title": {
+   "ru": "Общий вид Мцхеты (фото Д. Ермакова, 1900)",
+   "en": "General view of Mtskheta (photo by D. Ermakov, 1900)",
+   "ka": "მცხეთის საერთო ხედი (დ. ერმაკოვის ფოტო, 1900)"
+  },
+  "author": {
+   "ru": "Дмитрий Ермаков, 1900 (Public domain)",
+   "en": "Dmitri Ermakov, 1900 (Public domain)",
+   "ka": "დიმიტრი ერმაკოვი, 1900 (Public domain)"
+  },
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ermakov._General_view_of_Mtskheta.jpg?width=1000",
+  "page": "https://commons.wikimedia.org/wiki/File:Ermakov._General_view_of_Mtskheta.jpg"
+ },
+ {
+  "id": "mtskheta_vereshchagin_1900",
+  "year": 1900,
+  "commons": "File:Ermakov. 6822 - Воен-гpyз. дор. Мцхетъ. Копия съ картины Верещагина.jpg",
+  "title": {
+   "ru": "Военно-Грузинская дорога. Мцхет (копия Д. Ермакова с картины П. Верещагина, 1900)",
+   "en": "Georgian Military Road, Mtskheta (D. Ermakov copy after painting by P. Vereshchagin, 1900)",
+   "ka": "საქართველოს სამხედრო გზა: მცხეთა (პ. ვერეშჩაგინის ნახატის დ. ერმაკოვისეული ასლი, 1900)"
+  },
+  "author": {
+   "ru": "Пётр Верещагин / фотокопия Дмитрия Ермакова, 1900 (Public domain)",
+   "en": "Pyotr Vereshchagin / photo copy by Dmitri Ermakov, 1900 (Public domain)",
+   "ka": "პეტრე ვერეშჩაგინი / დიმიტრი ერმაკოვის ფოტოასლი, 1900 (Public domain)"
+  },
+  "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Ermakov._6822_-_%D0%92%D0%BE%D0%B5%D0%BD-%D0%B3py%D0%B7._%D0%B4%D0%BE%D1%80._%D0%9C%D1%86%D1%85%D0%B5%D1%82%D1%8A._%D0%9A%D0%BE%D0%BF%D0%B8%D1%8F_%D1%81%D1%8A_%D0%BA%D0%B0%D1%80%D1%82%D0%B8%D0%BD%D1%8B_%D0%92%D0%B5%D1%80%D0%B5%D1%89%D0%B0%D0%B3%D0%B8%D0%BD%D0%B0.jpg?width=1000",
+  "page": "https://commons.wikimedia.org/wiki/File:Ermakov._6822_-_%D0%92%D0%BE%D0%B5%D0%BD-%D0%B3py%D0%B7._%D0%B4%D0%BE%D1%80._%D0%9C%D1%86%D1%85%D0%B5%D1%82%D1%8A._%D0%9A%D0%BE%D0%BF%D0%B8%D1%8F_%D1%81%D1%8A_%D0%BA%D0%B0%D1%80%D1%82%D0%B8%D0%BD%D1%8B_%D0%92%D0%B5%D1%80%D0%B5%D1%89%D0%B0%D0%B3%D0%B8%D0%BD%D0%B0.jpg"
  }
 ]

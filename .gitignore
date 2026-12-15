@@ -9,6 +9,8 @@ work/
 AGENTS.md
 GEMINI.md
 CLAUDE.md
+.claude/
+.agents/
 docs/
 notes/
 sources.md
