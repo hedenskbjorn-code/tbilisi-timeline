@@ -2302,6 +2302,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     } catch (e) {}
   }
 
+  let monDesc = null, monDescP = null;
+  const loadMonDesc = () => monDesc ? Promise.resolve(monDesc) : (monDescP || (monDescP = getJSON("data/monuments_desc.json").then((d) => (monDesc = d || {})).catch(() => (monDesc = {}))));
+
   function popup(p, lngLat) {
     if (window.TT_closePanels) window.TT_closePanels();          // a phone: the card takes the place of the open panel
     reopenPopup = () => popup(p, lngLat);
@@ -2336,11 +2339,22 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (p.ruin === true || p.ruin === "true") row(L.ruinRow, L.ruinTxt);
     row(L.date, window.GeoTr ? window.GeoTr.date(p.raw_date, lang) : p.raw_date);
     if (p.unc === true || p.unc === "true") row("⚠", L.unc);
+    const descBox = document.createElement("div");
+    el.appendChild(descBox);
+    const fillMonDesc = (d) => {
+      const rec = d && d[String(p.id)];
+      const txt = rec && (rec[lang] || rec.en || rec.ru || rec.ka);
+      if (txt && !descBox.hasChildNodes()) { const x = document.createElement("div"); x.className = "small"; x.textContent = txt; descBox.appendChild(x); }
+    };
+    if (monDesc) fillMonDesc(monDesc);
+    else loadMonDesc().then(() => { if (descBox.isConnected) fillMonDesc(monDesc); });
     addWiki(el, p);
     addPhotos(el, p);
     actions(el, () => openInfo((body) => {
       infoLine(body, L.est + ": " + `${p.ye} (${L.range} ${p.y0}–${p.y1}, ${L.prec}: ${L.precision[p.prec] || p.prec}; ${L.src[p.src] || p.src || "—"})`);
       infoLine(body, L.reg + ": " + p.reg);
+      const rec = monDesc && monDesc[String(p.id)];
+      if (rec && rec.q) infoLine(body, "“" + rec.q + "”", "small");
       infoLine(body, L.infoRegister);
       if (lang !== "ka" && nmInfo.src === "ai" && L.trNote) infoLine(body, L.trNote);
       photoCredits(body, p);
@@ -4324,7 +4338,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (key === "mon") { const tr3 = (v) => v && typeof v === "object" ? (v[lang] || v.en || v.ru || v.ka) : v; row(U("sculptor"), tr3(c.sc)); row(U("architect"), tr3(c.ar)); row(U("material"), c.mat ? U("mat_" + c.mat) : ""); }
     const s = c.st && d.streets[c.st];
     if (s) row(U("where"), s[lang] || s.en);
-    if (key === "plq" && c.ins) add(U("inscription") + ": " + c.ins, "small");
+    if (key === "plq" && c.ins) add(U("inscription") + ": " + ((c.inst && c.inst[lang]) || c.ins), "small");
     mpPhoto(el, c, d, U, mpName(key, c), add);
     const wl = [lang, "en", "ka", "ru"].find((l2) => c.w && c.w[l2]);
     if (wl) { const x = add("", "src"), a = document.createElement("a"); a.href = c.w[wl]; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Wikipedia (" + wl + ")"; x.appendChild(a); }
