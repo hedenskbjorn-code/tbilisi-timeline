@@ -53,6 +53,7 @@
     "support.json": {"sqlite_layer": null, "exclusion_reason": "support/donation page links", "id_check": null},
     "search_index.json": {"sqlite_layer": null, "exclusion_reason": "derived MiniSearch index built by tools/build_search_index.py", "id_check": null},
     "catalog.json": {"sqlite_layer": null, "exclusion_reason": "derived unified object catalog built by tools/build_catalog.py", "id_check": "items_id"},
+    "monuments_desc.json": {"sqlite_layer": null, "exclusion_reason": "lazy-loaded register monument passport descriptions exported from knowledge.sqlite", "id_check": null},
     "manifest.json": {"sqlite_layer": null, "exclusion_reason": "cache-busting manifest built by tools/gen_manifest.py", "id_check": null}
   }
 }
