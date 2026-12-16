@@ -48,6 +48,11 @@ async function openCard(key, c, zoom = 18) {
   await page.mouse.click(box.x + pt.x, box.y + pt.y);
   const pop = page.locator(".maplibregl-popup .pop");
   await pop.waitFor({ timeout: 15000 });
+  if (await pop.locator(".pick-item").count()) {
+    const nm = c.n && (c.n.en || c.n.ru || c.n.ka);
+    const target = nm ? pop.locator(".pick-item", { hasText: nm }).first() : pop.locator(".pick-item").first();
+    await (await target.count() ? target : pop.locator(".pick-item").first()).click();
+  }
   return pop;
 }
 

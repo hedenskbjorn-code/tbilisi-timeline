@@ -930,7 +930,15 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       infoLine(body, now, "");
       for (const iv of s.iv) if (iv[2]) infoLine(body, iv[0] + "–" + (iv[1] >= 9999 ? "" : iv[1]) + " · " + pickName(iv[2]), "small");
       if (s.undated && s.undated.length) infoLine(body, L.stUndated + ": " + s.undated.map((u) => pickName(u)).join("; "), "small");
-      if (note) infoLine(body, pickName(note));
+      if (note) {
+        let nt = pickName(note);
+        if (s.undated && s.undated.length) {
+          nt = nt
+            .replace(/(?:Энциклопедия «Тбилиси\. Улицы, проспекты, площади» \(2008\): |Encyclopedia 'Tbilisi\. Streets, avenues, squares' \(2008\): |ენციკლოპედია „თბილისი\. ქუჩები, გამზირები, მოედნები“ \(2008\): )?(?:Ранее называлась \(год не назван\)|Earlier called \(the year is not named\)|ადრე ერქვა \(წელი დასახელებული არ არის\)): [^.\n]+\.?/g, "")
+            .replace(/\s{2,}/g, " ").trim();
+        }
+        if (nt) infoLine(body, nt);
+      }
       const nsItem = nsAll.streets[s.geom || s.now.en];
       if (nsItem) addNamesake(body, nsItem);
       const objs = stObjects[s.geom || s.now.en];
@@ -2716,7 +2724,34 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       const own = ["mod-pt", "places-pt", "mon-pt", "plq-pt", "edu-pt", "sci-pt", "mus-pt", "rel-pt", "battle-pt", "mt-pt"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "visible");
       if (own.length && map.queryRenderedFeatures(e.point, { layers: own }).length) return;      // a point of a layer that is switched on (modernism, local names, monuments, plaques) under the click has its own card (two cards at one place are not opened)
       if (!claimClick(e)) return;
-      popup(e.features[0].properties, e.lngLat);
+      const box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
+      const raw = map.queryRenderedFeatures(box, { layers: ["mon", "mon-ico"].filter((id) => map.getLayer(id)) });
+      const seen = new Set(), hits = [];
+      for (const f of (raw.length ? raw : (e.features || []))) {
+        const pr = f.properties;
+        if (!pr || seen.has(pr.id)) continue;
+        seen.add(pr.id);
+        hits.push(pr);
+      }
+      if (hits.length <= 1) return popup((hits[0] || e.features[0].properties), e.lngLat);
+      const renderMonPick = () => {
+        reopenPopup = renderMonPick;
+        const L = t(), el = document.createElement("div"); el.className = "pop";
+        const h3 = document.createElement("h3"); h3.textContent = `${L.monument || "Objects"} (${hits.length})`;
+        el.appendChild(h3);
+        for (const pr of hits) {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "pick-item";
+          btn.style.cssText = "display:block;width:100%;text-align:left;padding:5px 7px;margin:3px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:12px";
+          const nm = window.GeoTr ? (window.GeoTr.nameInfo(pr.name, lang, pr.wp).text || pr.name) : pr.name;
+          btn.textContent = (nm || pr.id) + (pr.address ? " — " + (window.GeoTr ? window.GeoTr.address(pr.address, lang) : pr.address) : "") + (pr.ye ? ` (${pr.ye})` : "");
+          btn.addEventListener("click", () => popup(pr, e.lngLat));
+          el.appendChild(btn);
+        }
+        actions(el, null, { id: hits[0].id, name: hits[0].name, reg: hits[0].reg, link: String(hits[0].id) });
+        showPopup("290px", e.lngLat, el);
+      };
+      renderMonPick();
     };
     for (const lid of ["mon", "mon-ico"]) {
       map.on("click", lid, onMonClick);
@@ -4210,7 +4245,39 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       "icon-allow-overlap": true },
       paint: { "icon-opacity": ["case", ["get", "undated"], 0.55, 1] } });
     map.addLayer({ id: key + "-lb", type: "symbol", source: key + "s", minzoom: 16, filter: mpYearFilter(key), layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#212529", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", key + "-pt", (e) => { if (!claimClick(e)) return; const f = e.features && e.features[0], c = f && m.byId.get(f.properties.id); if (c) popupMP(key, c, e.lngLat); });
+    map.on("click", key + "-pt", (e) => {
+      if (!claimClick(e)) return;
+      const box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
+      const raw = map.queryRenderedFeatures(box, { layers: [key + "-pt"] });
+      const seen = new Set(), hits = [];
+      for (const f of (raw.length ? raw : (e.features || []))) {
+        const id = f.properties && f.properties.id;
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const c = m.byId.get(id);
+        if (c) hits.push(c);
+      }
+      if (hits.length === 1) return popupMP(key, hits[0], e.lngLat);
+      if (hits.length > 1) {
+        const renderPick = () => {
+          reopenPopup = renderPick;
+          const el = document.createElement("div"); el.className = "pop";
+          const h3 = document.createElement("h3"); h3.textContent = `${mpU("k_" + (key === "plq" ? "plaque" : (hits[0].k || "mon")), key)} (${hits.length})`;
+          el.appendChild(h3);
+          for (const c of hits) {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "pick-item";
+            btn.style.cssText = "display:block;width:100%;text-align:left;padding:5px 7px;margin:3px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:12px";
+            btn.textContent = mpName(key, c) + (c.y ? " (" + c.y + ")" : "");
+            btn.addEventListener("click", () => popupMP(key, c, e.lngLat));
+            el.appendChild(btn);
+          }
+          actions(el, null, { id: (key === "mon" ? "MON:" : key === "mod" ? "MOD:" : "PLQ:") + hits[0].id, name: hits[0].n.en || "", reg: "-", link: (key === "mon" ? "mn:" : key === "mod" ? "md:" : "pq:") + hits[0].id });
+          showPopup("290px", e.lngLat, el);
+        };
+        renderPick();
+      }
+    });
     if (clustered) {
       map.on("click", key + "-cl", (e) => {
         const f = map.queryRenderedFeatures(e.point, { layers: [key + "-cl"] })[0];
