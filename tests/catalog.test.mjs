@@ -27,7 +27,11 @@ test("unified catalog tracks cross-layer date conflicts and resolved matches", (
   assert.equal(atash.phases.length, 2);
   assert.equal(atash.dates["rl:atashgah"].ye, 700);
   assert.equal(byId.get(cat.by_ref["rl:sioni"]).phases.length, 2);
-  assert.equal(byId.get(cat.by_ref["rl:anchiskhati"]).phases.length, 2);
+  const anchiskhati = byId.get(cat.by_ref["rl:anchiskhati"]);
+  assert.equal(anchiskhati.phases.length, 3);
+  for (const lang of ["ru", "en", "ka"]) {
+    assert.match(anchiskhati.phases[2][lang], /1675.*1775/);
+  }
   assert.equal(byId.get(cat.by_ref["o:3616"]).phases.length, 2);
   assert.equal(byId.get(cat.by_ref["rl:juma"]).phases.length, 2);
   assert.equal(byId.get(cat.by_ref["rl:lurji"]).phases.length, 2);

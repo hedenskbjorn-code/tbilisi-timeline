@@ -27,6 +27,26 @@ def translate_monument_fields(pairs: list[tuple[str, str]]) -> list[tuple[str, s
     return [tuple(x) for x in json.loads(r.stdout)]
 
 
+def ev_key(e: dict) -> str:
+    if e.get("id"):
+        return e["id"]
+    """Stable id of a history event: the year and FNV-1a (32 bit) of the English text over UTF-16 code units, base 36. Must equal evKey() in site/app.js."""
+    import struct
+    text = str(e.get("en") or e.get("ru") or "").encode("utf-16-le")
+    h = 0x811C9DC5
+    for cu in struct.unpack("<%dH" % (len(text) // 2), text):
+        h ^= cu
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    s = ""
+    while True:
+        h, r = divmod(h, 36)
+        s = digits[r] + s
+        if h == 0:
+            break
+    return f"{e.get('year')}-{s}"
+
+
 def load(name: str):
     p = DATA / name
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
@@ -79,7 +99,9 @@ def main() -> int:
             wp_names = [x.split(":", 1)[1] for x in str(p.get("wp") or "").split("|") if ":" in x]
             ad_ka = p.get("address") or ""
             y0, y1, ye = p.get("y0"), p.get("y1"), p.get("ye")
-            if p.get("prec") == "exact" and ye is not None:
+            if p.get("display_date"):
+                dt = p["display_date"]
+            elif p.get("prec") == "exact" and ye is not None:
                 dt = str(ye)
             elif p.get("raw_date"):
                 dt = compact_i18n(dt_ru or p.get("raw_date"), dt_en or p.get("raw_date"), p.get("raw_date"))
@@ -212,12 +234,16 @@ def main() -> int:
             doc["dt"] = str(r.get("date"))
         docs.append(doc)
 
-    # 2. History events
+    # 2. History events (the id is the same as evKey() in site/app.js: year + FNV-1a of the English text over UTF-16 code units)
     ev = load("history_events.json")
     if ev:
+        seen_ev = set()
         for idx, e in enumerate(ev.get("events", [])):
+            key = ev_key(e)
+            assert key not in seen_ev, f"event id collision {key}"
+            seen_ev.add(key)
             doc = {
-                "id": f"e:{idx}",
+                "id": f"e:{key}",
                 "n": join_uniq([e.get("ru"), e.get("en"), e.get("ka")]),
                 "ex": join_uniq([e.get("date"), e.get("year"), e.get("cat")]),
                 "y": e.get("year"),

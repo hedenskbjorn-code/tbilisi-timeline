@@ -31,6 +31,9 @@ def main():
     gp = os.path.join(R, "data", "cache", "monument_photos_geo.json")                    # the files found by coordinates (tools/fetch_monument_photos_geo.py)
     if os.path.exists(gp):
         titles |= {v["title"] for v in json.load(open(gp, encoding="utf-8")).values() if v}
+    lp = os.path.join(R, "data", "curated", "monuments_lifespan.json")                    # extra files of the same monuments (curated)
+    if os.path.exists(lp):
+        titles |= {x for v in json.load(open(lp, encoding="utf-8")).get("photos", {}).values() for x in v}
     titles = sorted(titles - {None})
     path = os.path.join(R, "data", "cache", "monument_photos.json")
     info = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}

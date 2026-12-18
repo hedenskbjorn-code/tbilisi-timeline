@@ -1,0 +1,79 @@
+{
+ "note": "Photographs of site/data/monuments.json that stand on more than one object on purpose. tests/check_data.mjs fails when a file is shared by objects that are not listed here, and when a listed pair no longer shares the file. Created 2026-12-18 after the review of the shared photos (docs/PENDING.md, 2026-12-16 to 2026-12-18).",
+ "allowed": [
+  {
+   "ids": [
+    3083,
+    3084
+   ],
+   "files": [
+    "File:2025-01-01 4 Rome Street.jpg"
+   ],
+   "reason": "Two records of one address (Rome St 4, 26 m apart); the file is named after the address."
+  },
+  {
+   "ids": [
+    3878,
+    4030
+   ],
+   "files": [
+    "File:Ermakov. Old Tbilisi. 107.jpg",
+    "File:31 - Tbilisi - 1976.jpg"
+   ],
+   "reason": "Two records of the Tbilisi City Council building (54 m apart)."
+  },
+  {
+   "ids": [
+    4001,
+    4002
+   ],
+   "files": [
+    "File:Dilapidated building, 4 Alexandre Chikvadze St., Tbilisi.jpg"
+   ],
+   "reason": "One and the same record twice (identical source description); the shared photo ends when they are merged."
+  },
+  {
+   "ids": [
+    4288,
+    4428,
+    4762
+   ],
+   "files": [
+    "File:2023-10-22 Entrance to 5 Sulkhan-Saba Street.jpg"
+   ],
+   "reason": "Three records at Sulkhan-Saba 5; the photograph is of the entrance of the number, not of a house."
+  },
+  {
+   "ids": [
+    4306,
+    4367
+   ],
+   "files": [
+    "File:Sikló a Mtatsminda hegyre. Fortepan 62383.jpg"
+   ],
+   "reason": "Funicular complex, station and viaduct (221 m apart): one photograph of the line. Kept as it was, not reviewed one by one."
+  },
+  {
+   "ids": [
+    38177,
+    38179
+   ],
+   "files": [
+    "File:2023-10-21 Kabeni Monastery.jpg"
+   ],
+   "reason": "Complex and its component (Kabeni, 43 m apart)."
+  },
+  {
+   "ids": [
+    6659,
+    6661
+   ],
+   "files": [
+    "File:2024-05-18 Betania Monastery 3.jpg",
+    "File:2024-05-18 Betania Monastery 4.jpg",
+    "File:2024-05-18 Betania Monastery 5.jpg"
+   ],
+   "reason": "Complex and its component (Betania, 33 m apart)."
+  }
+ ]
+}

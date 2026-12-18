@@ -1,0 +1,33 @@
+{
+ "note": "Photographs of site/data/monuments.json whose Wiki Loves Monuments id (data/curated/wlm_ids_commons.json) differs from the object's reg and which stay on purpose or wait for a decision. Read by tools/check_new_photos.py --wlm.",
+ "accepted": [
+  {
+   "id": 3807,
+   "files": [
+    "File:ეკლესია „ზედა ბეთლემი“, ზედა ბეთლემის ეკლესიის მიმდებარედ.jpg"
+   ],
+   "reason": "The file name says Upper Betlemi church and the card is that church; the template id 3740 of the photographer is the one that is wrong (it belongs to an object 1,021 m away)."
+  },
+  {
+   "id": 4271,
+   "files": [
+    "File:Gia Chanturia street 8 - Revaz Tabukashvili street 18.jpg"
+   ],
+   "reason": "The photograph shows the museum building, which is also record 4273 (id 5317, 27 m away): one building in two records."
+  },
+  {
+   "id": 4902,
+   "files": [
+    "File:ლურჯი მონასტერი, ქიაჩელი ლეოს ქუჩა 25.jpg"
+   ],
+   "reason": "Commons caption, coordinates and thumbnail identify the Blue Monastery at 25 Leo Kiachieli Street. Official record 4902 confirms the identity. The local register index retains 4875; the Commons template has 5018. The photo is accepted by subject, without treating the Commons number as a registry correction."
+  },
+  {
+   "id": 7942,
+   "files": [
+    "File:Narikara (8).jpg"
+   ],
+   "reason": "The thumbnail shows the church of St Nicholas inside the Narikala walls; the photographer tagged the fortress id 4696 (object 3616)."
+  }
+ ]
+}

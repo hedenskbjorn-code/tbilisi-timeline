@@ -1,0 +1,296 @@
+{
+ "note": "Corrections of the photographs of the register layer (site/data/monuments.json, 'ph'). The generic guard (photo_guard.json) covers only sculptures and plaques; this file is applied by tools/apply_register_photo_fixes.py (idempotent, --check). Each entry names the files to take off and to put on an object, the evidence and who checked. Left on purpose and not listed: 3807 (the photographer's WLM id is wrong, the card is right), 7942 (the thumbnail shows the church of St Nicholas, not the fortress), 4271/4273 (one museum building in two records).",
+ "fixes": [
+  {
+   "id": 4896,
+   "remove": [
+    "File:ანჯაფარიძე ვერიკოს ქუჩა 16.jpg"
+   ],
+   "add": [],
+   "basis": "Commons wikitext of the file: Cultural Heritage Georgia 3785 = object 4414 (S. Kldiashvili House, 27 m away), which already carries it; 4896 is reg 3642.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4684,
+   "remove": [
+    "File:Revaz Tabukashvili street 15 - Revaz Tabukashvili dead end 2 (2).jpg",
+    "File:Revaz Tabukashvili street 15 - Revaz Tabukashvili dead end 2.jpg"
+   ],
+   "add": [],
+   "basis": "Both files: Cultural Heritage Georgia 4364 = object 4633 (same address, 18 m), which already carries them; 4684 has no register number.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4914,
+   "remove": [
+    "File:ლურჯი მონასტერი, ქიაჩელი ლეოს ქუჩა 25.jpg"
+   ],
+   "add": [],
+   "basis": "Commons category 'Blue Monastery', description of the church of St Andrew: the monastery 4902 (which already carries it), not the mid-century house 4914.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 17033,
+   "remove": [
+    "File:Tbilisi City Hall.jpg"
+   ],
+   "add": [],
+   "basis": "Commons category 'Tbilisi city assembly building', description 'Tbilisi City Hall': the building 5055 (already carries it), not the square 17033.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3211,
+   "remove": [
+    "File:მიხეილ თუმანიშვილის სახელობის თეატრი.jpg"
+   ],
+   "add": [],
+   "basis": "The file shows the Mikheil Tumanishvili Theatre; its WLM id 4179 is held by no object of the layer; the house at Borjomi 2 is another building.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4288,
+   "remove": [
+    "File:2023-10-22 Plaque to Ilia Chavchavadze & Iveria newspaper at 5 Sulkhan-Saba Street.jpg"
+   ],
+   "add": [],
+   "basis": "Commons description: a memorial plaque, not a house; the plaque is already in plaques.json (node12545012701). The entrance photo of no. 5 stays.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4428,
+   "remove": [
+    "File:2023-10-22 Plaque to Ilia Chavchavadze & Iveria newspaper at 5 Sulkhan-Saba Street.jpg"
+   ],
+   "add": [],
+   "basis": "Same file as 4288: a memorial plaque, already in plaques.json.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4762,
+   "remove": [
+    "File:2023-10-22 Plaque to Ilia Chavchavadze & Iveria newspaper at 5 Sulkhan-Saba Street.jpg"
+   ],
+   "add": [],
+   "basis": "Same file as 4288: a memorial plaque, already in plaques.json.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 24378,
+   "remove": [
+    "File:Zurab Tsereteli Museum Of Modern Art 4.jpg"
+   ],
+   "add": [],
+   "basis": "Cultural Heritage Georgia 4827 = object 4028 (Tbilisi MoMA, Rustaveli 27, named in the register), 63 m away; the house at Rustaveli 32 is another building. Not added to 4028: it already carries the limit of 4 photographs (it has 'Museum Of Modern Art 5').",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3787,
+   "remove": [
+    "File:Church of Anchiskhati.2.jpg"
+   ],
+   "add": [],
+   "basis": "Commons category 'Anchiskhati Basilica', WLM 5073 = object 3914 (the church), not the bell tower 3787 (reg 5072).",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3914,
+   "remove": [],
+   "add": [
+    "File:Church of Anchiskhati.2.jpg"
+   ],
+   "basis": "Receives the file taken off 3787.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4027,
+   "remove": [
+    "File:Giorgi Atoneli street 3, Bell tower (2).jpg",
+    "File:Giorgi Atoneli street 3, Bell tower.jpg",
+    "File:Giorgi Atoneli street 3, Bell tower (3).jpg"
+   ],
+   "add": [],
+   "basis": "Files of the bell tower of Vank church (category 'Vank cathedral (Tbilisi)'), WLM 3735 = object 3957; 4027 is the house at Atoneli 3 (reg 3734).",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3957,
+   "remove": [],
+   "add": [
+    "File:Giorgi Atoneli street 3, Bell tower (3).jpg"
+   ],
+   "basis": "Receives the third bell-tower file (it already carries the other two).",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4185,
+   "remove": [
+    "File:Qashveti9996.jpg"
+   ],
+   "add": [],
+   "basis": "Thumbnail: a gravestone slab in the Kashveti churchyard (category 'Kashveti Church graveyard'), WLM 4842 = the church; not the Baratashvili family vault 4185. Not moved to the church: a gravestone is no card photo.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4758,
+   "remove": [
+    "File:გრიბოედოვის ქუჩა 8-10.jpg"
+   ],
+   "add": [],
+   "basis": "Commons category 'Tbilisi State Conservatoire', WLM 4085 = object 4245 (Griboedov 8).",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4245,
+   "remove": [],
+   "add": [
+    "File:გრიბოედოვის ქუჩა 8-10.jpg"
+   ],
+   "basis": "Receives the file taken off 4758.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 16024,
+   "remove": [
+    "File:იოანე ღვთისმეტყველის ეკლესია, ქიაჩელი ლეოს ქუჩა 21.jpg"
+   ],
+   "add": [],
+   "basis": "Commons category 'Church of John the Apostle, Tbilisi', WLM 5015 = object 4718 (the church), not the house at Kiacheli 21a.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 4718,
+   "remove": [],
+   "add": [
+    "File:იოანე ღვთისმეტყველის ეკლესია, ქიაჩელი ლეოს ქუჩა 21.jpg"
+   ],
+   "basis": "Receives the file taken off 16024.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3897,
+   "remove": [
+    "File:The Juma Mosque, Tbilisi, Jomeh Mosque- مسجد جمعه در تفلیس گرجستان 07.jpg",
+    "File:The Juma Mosque, Tbilisi, Jomeh Mosque- مسجد جمعه در تفلیس گرجستان 06.jpg"
+   ],
+   "add": [],
+   "basis": "Commons category 'Juma Mosque, Tbilisi at night', WLM 3998 = object 3827 (the mosque); 3897 is a house at Abanos lane 13.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3827,
+   "remove": [],
+   "add": [
+    "File:The Juma Mosque, Tbilisi, Jomeh Mosque- مسجد جمعه در تفلیس گرجستان 07.jpg",
+    "File:The Juma Mosque, Tbilisi, Jomeh Mosque- مسجد جمعه در تفلیس گرجستان 06.jpg"
+   ],
+   "basis": "Receives the two files taken off 3897.",
+   "by": "claude, checked against the Commons categories and thumbnails",
+   "date": "2026-12-18"
+  },
+  {
+   "id": 3526,
+   "by": "codex",
+   "date": "2026-12-18",
+   "remove": [
+    "File:Orbeliani baths 17.jpg",
+    "File:Orbeliani baths 18.jpg",
+    "File:Orbeliani baths 19.jpg"
+   ],
+   "add": [],
+   "basis": "Commons captions and thumbnails show Chreli/Orbeliani Baths (register 3740, WLM 3668); official record 3526 describes a different object.",
+   "evidence": [
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3526",
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3740"
+   ]
+  },
+  {
+   "id": 3529,
+   "by": "codex",
+   "date": "2026-12-18",
+   "remove": [
+    "File:Orbeliani baths 06.jpg",
+    "File:Orbeliani baths 07.jpg",
+    "File:Orbeliani baths 09.jpg"
+   ],
+   "add": [],
+   "basis": "Commons captions and thumbnails show Chreli/Orbeliani Baths (register 3740, WLM 3668); official record 3529 describes a different object.",
+   "evidence": [
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3529",
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3740"
+   ]
+  },
+  {
+   "id": 3596,
+   "by": "codex",
+   "date": "2026-12-18",
+   "remove": [
+    "File:Orbeliani baths 03.jpg"
+   ],
+   "add": [],
+   "basis": "Commons captions and thumbnails show Chreli/Orbeliani Baths (register 3740, WLM 3668); official record 3596 describes a different object.",
+   "evidence": [
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3596",
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3740"
+   ]
+  },
+  {
+   "id": 4185,
+   "by": "codex",
+   "date": "2026-12-18",
+   "remove": [
+    "File:Qashveti16.jpg",
+    "File:Qashveti999489.jpg"
+   ],
+   "add": [],
+   "basis": "Commons thumbnails show individual gravestones, not the Baratashvili family chapel described in register 4185.",
+   "evidence": [
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=4185"
+   ]
+  },
+  {
+   "id": 3740,
+   "by": "codex",
+   "date": "2026-12-18",
+   "remove": [],
+   "add": [
+    "File:Orbeliani baths 06.jpg"
+   ],
+   "basis": "Commons caption, WLM 3668 and the thumbnail of the tiled main facade match register 3740, Chreli Baths.",
+   "evidence": [
+    "https://memkvidreoba.gov.ge/objects/immovable/immovableObject?id=3740"
+   ]
+  },
+  {
+   "id": 3534,
+   "remove": [
+    "File:Orbeliani Baths, Tbilisi - Օրբելիանի բաղնիք, Թբիլիսի.jpg"
+   ],
+   "add": [
+    "File:Tbilisi Sulphur Baths in Abanotubani.jpg",
+    "File:Abanotubani Tbilisi Georgia.jpg"
+   ],
+   "basis": "The previous photo shows the blue-tiled Orbeliani Baths (record 3740 / heritage ID 3668). Both replacements are tagged 3669 on Commons. The entrance and brick domes, the long wall with blind arches, and the adjoining brick hotel match passport photographs 310098, 310101 and 310102.",
+   "by": "Codex, checked Commons thumbnails, metadata and register photographs",
+   "date": "2026-12-18"
+  }
+ ]
+}

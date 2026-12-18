@@ -1,5 +1,125 @@
 [
  {
+  "version": "1.11.2",
+  "date": "2026-12-19",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "В карточке Большой синагоги уточнены этапы строительства по газетам 1903 и 1909 годов.",
+    "en": "Added documented milestones from 1903 and 1909 to the Great Synagogue card.",
+    "ka": "გასწორდა შეცდომები."
+   }
+  ]
+ },
+ {
+  "version": "1.11.1",
+  "date": "2026-12-19",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Уточнена датировка церкви Михаила Тверского.",
+    "en": "Corrected the construction dates of the Church of St Michael of Tver.",
+    "ka": "გასწორდა შეცდომები."
+   }
+  ]
+ },
+ {
+  "version": "1.11.0",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "Исправлены ошибки.",
+    "en": "Bug fixes.",
+    "ka": "გასწორდა შეცდომები."
+   },
+   {
+    "t": "fix",
+    "ru": "В карточках городской стены на маршруте добавлены ссылки на паспорта реестра и уточнена датировка участка на улице Пушкина.",
+    "en": "Added heritage register links to the city wall stops and corrected the date range for the section on Pushkin Street.",
+    "ka": "მარშრუტის ბარათებს ქალაქის გალავნის შესახებ დაემატა რეესტრის ბმულები და დაზუსტდა პუშკინის ქუჩაზე მდებარე მონაკვეთის დათარიღება."
+   },
+   {
+    "t": "fix",
+    "ru": "На маршруте уточнены сведения о комплексе церкви Кукия, Григорианской церкви, храме Святого Або и здании издательства. В карточки добавлены ссылки на реестр.",
+    "en": "Updated the Kukia Church Complex, Gregorian Church, St. Abo Church and publishing house stops, and added links to their heritage register records.",
+    "ka": "მარშრუტზე დაზუსტდა კუკიის ეკლესიის კომპლექსის, გრიგორიანული ეკლესიის, წმინდა აბოს ტაძრისა და გამომცემლობის შენობის ცნობები და დაემატა რეესტრის ბმულები."
+   },
+   {
+    "t": "fix",
+    "ru": "На маршруте уточнены сведения о Сурб Саркисе, Нарикале, Сурб Геворге и консерватории. Даты здания консерватории и основания учреждения указаны отдельно.",
+    "en": "Updated the Surb Sarkis, Narikala, Surb Gevorg and Conservatoire stops. The Conservatoire card distinguishes the building dates from the institution’s founding.",
+    "ka": "მარშრუტზე დაზუსტდა სურბ სარქისის, ნარიყალას, სურბ გევორგისა და კონსერვატორიის ცნობები. ცალ-ცალკეა მითითებული კონსერვატორიის შენობისა და დაწესებულების დაარსების თარიღები."
+   },
+   {
+    "t": "fix",
+    "ru": "Уточнено, что точка маршрута у Оперы находится в саду. Добавлены ссылки на паспорта сада, серных бань, башни Габриадзе и Старой Троицкой церкви.",
+    "en": "Clarified that the Opera route marker is in the garden and added heritage register links for the garden, sulphur baths, Gabriadze Clock Tower and Old Trinity Church.",
+    "ka": "დაზუსტდა ოპერის მარშრუტის წერტილის მდებარეობა ბაღში. დაემატა ბაღის, გოგირდის აბანოების, გაბრიაძის კოშკისა და ძველი სამების ეკლესიის რეესტრის ბმულები."
+   },
+   {
+    "t": "fix",
+    "ru": "На маршруте уточнены история театрального университета, описание Кукийской крепости и даты оперного театра. Добавлены ссылки на официальные источники.",
+    "en": "Updated the theatre university, Kukia Fortress and Opera stops using official sources, with separate dates for the Opera institution and its current building.",
+    "ka": "ოფიციალური წყაროების მიხედვით დაზუსტდა თეატრალური უნივერსიტეტის, კუკიის ციხისა და ოპერის თეატრის აღწერები. ოპერის დაარსებისა და ამჟამინდელი შენობის თარიღები ცალ-ცალკეა მითითებული."
+   },
+   {
+    "t": "fix",
+    "ru": "В семь карточек бегового маршрута добавлены ссылки на паспорта реестра.",
+    "en": "Added heritage register links to seven running route stops.",
+    "ka": "მარშრუტის შვიდ ბარათს დაემატა რეესტრის ბმულები."
+   },
+   {
+    "t": "fix",
+    "ru": "Уточнены датировки четырёх остановок бегового маршрута и описания Прохладной бани и здания Министерства образования.",
+    "en": "Corrected four running route dates and clarified the descriptions of the Cool Bath and the Ministry of Education building.",
+    "ka": "დაზუსტდა მარშრუტის ოთხი ობიექტის დათარიღება და გრილი აბანოსა და განათლების სამინისტროს შენობის აღწერები."
+   },
+   {
+    "t": "fix",
+    "ru": "Проверены датировки пяти остановок бегового маршрута. В карточках добавлены ссылки на паспорта реестра.",
+    "en": "Checked the dates of five running route stops and added links to their heritage register records.",
+    "ka": "გადამოწმდა მარშრუტის ხუთი ობიექტის დათარიღება და ბარათებს დაემატა რეესტრის ბმულები."
+   },
+   {
+    "t": "fix",
+    "ru": "На беговом маршруте уточнён адрес Преображенской церкви и исправлено посвящение храма Метехи.",
+    "en": "Corrected the listed address of the Transfiguration Church and the dedication of Metekhi Church on the running route.",
+    "ka": "მარშრუტზე დაზუსტდა ფერისცვალების ეკლესიის მისამართი და მეტეხის ტაძრის სახელწოდება."
+   },
+   {
+    "t": "fix",
+    "ru": "В карточке мечети Джума уточнены даты нынешнего здания и более ранних мечетей на этом месте.",
+    "en": "The Juma Mosque card distinguishes the dates of the present building and the earlier mosques on the site.",
+    "ka": "ჯუმა მეჩეთის ბარათში ცალ-ცალკეა მითითებული დღევანდელი შენობისა და ამ ადგილას ადრე მდგარი მეჩეთების თარიღები."
+   },
+   {
+    "t": "fix",
+    "ru": "Уточнены датировки бань на улице Абано и восстановления церкви Святого Николая в Нарикале.",
+    "en": "Clarified the date of the baths on Abano Street and the reconstruction dates of St Nicholas Church at Narikala.",
+    "ka": "დაზუსტდა აბანოს ქუჩაზე მდებარე აბანოებისა და ნარიყალას წმინდა ნიკოლოზის ეკლესიის აღდგენის დათარიღება."
+   },
+   {
+    "t": "fix",
+    "ru": "Заменены фотографии бань на улице Абано в карточке карты и бегового маршрута.",
+    "en": "Corrected the Abano Street baths photos on the map and running route.",
+    "ka": "რუკაზე და მარშრუტზე გასწორდა აბანოს ქუჩაზე მდებარე აბანოების ფოტოები."
+   },
+   {
+    "t": "fix",
+    "ru": "Уточнены датировки объектов бегового маршрута. У Сиони и Анчисхати отдельно указано, что датировки относятся к колокольням.",
+    "en": "Corrected running route dates and identified the dates of the Sioni and Anchiskhati bell towers separately.",
+    "ka": "დაზუსტდა მარშრუტის ობიექტების დათარიღება. სიონისა და ანჩისხატის ბარათებში მითითებულია სამრეკლოების თარიღები."
+   },
+   {
+    "t": "fix",
+    "ru": "Сверены все остановки бегового маршрута. Исправлены описания зданий и учреждений, ссылки на паспорта и фотографии.",
+    "en": "Reviewed every running route stop and corrected building and institution descriptions, heritage register links and photos.",
+    "ka": "გადამოწმდა მარშრუტის ყველა გაჩერება. გასწორდა შენობებისა და დაწესებულებების აღწერები, რეესტრის ბმულები და ფოტოები."
+   }
+  ]
+ },
+ {
   "version": "1.10.4",
   "date": "2026-12-16",
   "items": [

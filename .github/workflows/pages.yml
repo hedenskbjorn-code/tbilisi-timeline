@@ -38,6 +38,8 @@ jobs:
           node-version: 22
           cache: 'npm'
       - run: npm ci --no-audit --no-fund
+      - run: python3 -P tools/kb/plaque_release.py --ci
+      - run: python3 -P tests/plaque_release_test.py
       - run: python3 -P tools/build_all.py --stage
       - run: node tests/check_data.mjs
       - run: node --test tests/*.test.mjs
@@ -57,11 +59,11 @@ jobs:
           - shard: 1
             files: tests/e2e/basemap.test.mjs tests/e2e/battles_map.test.mjs tests/e2e/close_outside.test.mjs tests/e2e/filters.test.mjs tests/e2e/groups.test.mjs tests/e2e/header.test.mjs
           - shard: 2
-            files: tests/e2e/idle_load.test.mjs tests/e2e/layers.test.mjs tests/e2e/lazy_retry.test.mjs tests/e2e/modernism.test.mjs tests/e2e/monuments.test.mjs tests/e2e/object_link.test.mjs
+            files: tests/e2e/idle_load.test.mjs tests/e2e/layers.test.mjs tests/e2e/lazy_retry.test.mjs tests/e2e/modernism.test.mjs tests/e2e/monuments.test.mjs tests/e2e/object_link.test.mjs tests/e2e/audit_fixes.test.mjs
           - shard: 3
             files: tests/e2e/osm_names.test.mjs tests/e2e/overlaps.test.mjs tests/e2e/panel.test.mjs tests/e2e/parks.test.mjs tests/e2e/perf.test.mjs tests/e2e/place_areas.test.mjs tests/e2e/places.test.mjs
           - shard: 4
-            files: tests/e2e/mode.test.mjs tests/e2e/religious_osm.test.mjs tests/e2e/report_button.test.mjs tests/e2e/smoke.test.mjs tests/e2e/tour.test.mjs tests/e2e/ui.test.mjs
+            files: tests/e2e/mode.test.mjs tests/e2e/religious_osm.test.mjs tests/e2e/report_button.test.mjs tests/e2e/smoke.test.mjs tests/e2e/tour.test.mjs tests/e2e/ui.test.mjs tests/e2e/views_swipe.test.mjs tests/e2e/density_lazy.test.mjs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

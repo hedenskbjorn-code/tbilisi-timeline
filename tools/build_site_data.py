@@ -186,6 +186,7 @@ for f in src["features"]:
             "id": p["id"], "name": p.get("name"), "address": p.get("address"), "cls": cls, "fn": cur_fn,
             "monument": p.get("status") == "monument", "national": bool(p.get("national")),
             "reg": p.get("registry_n"), "raw_date": p.get("raw_date"),
+            **({"display_date": p["display_date"]} if p.get("display_date") else {}),
             "y0": p.get("year_from"), "y1": p.get("year_to"), "ye": ye_show, "ym": ye_mid,
             "prec": p.get("date_precision"), "src": p.get("date_source"),
             "unc": bool(p.get("location_uncertain")),

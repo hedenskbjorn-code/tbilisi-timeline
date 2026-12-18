@@ -1,0 +1,59 @@
+{
+ "note": "Lifespan data of monuments: 'end' = the year after which the monument no longer stands (y1: the first year without it), with a state source and a verbatim quotation; 'photos' = extra Wikimedia Commons files of the same monument (the first is the main one when the object has none). Applied to site/data/sculptures.json by tools/apply_monument_lifespan.py (idempotent, --check); the photo files are described by tools/fetch_monument_photos.py. Not read by tools/apply_monuments.py: that tool is no longer used to rebuild the layer (the file was corrected after the freeze of 2026-12-03).",
+ "end": {
+  "KAW_174": {
+   "y1": 1991,
+   "u": "https://dspace.nplg.gov.ge/handle/1234/75949",
+   "q": "ძეგლმა 1991 წლამდე იარსება. სურათზე ასახულია მისი დემონტაჟი"
+  },
+  "KAW_168": {
+   "y1": 1989,
+   "u": "https://georgianencyclopedia.ge/ka/pdf-export/9442",
+   "q": "1989 აიღეს ს. კიროვის ძეგლი (დაიდგა 1936)"
+  },
+  "KAW_050": {
+   "y1": 1922,
+   "u": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%94%E1%83%92%E1%83%9A%E1%83%94%E1%83%91%E1%83%98",
+   "q": "ზაარბრიუკენის მოედანი (აიღეს 1922).",
+   "sec": 1
+  },
+  "KAW_062": {
+   "y1": 1990,
+   "u": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%94%E1%83%92%E1%83%9A%E1%83%94%E1%83%91%E1%83%98",
+   "q": "დიმიტრი უზნაძის ქუჩა (აიღეს 1990).",
+   "sec": 1
+  },
+  "KAW_067": {
+   "y1": 1998,
+   "u": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%94%E1%83%92%E1%83%9A%E1%83%94%E1%83%91%E1%83%98",
+   "q": "9 აპრილის სახელობის ბაღი (აიღეს 1998).",
+   "sec": 1
+  },
+  "KAW_080": {
+   "y1": 1991,
+   "u": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%94%E1%83%92%E1%83%9A%E1%83%94%E1%83%91%E1%83%98",
+   "q": "მეტრო ავლაბრის წინ (აიღეს 1991).",
+   "sec": 1
+  },
+  "KAW_177": {
+   "y1": 1989,
+   "u": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%94%E1%83%92%E1%83%9A%E1%83%94%E1%83%91%E1%83%98",
+   "q": "ცოტნე დადიანის ქუჩა (აიღეს 1989).",
+   "sec": 1
+  },
+  "KAW_189": {
+   "y1": 1989,
+   "u": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%94%E1%83%92%E1%83%9A%E1%83%94%E1%83%91%E1%83%98",
+   "q": "შოთა რუსთაველის გამზირი. პარლამენტის შენობის წინ (აიღეს 1989).",
+   "sec": 1
+  }
+ },
+ "photos": {
+  "KAW_050": [
+   "File:Monument to Prince Vorontsov at Mikhailovsky Bridge, Tiflis (C).jpg",
+   "File:Monument to Prince Vorontsov at Mikhailovsky Bridge, Tiflis (A).jpg",
+   "File:Monument to Prince Vorontsov at Mikhailovsky Bridge, Tiflis (B).jpg",
+   "File:Monument to Prince Vorontsov at Mikhailovsky Bridge, Tiflis.jpg"
+  ]
+ }
+}

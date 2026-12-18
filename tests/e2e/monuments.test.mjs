@@ -31,7 +31,7 @@ test("the files are lazy and both layers are off", async () => {
 test("the monuments of the year: the layer shows the dated objects up to the year, the sub box adds the undated ones", async () => {
   await page.check("#showMon");
   await page.waitForFunction(() => window.TT_E2E.map.getSource("mons"), null, { timeout: 20000 });
-  const dated = MON.items.filter((c) => c.y != null && c.y <= 1990).length;
+  const dated = MON.items.filter((c) => c.y != null && c.y <= 1990 && !(c.y1 <= 1990)).length;          // y1: the first year without the monument
   assert.equal(await feats("mons"), dated);
   assert.ok(dated > 20 && dated < MON.items.length);
   assert.equal(await page.locator("#showMonUndated").isVisible(), true);
@@ -164,7 +164,7 @@ test("slider bounce 1900 -> 1990 -> 1900 -> pause -> 1990 updates cluster source
     assert.equal(selected, year, `slider position ${position} should select ${year}`);
   };
   const assertClusterSource = async (year) => {
-    const expected = MON.items.filter((c) => c.y != null && c.y <= year).map((c) => c.id).sort();
+    const expected = MON.items.filter((c) => c.y != null && c.y <= year && !(c.y1 <= year)).map((c) => c.id).sort();
     const actual = await page.evaluate(() =>
       window.TT_E2E.map.getSource("mons").serialize().data.features.map((f) => f.properties.id).sort());
     assert.deepEqual(actual, expected, `dated sculptures in the cluster source for ${year}`);

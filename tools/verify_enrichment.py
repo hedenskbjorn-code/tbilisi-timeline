@@ -103,6 +103,37 @@ def load_monuments_by_id():
     return {str(f["properties"]["id"]): f["properties"] for f in data.get("features", [])}
 
 
+def check_passport_transcription(item, georgian):
+    """Reconstruct a parallel reading text while preserving the raw passport."""
+    transcript = item.get("fetched_text") or ""
+    edits = item.get("source_edits") or []
+    if not edits:
+        return ["missing passport transcription edits"], []
+    errors = []
+    corroboration = []
+    for edit in edits:
+        before, after = edit.get("before", ""), edit.get("after", "")
+        if not before or not after or before == after or transcript.count(before) != 1 or not edit.get("reason"):
+            errors.append(f"invalid or ambiguous passport transcription edit: {before!r}")
+            continue
+        original_numbers = re.findall(r"\d+", before)
+        revised_numbers = re.findall(r"\d+", after)
+        if original_numbers != revised_numbers:
+            support = edit.get("support") or {}
+            quote = support.get("aq") or ""
+            snapshot = support.get("fetched_text") or ""
+            added = set(revised_numbers) - set(original_numbers)
+            if (not support.get("source_url", "").startswith("https://") or not quote
+                    or quote not in snapshot or not added or not added <= set(re.findall(r"\d+", quote))):
+                errors.append(f"uncorroborated numeric change in passport transcription: {before!r}")
+                continue
+            corroboration.append(quote)
+        transcript = transcript.replace(before, after, 1)
+    if transcript != georgian:
+        errors.append("ka: passport reading text must match the source and declared edits exactly")
+    return errors, corroboration
+
+
 def verify_bundle(bundle, monuments_by_id=None):
     mon = monuments_by_id if monuments_by_id is not None else load_monuments_by_id()
     items = bundle.get("items") or []
@@ -118,27 +149,34 @@ def verify_bundle(bundle, monuments_by_id=None):
         texts = item.get("texts") or {}
         allowed_lat = item.get("allowed_latin") or []
         errs = []
+        passport = kind in ("reg_passport", "reg_passport_transcription")
+        corroboration = []
 
         if not fetched and not approved:
             errs.append("missing 'fetched_text' or 'owner_approved_facts'")
 
-        if kind == "place":
+        if kind in ("place", "reg_desc") or passport:
             if not aq or not sq(aq):
                 errs.append("missing verbatim quote 'aq'")
             elif fetched and sq(aq) not in fetched:
                 errs.append("quote 'aq' is NOT a verbatim substring of fetched_text")
+        if kind == "reg_passport" and item.get("fetched_text") != texts.get("ka"):
+            errs.append("ka: full passport must match the exact source snapshot")
+        if kind == "reg_passport_transcription":
+            transcription_errors, corroboration = check_passport_transcription(item, texts.get("ka"))
+            errs.extend(transcription_errors)
 
         if set(texts.keys()) != {"ru", "en", "ka"}:
             errs.append(f"texts must have exact keys ru/en/ka, got {sorted(texts.keys())}")
         else:
-            max_len = 330 if kind == "dw" else 320
+            max_len = 420 if kind == "reg_desc" else (330 if kind == "dw" else 320)
             yrs = {}
             for lg in ("ru", "en", "ka"):
                 val = (texts.get(lg) or "").strip()
                 if not val:
                     errs.append(f"{lg}: empty text")
                     continue
-                if len(val) > max_len:
+                if not passport and len(val) > max_len:
                     errs.append(f"{lg}: length {len(val)} exceeds {max_len}")
                 errs.extend(check_script_purity(lg, val, allowed_lat))
                 errs.extend(check_glossary(lg, val, fetched))
@@ -150,7 +188,7 @@ def verify_bundle(bundle, monuments_by_id=None):
             # Grounding pool for years
             reg_id = str(item.get("reg_id") or (iid[2:] if iid.startswith("o:") else iid))
             m = mon.get(reg_id)
-            ground_pool = f"{fetched} {approved}"
+            ground_pool = " ".join([fetched, approved, *corroboration])
             if m:
                 ground_pool += f" {m.get('y0', '')} {m.get('y1', '')} {m.get('ye', '')}"
             grounded_years = extract_years(ground_pool)

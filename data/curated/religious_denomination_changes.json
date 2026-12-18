@@ -1,0 +1,22 @@
+{
+ "note": "Changes of denomination of a building: the old record gets 'to' (the first year when it is no longer so) and the old 'rel'; a new record (no 'rid': the passport belongs to the first one) gets the new 'rel' and 'from'. Applied to site/data/religious.json by tools/apply_religious_denomination_changes.py (idempotent, --check). The Georgian notes are from Gemini (pasted by the owner, 2026-12-18; work/research/results/changelog_photos_ka_gemini_20261218.txt).",
+ "changes": {
+  "reg2764": {
+   "old_rel": "armenian",
+   "year": 1990,
+   "new_id": "reg2764_1990",
+   "new_rel": "orthodox",
+   "src": "Passport of the register object 5169 (St Nino, Nino Chkheidze St. 32): built by the Gregorian parish that settled in Chugureti; closed after the Sovietisation; since 1990 renovated, when it was transferred to the Patriarchate of Georgia (site/data/passports/12.json, key 2764; quotation: «1990 წლიდან დაიწო ეკლესიის განახლება, როდესაც საქართველოს საპატრიარქოს გადაეცა»).",
+   "old_note_add": {
+    "ru": "Построена григорианским (армянским) приходом; при советской власти закрыта; с 1990 года передана Патриархату Грузии (паспорт реестра).",
+    "en": "Built by a Gregorian (Armenian) parish; closed under Soviet rule; transferred to the Patriarchate of Georgia from 1990 (register passport).",
+    "ka": "აგებულია გრიგორიანული (სომხური) მრევლის მიერ; საბჭოთა პერიოდში დაიკეტა; 1990 წლიდან გადაეცა საქართველოს საპატრიარქოს (რეესტრის პასპორტი)."
+   },
+   "new_note_add": {
+    "ru": "Передана Патриархату Грузии в 1990 году и обновлена (паспорт реестра); до этого — григорианская (армянская) церковь.",
+    "en": "Transferred to the Patriarchate of Georgia in 1990 and renovated (register passport); before that, a Gregorian (Armenian) church.",
+    "ka": "1990 წელს გადაეცა საქართველოს საპატრიარქოს და განახლდა (რეესტრის პასპორტი); მანამდე გრიგორიანული (სომხური) ეკლესია იყო."
+   }
+  }
+ }
+}

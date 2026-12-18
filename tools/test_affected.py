@@ -23,6 +23,8 @@ ALL_E2E = [
 RULES = [
     ("site/data/places.json", ["parks.test.mjs", "places.test.mjs", "place_areas.test.mjs", "osm_names.test.mjs", "object_link.test.mjs"]),
     ("site/data/monuments.json", ["monuments.test.mjs", "object_link.test.mjs", "perf.test.mjs", "layers.test.mjs"]),
+    ("site/data/monuments_desc.json", ["monuments.test.mjs", "object_link.test.mjs"]),
+    ("site/data/passports/", ["monuments.test.mjs", "object_link.test.mjs"]),
     ("site/data/photos.json", ["monuments.test.mjs", "object_link.test.mjs", "perf.test.mjs", "modernism.test.mjs"]),
     ("site/data/religious.json", ["layers.test.mjs", "religious_osm.test.mjs", "object_link.test.mjs", "perf.test.mjs"]),
     ("site/data/religious_osm.json", ["layers.test.mjs", "religious_osm.test.mjs", "object_link.test.mjs", "perf.test.mjs"]),
@@ -58,6 +60,7 @@ RULES = [
     ("site/js/plans.js", ["basemap.test.mjs", "layers.test.mjs", "perf.test.mjs"]),
     ("site/js/timeline.js", ["monuments.test.mjs", "battles_map.test.mjs", "perf.test.mjs"]),
     ("site/js/tour.js", ["tour.test.mjs", "perf.test.mjs"]),
+    ("site/js/nav.js", ["audit_fixes.test.mjs", "object_link.test.mjs", "monuments.test.mjs", "perf.test.mjs"]),
     ("site/photo.js", ["ui.test.mjs", "monuments.test.mjs", "object_link.test.mjs", "perf.test.mjs"]),
     ("site/pwa.js", ["smoke.test.mjs", "ui.test.mjs", "perf.test.mjs"]),
     ("site/sw.js", ["smoke.test.mjs", "perf.test.mjs"]),

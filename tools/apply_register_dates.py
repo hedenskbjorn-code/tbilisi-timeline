@@ -149,6 +149,21 @@ def main():
     ov_p = os.path.join(R, "data", "monument_date_overrides.json")
     raw_txt = open(ov_p, encoding="utf-8").read()
     ov = json.loads(raw_txt)
+    for k, correction in ov["objects"].items():
+        if not correction.get("display_date"):
+            continue
+        records = [feature["properties"] for feature in md["features"] if str(feature["properties"]["id"]) == k]
+        if len(records) != 1:
+            raise SystemExit(f"Expected exactly one monument row for #{k}; found {len(records)}")
+        pr = records[0]
+        allowed_years = (correction["previous_years"], [correction["year_from"], correction["year_to"], correction["year_to"]])
+        if (raw.get(k, {}).get("ExactDate") != correction["expected_raw_date"]
+                or pr.get("raw_date") != correction["expected_raw_date"]
+                or [pr.get("y0"), pr.get("y1"), pr.get("ye")] not in allowed_years
+                or not correction.get("source_quote")
+                or correction["source_quote"] not in (raw[k].get("Description") or "")):
+            raise SystemExit(f"The date or source text for #{k} differs from the reviewed correction")
+        new[k] = correction
     add = {k: v for k, v in new.items() if k not in ov["objects"]}
     if add and not DRY:
         head, tail = raw_txt.rstrip("\n").rsplit("\n }}", 1)
@@ -160,6 +175,8 @@ def main():
         pr = byid[int(k)]
         exact = v["date_precision"] == "exact"
         want = {"y0": v["year_from"], "y1": v["year_to"], "ye": v["year_est"] if exact else v["year_to"], "ym": v["year_est"], "prec": v["date_precision"], "src": v["date_source"]}
+        if v.get("display_date"):
+            want["display_date"] = v["display_date"]
         if any(pr.get(a) != b for a, b in want.items()):
             pr.update(want)
             changed += 1

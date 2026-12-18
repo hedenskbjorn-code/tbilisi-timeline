@@ -1,0 +1,36 @@
+{
+  "type": "array",
+  "minItems": 100,
+  "items": {
+    "type": "object",
+    "required": ["id", "year", "window", "image", "title", "author", "note", "license"],
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "year": { "type": "integer", "minimum": 1000, "maximum": 2100 },
+      "from": { "type": "integer", "minimum": 1000, "maximum": 2100 },
+      "window": { "type": "integer", "minimum": 1, "maximum": 400 },
+      "image": { "type": "string", "pattern": "^(data/views/[^/]+\\.webp|https://(upload|thumb)\\.wikimedia\\.org/.+)$" },
+      "page": { "type": "string", "pattern": "^https://" },
+      "title": { "$ref": "#/$defs/text" },
+      "author": { "$ref": "#/$defs/text" },
+      "note": { "$ref": "#/$defs/text" },
+      "license": {
+        "oneOf": [
+          { "type": "string", "minLength": 2 },
+          { "$ref": "#/$defs/text" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "required": ["ru", "en"],
+      "properties": {
+        "ru": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 },
+        "ka": { "type": "string" }
+      }
+    }
+  }
+}

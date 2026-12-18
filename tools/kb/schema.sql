@@ -109,7 +109,7 @@ CREATE TABLE relation (
   id INTEGER PRIMARY KEY,
   from_entity_id TEXT NOT NULL REFERENCES entity(id) ON DELETE CASCADE,
   to_entity_id TEXT NOT NULL REFERENCES entity(id) ON DELETE CASCADE,
-  rel_type TEXT NOT NULL,                   -- on_street | namesake | in_tour | ruled_state | same_as | stop_of
+  rel_type TEXT NOT NULL,                   -- on_street | namesake | in_tour | ruled_state | same_as | stop_of | on_building (plaque -> register building)
   sort_order INTEGER NOT NULL DEFAULT 0,
   meta_json TEXT
 );

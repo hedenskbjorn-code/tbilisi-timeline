@@ -28,7 +28,10 @@ export function startServer(port = 0, host = "127.0.0.1") {
       if (e) { res.writeHead(404); return res.end("not found"); }
       const ext = path.extname(f);
       const h = { "content-type": MIME[ext] || "application/octet-stream", "cache-control": "no-store" };
-      if (ZIP.has(ext)) { let z = GZ_CACHE.get(f); if (!z) { z = zlib.gzipSync(d, { level: 6 }); GZ_CACHE.set(f, z); } d = z; h["content-encoding"] = "gzip"; }
+      if (ZIP.has(ext)) {                                   // the gzip copy is kept per file AND per change of the file: a long-running local server must show an edited file
+        const key = f + "|" + fs.statSync(f).mtimeMs + "|" + d.length;
+        let z = GZ_CACHE.get(key); if (!z) { z = zlib.gzipSync(d, { level: 6 }); GZ_CACHE.set(key, z); } d = z; h["content-encoding"] = "gzip";
+      }
       res.writeHead(200, h);
       res.end(d);
     });

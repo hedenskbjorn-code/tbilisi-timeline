@@ -150,6 +150,8 @@ svg.evico { width:14px; height:14px; stroke-width:2; }
 .ph img { display:block; width:100%; height:auto; border-radius:4px; background:var(--line); }
 .ph.small { display:inline-block; width:calc(50% - 4px); vertical-align:top; }
 .ph.small:nth-of-type(2) { margin-right:6px; }
+.photos.n4 .ph.small { width:calc(33.33% - 5px); }
+.photos.n4 .ph.small:nth-of-type(3) { margin-right:6px; }
 .ph figcaption { font-size:11px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
 .pop .small { font-size:12px; }
 .pop .nearby { margin-top:8px; padding-top:6px; border-top:1px solid var(--line); color:var(--muted); line-height:1.5; }
@@ -236,7 +238,7 @@ body.panel-open #yearchip { display:none; }
 .viewbox { width:min(900px,100%); }
 .viewbox img { display:block; width:100%; max-height:62vh; object-fit:contain; background:#0002; border-radius:6px; margin:6px 0; }
 .viewbox .small { margin-top:3px; }
-.vmwrap { position:relative; }
+.vmwrap { position:relative; touch-action:pan-y pinch-zoom; }   /* a horizontal swipe is ours (turns the picture); vertical scroll and pinch stay with the browser */
 .vmnav { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:60px; padding:0; border:0; border-radius:8px; background:#000a; color:#fff; font-size:34px; line-height:1; cursor:pointer; }
 .vmnav:hover { background:#000d; }
 .vmnav[hidden] { display:none; }
@@ -597,3 +599,33 @@ body.sliding #evmarks button { pointer-events:none; }
 #filters .gmhead .row { flex:1; }
 #filters .gmtoggle { flex:none; margin-top:6px; padding:0 8px; min-width:30px; height:26px; line-height:24px; }
 .row.sub2 { margin-left:44px; }
+
+/* Phone tap targets (step 1 of the mobile rework, 2026-12-18): every control that is tapped with a finger is at least 44x44 CSS px
+   (Apple HIG 44 pt; WCAG 2.2 SC 2.5.8 asks only 24 px). One block at the end so it wins the many earlier per-element overrides;
+   the offsets that depend on the header height (60 px instead of 56 px) and on the chip row (44 px) are moved by the same amounts. */
+@media (max-width:640px) {
+  #top #btnInfo, #top #btnFilters, #top #btnViews, #top #btnSearch, #top #btnMode, #top #langCur, #top #btnMore { min-height:44px; min-width:44px; }
+  #top > .chip, #top > button { display:inline-flex; align-items:center; justify-content:center; }
+  #simpleBar { top:calc(64px + var(--safe-top)); }
+  #simpleBar .chip, #simpleBar .sbopwrap { min-height:44px; display:inline-flex; align-items:center; }
+  #simpleBar .sbop { height:28px; }
+  html.mode-simple #views { top:calc(114px + var(--safe-top)); max-height:calc(100% - 114px - var(--safe-top) - var(--tb) - 8px); }
+  #side, #filters { top:calc(60px + var(--safe-top)); max-height:calc(100% - 60px - var(--safe-top) - var(--tb) - 8px); }
+  #rcShow, #play, #speed, #epochSel, #tbToggle { min-height:44px; min-width:44px; }
+  .maplibregl-ctrl-group button, .maplibregl-ctrl button.nearctl, .maplibregl-ctrl button.thenctl, .maplibregl-ctrl button.linkctl { width:44px; height:44px; }
+  .maplibregl-ctrl-top-right { margin-top:calc(8px + var(--safe-top)); }
+  .maplibregl-popup { z-index:3; }                          /* a card is above the (now 44 px) map buttons, so its close button is never covered */
+}
+@media (max-width:359px) {
+  #top #btnInfo, #top #btnFilters, #top #btnViews, #top #btnSearch, #top #btnMode, #top #langCur, #top #btnMore { min-width:40px; padding-left:5px; padding-right:5px; }
+  #top { gap:3px; padding-left:max(4px, env(safe-area-inset-left)); padding-right:max(4px, env(safe-area-inset-right)); }
+}
+
+/* a photograph of a card on the whole screen */
+.ph a { cursor:zoom-in; }
+.pbox { flex-direction:column; background:#000d; padding:8px; gap:8px; }
+.pbox .pbwrap { max-width:100%; display:flex; align-items:center; justify-content:center; }
+.pbox #pbImg { display:block; max-width:100%; max-height:calc(100vh - 120px); max-height:calc(100dvh - 120px); width:auto; height:auto; object-fit:contain; border-radius:4px; }
+.pbox #pbClose { position:absolute; top:10px; right:10px; z-index:2; }
+.pbox #pbCap { color:#fff; text-align:center; max-width:min(900px,100%); }
+.pbox #pbCap a { color:#9cf; }

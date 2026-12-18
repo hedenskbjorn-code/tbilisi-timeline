@@ -4,50 +4,59 @@
   "2": {
    "kind": "register",
    "desc": {
-    "ru": "Комплекс церкви Кукия — запись реестра культурного наследия Грузии (пр. Давида Агмашенебели, 38 / ул. Сосо Церетели, 5). Кукия — район Тбилиси на левом берегу Куры, на западном склоне горы Махата; деревня Кукия с обнесённой стеной церковью обозначена на плане города 1800 года. Рядом, по данным слоя «Утраченные здания» этого сайта, стояла Кукийская армянская церковь Пресвятой Богородицы (Сурб Аствацацин), построенная между 1820 и 1860 годами и снесённая в 1930–1938 годах.",
-    "en": "The Kukia Church Complex is an entry of the heritage register of Georgia (38 David Agmashenebeli Avenue / 5 Sosio Tsereteli St.). Kukia is a district of Tbilisi on the left bank of the Kura, on the western slope of Mount Makhata; a village Kukia with a walled church is marked on the plan of the city of 1800. Nearby, according to the layer of lost buildings of this site, stood the Kukia Armenian church of the Holy Mother of God (Surb Astvatsatsin), built between 1820 and 1860 and demolished in 1930-1938.",
-    "ka": "კუკიის ეკლესიის კომპლექსი — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (დავით აღმაშენებლის გამზ. 38 / სოსო წერეთლის ქ. 5). კუკია თბილისის უბანია მტკვრის მარცხენა ნაპირზე, მახათის მთის დასავლეთ ფერდობზე; კედლით შემოზღუდული ეკლესიის მქონე სოფელი კუკია აღნიშნულია ქალაქის 1800 წლის გეგმაზე. ახლოს, ამ საიტის „დაკარგული შენობების“ ფენის მონაცემებით, იდგა კუკიის სომხური ღვთისმშობლის ეკლესია (სურბ ასტვაწაწინი), აგებული 1820–1860 წლებს შორის და დანგრეული 1930–1938 წლებში."
+    "ru": "Комплекс церкви Кукия — запись реестра культурного наследия Грузии (пр. Давида Агмашенебели, 38 / ул. Сосо Церетели, 5). Кукия — район Тбилиси на левом берегу Куры. По паспорту, прежняя церковь показана на плане Тбилиси царевича Вахушти 1735 года. По паспорту, на плане 1800 года показана ограда церкви.",
+    "en": "The Kukia Church Complex is an entry of the heritage register of Georgia (38 David Agmashenebeli Avenue / 5 Soso Tsereteli St.). Kukia is a district of Tbilisi on the left bank of the Kura. The register identifies the earlier church on Prince Vakhushti’s 1735 plan of Tbilisi. According to the register, the 1800 plan shows the church enclosure.",
+    "ka": "კუკიის ეკლესიის კომპლექსი — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (დავით აღმაშენებლის გამზ. 38 / სოსო წერეთლის ქ. 5). კუკია თბილისის უბანია მტკვრის მარცხენა ნაპირზე. რეესტრის მიხედვით, ადრინდელი ეკლესია ვახუშტი ბატონიშვილის მიერ 1735 წელს შედგენილ თბილისის გეგმაზეა გამოსახული. რეესტრის მიხედვით, 1800 წლის გეგმაზე ეკლესიის გალავანია დატანილი."
    },
    "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/17828",
     "https://ru.wikipedia.org/wiki/%D0%9A%D1%83%D0%BA%D0%B8%D1%8F_(%D1%80%D0%B0%D0%B9%D0%BE%D0%BD)",
     "https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%B0%D1%80%D0%BC%D1%8F%D0%BD%D1%81%D0%BA%D0%B8%D1%85_%D1%85%D1%80%D0%B0%D0%BC%D0%BE%D0%B2_%D0%B2_%D0%93%D1%80%D1%83%D0%B7%D0%B8%D0%B8"
    ]
   },
   "3": {
-   "kind": "register",
+   "kind": "sourced",
    "desc": {
-    "ru": "Кукийская крепость — запись реестра культурного наследия Грузии (пр. Давида Агмашенебели, 38); дата в реестре не указана. Кукия — район Тбилиси на левом берегу Куры, на западном склоне горы Махата. Отдельной статьи о крепости в Википедии нет.",
-    "en": "The Kukia Fortress is an entry of the heritage register of Georgia (38 David Agmashenebeli Avenue); the register gives no date. Kukia is a district of Tbilisi on the left bank of the Kura, on the western slope of Mount Makhata. Wikipedia has no separate article about the fortress.",
-    "ka": "კუკიის ციხე-სიმაგრე — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (დავით აღმაშენებლის გამზ. 38); რეესტრში თარიღი მითითებული არ არის. კუკია თბილისის უბანია მტკვრის მარცხენა ნაპირზე, მახათის მთის დასავლეთ ფერდობზე. ციხის შესახებ ვიკიპედიაში ცალკე სტატია არ არის."
+    "ru": "По паспорту Кукийской крепости, остатки её стены обнаружили примерно в 10–20 м к югу от церковного здания.",
+    "en": "The heritage register records that remains of the Kukia Fortress wall were uncovered about 10–20 metres south of the church building.",
+    "ka": "რეესტრის მიხედვით, კუკიის ციხის გალავნის კედლის ნაშთი ეკლესიის შენობიდან სამხრეთით, დაახლოებით 10–20 მეტრში გამოვლინდა."
    },
    "sources": [
-    "https://ru.wikipedia.org/wiki/%D0%9A%D1%83%D0%BA%D0%B8%D1%8F_(%D1%80%D0%B0%D0%B9%D0%BE%D0%BD)"
+    "https://memkvidreoba.gov.ge/immovable-monument/26522"
    ]
   },
   "7": {
    "kind": "register",
    "desc": {
-    "ru": "Григорианская (армянская) церковь — запись реестра культурного наследия Грузии (ул. Гелати, 13 / ул. Иори, 30); дата в реестре — конец XVIII века. Отдельной статьи в Википедии нет.",
-    "en": "The Gregorian (Armenian) Church is an entry of the heritage register of Georgia (13 Gelati St. / 30 Iori St.); the register dates it to the end of the 18th century. Wikipedia has no separate article about it.",
-    "ka": "გრიგორიანული (სომხური) ეკლესია — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (გელათის ქ. 13 / იორის ქ. 30); რეესტრის მიხედვით თარიღდება მე-18 საუკუნის დასასრულით. ვიკიპედიაში მის შესახებ ცალკე სტატია არ არის."
-   }
+    "ru": "Григорианская (армянская) церковь — запись реестра культурного наследия Грузии (ул. Гелати, 13 / ул. Иори, 30); дата в реестре — конец XVIII века. В паспорте со ссылкой на Игнатия Иоселиани указано, что первоначальную церковь построили в 1790 году. В 1883 году небольшую церковь сменило более крупное здание.",
+    "en": "The Gregorian (Armenian) Church is an entry of the heritage register of Georgia (13 Gelati St. / 30 Iori St.); the register dates it to the end of the 18th century. The register cites Ignate Ioseliani for the construction of the original church in 1790. In 1883 a larger building replaced the small church.",
+    "ka": "გრიგორიანული (სომხური) ეკლესია — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (გელათის ქ. 13 / იორის ქ. 30); რეესტრის მიხედვით თარიღდება მე-18 საუკუნის დასასრულით. რეესტრში ეგნატე იოსელიანზე მითითებით წერია, რომ თავდაპირველი ეკლესია 1790 წელს ააგეს. 1883 წელს მცირე ეკლესია უფრო დიდი ნაგებობით შეიცვალა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3397"
+   ]
   },
   "11": {
    "kind": "register",
    "desc": {
-    "ru": "Церковь св. Або — запись реестра культурного наследия Грузии (адрес в реестре не указан). По нашим данным, она находится в 60 м от храма Метехи. Отдельной статьи в Википедии нет.",
-    "en": "St. Abo Church is an entry of the heritage register of Georgia (the register gives no address). By our data it stands about 60 m from the Metekhi Church. Wikipedia has no separate article about it.",
-    "ka": "წმ. აბოს ეკლესია — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (რეესტრში მისამართი მითითებული არ არის). ჩვენი მონაცემებით, იგი მეტეხის ტაძრიდან დაახლოებით 60 მეტრზე მდებარეობს. ვიკიპედიაში მის შესახებ ცალკე სტატია არ არის."
-   }
+    "ru": "Церковь св. Або — запись реестра культурного наследия Грузии (адрес в реестре не указан). По нашим данным, она находится примерно в 60 м от храма Метехи. Диапазон датировки в реестре — 1998–2002 годы.",
+    "en": "St. Abo Church is an entry of the heritage register of Georgia (the register gives no address). By our data it stands about 60 m from the Metekhi Church. The register gives a date range of 1998–2002.",
+    "ka": "წმ. აბოს ეკლესია — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (რეესტრში მისამართი მითითებული არ არის). ჩვენი მონაცემებით, იგი მეტეხის ტაძრიდან დაახლოებით 60 მეტრზე მდებარეობს. რეესტრში დათარიღების დიაპაზონად 1998–2002 წლებია მითითებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/6506"
+   ]
   },
   "13": {
    "kind": "register",
    "desc": {
-    "ru": "Прохладная баня (груз. გრილი აბანო) — запись реестра культурного наследия Грузии (ул. Вахтанга Горгасали, 3; № 4330), XVII век. По описанию реестра, здание построено как баня: его основная часть лежит под землёй примерно на глубину двух этажей, над землёй видны только купольные объёмы и выступы перекрытий.",
-    "en": "The Cool Bath (Georgian: გრილი აბანო) is an entry of the heritage register of Georgia (3 Vakhtang Gorgasali St.; no. 4330), 17th century. According to the register it was built as a bathhouse: its main part lies underground to a depth of about two storeys, and only the domed volumes and the projections of the roofs are seen above the ground.",
-    "ka": "გრილი აბანო საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (ვახტანგ გორგასლის ქ. 3; № 4330), XVII საუკუნე. რეესტრის აღწერით, ნაგებობა აბანოდ არის აშენებული: მისი ძირითადი ნაწილი დაახლოებით ორი სართულის სიღრმეზე მიწის ქვეშაა, მიწის ზემოთ კი მხოლოდ გუმბათოვანი მოცულობები და გადახურვის შვერილები ჩანს."
+    "ru": "Прохладная баня (груз. გრილი აბანო) — запись реестра культурного наследия Грузии (ул. Вахтанга Горгасали, 3; № 4330), XVII век. По описанию реестра, здание построено как баня: его основная часть лежит под землёй примерно на глубину двух этажей, над землёй видны только купольные объёмы и выступающие элементы верхней части здания.",
+    "en": "The Cool Bath (Georgian: გრილი აბანო) is an entry of the heritage register of Georgia (3 Vakhtang Gorgasali St.; no. 4330), 17th century. According to the register it was built as a bathhouse: its main part lies underground to a depth of about two storeys, and above ground, only the domed volumes and projecting elements of the upper part of the building are visible.",
+    "ka": "გრილი აბანო საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (ვახტანგ გორგასლის ქ. 3; № 4330), XVII საუკუნე. რეესტრის აღწერით, ნაგებობა აბანოდ არის აშენებული: მისი ძირითადი ნაწილი დაახლოებით ორი სართულის სიღრმეზე მიწის ქვეშაა, მიწის ზემოთ კი მხოლოდ გუმბათოვანი მოცულობები და შენობის ზედა ნაწილის შვერილები ჩანს."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3756"
+   ]
   },
   "14": {
    "kind": "register",
@@ -56,26 +65,21 @@
     "en": "The Meitar baths (Georgian: აბანოები მეითარის) are an entry of the heritage register of Georgia (20 Abano St.; no. 3670), middle of the 18th century. According to the register they are a part of the single complex of the baths of Abanotubani, stand right by the street and are the first to meet the eye; the main part of the building is underground, above the ground there is the roofing.",
     "ka": "მეითარის აბანოები საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (აბანოს ქ. 20; № 3670), XVIII საუკუნის შუა ხანები. რეესტრის აღწერით, ისინი აბანოთუბნის აბანოების ერთიანი კომპლექსის ნაწილია, ქუჩის პირას დგას და პირველი ხვდება თვალში; ნაგებობის ძირითადი ნაწილი მიწისქვეშაა, მიწის ზემოთ კი გადახურვაა."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3851"
+   ]
   },
   "16": {
-   "kind": "wikipedia",
+   "kind": "sourced",
    "desc": {
-    "ru": "Церковь Св. Саркиса (арм. Սուրբ Սարգիս եկեղեցի) — армянская церковь в районе Харпух (Серных бань) Старого Тбилиси, Грузия. Была разрушена по приказу Лаврентия Берии в 1930-х годах.",
-    "en": "Saint Sarkis Church (Armenian: Սուրբ Սարգիս եկեղեցի), is an Armenian church in Harpukh Sulfuric Baths district of Old Tbilisi, Georgia. It was destroyed by Lavrentiy Beria's order in the 1930s.",
-    "ka": "სურბ სარქისის ეკლესია — სომხური ეკლესია, რომელიც იდგა მდინარე მტკვრის მარჯვენა სანაპიროზე, თბილისის ძველ უბან — აბანოთუბანში. ტაძარი ჯვარგუმბათოვანი ნაგებობა იყო. ამჟამად დანგრეული და განადგურებულია."
+    "ru": "По реестру, от церкви Сурб Саркис сохранилось несколько стен, включённых в жилой дом. Исследование об истории Тбилиси относит превращение церкви в жилой дом к 1930-м годам.",
+    "en": "The heritage register records that several walls of Surb Sarkis Church survive as part of a residential building. A study of Tbilisi dates the conversion of the church into a residential building to the 1930s.",
+    "ka": "რეესტრის მიხედვით, სურბ სარქისის ეკლესიის რამდენიმე კედელი შემორჩა და საცხოვრებელ სახლშია ჩართული. თბილისის შესახებ კვლევის მიხედვით, ეკლესია საცხოვრებელ სახლად 1930-იან წლებში გადაკეთდა."
    },
    "sources": [
-    "https://en.wikipedia.org/wiki/St._Sarkis_Church_(Tbilisi,_Georgia)",
-    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%A3%E1%83%A0%E1%83%A4%E1%83%A1%E1%83%90%E1%83%A0%E1%83%A5%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%A2%E1%83%90%E1%83%AB%E1%83%90%E1%83%A0%E1%83%98"
-   ],
-   "tr": {
-    "ru": "en"
-   },
-   "src_by_lang": {
-    "en": "https://en.wikipedia.org/wiki/St._Sarkis_Church_(Tbilisi,_Georgia)",
-    "ka": "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%A3%E1%83%A0%E1%83%A4%E1%83%A1%E1%83%90%E1%83%A0%E1%83%A5%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%A2%E1%83%90%E1%83%AB%E1%83%90%E1%83%A0%E1%83%98"
-   }
+    "https://memkvidreoba.gov.ge/api/Immovable/GetImmovableObject?id=24768",
+    "https://www.db-thueringen.de/servlets/MCRFileNodeServlet/dbt_derivate_00056499/disssparsbrod.pdf#page=59"
+   ]
   },
   "19": {
    "kind": "register",
@@ -84,22 +88,22 @@
     "en": "Chreli Abano, the \"Variegated Bath\" (Georgian: ჭრელი აბანო), is an entry of the heritage register of Georgia (2 Abano St.; no. 3668), early 17th century. According to the register it is an outstanding building of the oriental style: its richly decorated, variegated central façade makes a strong accent of Abano Street together with the minaret behind it and is regarded as one of the visual cornerstones of the whole quarter.",
     "ka": "ჭრელი აბანო საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (აბანოს ქ. 2; № 3668), XVII საუკუნის დასაწყისი. რეესტრის აღწერით, ეს აღმოსავლური სტილის გამორჩეული ნაგებობაა: მისი მდიდრულად შემკული, ჭრელი ცენტრალური ფასადი, უკან მდგომ მინარეთთან ერთად, აბანოს ქუჩის ძლიერ ვიზუალურ აქცენტს ქმნის და მთელი უბნის ვიზუალურ ქვაკუთხედად მიიჩნევა."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3740"
+   ]
   },
   "33": {
-   "kind": "adapted",
+   "kind": "sourced",
    "desc": {
-    "ru": "Башня с часами Резо Габриадзе (ул. Шавтели, 13) пристроена в 2010 году к зданию Тбилисского театра марионеток. Каждый час из расписных дверей в верхней части башни появляется златокрылый ангел и ударяет молоточком в колокол; на башне также разыгрывается миниатюрный кукольный спектакль «Цикл жизни».",
-    "en": "The Rezo Gabriadze Clock Tower (13 Shavteli St.) was added in 2010 to the building of the Tbilisi Marionette Theatre. Every hour a golden-winged angel appears from the painted doors at the top of the tower and strikes a bell with a small hammer; a miniature puppet show, \"The Cycle of Life\", is also played on the tower.",
-    "ka": "რეზო გაბრიაძის საათიანი კოშკი (შავთელის ქ. 13) 2010 წელს მიაშენეს თბილისის მარიონეტების თეატრის შენობას. ყოველ საათზე კოშკის ზედა ნაწილის მოხატული კარიდან ოქროსფრთება ანგელოზი გამოდის და ჩაქუჩით ზარს ურტყამს; კოშკზე ასევე თამაშდება მინიატურული თოჯინური სპექტაკლი „სიცოცხლის ციკლი“."
+    "ru": "В башне показывают миниатюру «Круг жизни». Каждый час из расписных дверей выходит ангел и звонит в колокол.",
+    "en": "The tower hosts the miniature puppet show Circle of Life. Every hour an angel emerges from the painted doors and rings a bell.",
+    "ka": "კოშკში თოჯინურ მინიატურას „ცხოვრების წრე“ აჩვენებენ. ყოველ საათში მოხატული კარიდან ანგელოზი გამოდის და ზარს რეკავს."
    },
    "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/16937",
+    "https://gabriadze.com/about",
     "https://ru.wikipedia.org/wiki/%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%BC%D0%B0%D1%80%D0%B8%D0%BE%D0%BD%D0%B5%D1%82%D0%BE%D0%BA_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%A0%D0%B5%D0%B7%D0%BE_%D0%93%D0%B0%D0%B1%D1%80%D0%B8%D0%B0%D0%B4%D0%B7%D0%B5"
-   ],
-   "from": "ru",
-   "src_by_lang": {
-    "ru": "https://ru.wikipedia.org/wiki/%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%BC%D0%B0%D1%80%D0%B8%D0%BE%D0%BD%D0%B5%D1%82%D0%BE%D0%BA_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%A0%D0%B5%D0%B7%D0%BE_%D0%93%D0%B0%D0%B1%D1%80%D0%B8%D0%B0%D0%B4%D0%B7%D0%B5"
-   }
+   ]
   },
   "36": {
    "kind": "register",
@@ -107,15 +111,21 @@
     "ru": "Участок старой городской стены у улицы Николоза Бараташвили — запись реестра культурного наследия Грузии; дата в реестре не указана. Отдельной статьи в Википедии об этом участке нет.",
     "en": "A stretch of the old city wall by Nikoloz Baratashvili Street is an entry of the heritage register of Georgia; the register gives no date. Wikipedia has no separate article about this stretch.",
     "ka": "ძველი ქალაქის გალავნის მონაკვეთი ნიკოლოზ ბარათაშვილის ქუჩის მიმდებარედ — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია; რეესტრში თარიღი მითითებული არ არის. ვიკიპედიაში ამ მონაკვეთის შესახებ ცალკე სტატია არ არის."
-   }
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3725"
+   ]
   },
   "37": {
    "kind": "register",
    "desc": {
-    "ru": "Фрагменты старой городской стены у улицы Пушкина, 23–25 — запись реестра культурного наследия Грузии; дата в реестре не указана. Отдельной статьи в Википедии нет.",
-    "en": "Fragments of the old city wall at 23-25 Pushkin Street are an entry of the heritage register of Georgia; the register gives no date. Wikipedia has no separate article about them.",
-    "ka": "ძველი გალავნის ფრაგმენტები პუშკინის ქუჩა 23-25-ში — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია; რეესტრში თარიღი მითითებული არ არის. ვიკიპედიაში მათ შესახებ ცალკე სტატია არ არის."
-   }
+    "ru": "Фрагменты старой городской стены у улицы Пушкина, 23–25 — запись реестра культурного наследия Грузии; период в реестре — XII–XVIII века. Отдельной статьи в Википедии нет.",
+    "en": "Fragments of the old city wall at 23-25 Pushkin Street are an entry of the heritage register of Georgia; the register gives a period from the 12th to the 18th century. Wikipedia has no separate article about them.",
+    "ka": "ძველი გალავნის ფრაგმენტები პუშკინის ქუჩა 23-25-ში — საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია; რეესტრში მითითებულია XII–XVIII საუკუნეები. ვიკიპედიაში მათ შესახებ ცალკე სტატია არ არის."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/16051"
+   ]
   },
   "42": {
    "kind": "register",
@@ -124,43 +134,556 @@
     "en": "The Baratashvili family crypt-chapel (9 Rustaveli Avenue) is an entry of the heritage register of Georgia (no. 4841). According to the register's description it stands in the courtyard of the Kashveti church, south of the church, and was built in 1900 to a design by the Polish architect Alexander Rogoyski. It is a small one-storey domed building, square in plan; its eclectic façades in a Renaissance-Baroque stylisation are faced with white and greyish stone, and white and green marble is used for the decoration.",
     "ka": "ბარათაშვილების საგვარეულო საძვალე-სამლოცველო (რუსთაველის გამზ. 9) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4841). რეესტრის აღწერით, იგი ქაშუეთის წმ. გიორგის ეკლესიის ეზოში, ეკლესიის სამხრეთით დგას და 1900 წელს აიგო პოლონელი არქიტექტორის ალექსანდრე როგოისკის პროექტით. ეს არის გუმბათით დასრულებული მომცრო ერთსართულიანი ნაგებობა კვადრატული გეგმით; ეკლექტური ფასადები რენესანსულ-ბაროკულ სტილიზაციას წარმოადგენს, მოპირკეთებულია თეთრი და მონაცრისფრო ქვით, გასაფორმებლად გამოყენებულია თეთრი და მწვანე მარმარილო."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4185"
+   ]
   },
   "53": {
    "kind": "register",
    "desc": {
     "ru": "Здание издательства (ул. Узнадзе, 16–18 / ул. Марджанишвили, 5) — запись реестра культурного наследия Грузии (№ 4619), середина XX века. Четырёхэтажное оштукатуренное кирпичное здание в плане имеет форму русской «Т», главный фасад выходит на угол улицы Марджанишвили; в оформлении есть черты классицизма, центральная часть фасада круглая, первый этаж рустован.",
     "en": "The publishing house building (16-18 Uznadze St. / 5 Marjanishvili St.) is an entry of the heritage register of Georgia (no. 4619), middle of the 20th century. It is a four-storey plastered brick building, in plan of the form of the Russian letter \"T\"; the main façade faces the corner of Marjanishvili Street; the decoration has features of classicism, the central part of the façade is round and the ground floor is rusticated.",
-    "ka": "გამომცემლობის შენობა (უზნაძის ქ. 16-18 / მარჯანიშვილის ქ. 5) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4619), XX საუკუნის შუა ხანები. ოთხსართულიანი აგურის შელესილი შენობა გეგმით რუსული „Т“-ს ფორმისაა, მთავარი ფასადი მარჯანიშვილის ქუჩის კუთხეში გამოდის; გაფორმებაში კლასიციზმის ნიშნებია, ფასადის ცენტრალური ნაწილი წრიულია, პირველი სართული რუსტირებულია."
+    "ka": "გამომცემლობის შენობა (უზნაძის ქ. 16-18 / მარჯანიშვილის ქ. 5) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4619), XX საუკუნის შუა ხანები. ოთხსართულიანი აგურის შელესილი შენობა გეგმით რუსული ასო „ტეს“ ფორმისაა, მთავარი ფასადი მარჯანიშვილის ქუჩის კუთხეში გამოდის; გაფორმებაში კლასიციზმის ნიშნებია, ფასადის ცენტრალური ნაწილი წრიულია, პირველი სართული რუსტირებულია."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3193"
+   ]
   },
   "54": {
    "kind": "register",
    "desc": {
     "ru": "«Зелёное здание» (ул. Марджанишвили, 6) — запись реестра культурного наследия Грузии (№ 4616), 1901 год. Двухэтажное здание с подвалом стоит чуть в глубине улицы, между театром Марджанишвили и жилым домом № 4; в плане оно имеет форму русской «П» из основного объёма и двух флигелей вокруг внутреннего двора. Фасад решён в псевдоренессансно-барочном стиле: на первом этаже парадный портик, над ним открытый балкон второго этажа с каменной балюстрадой.",
-    "en": "The \"Green Building\" (6 Marjanishvili St.) is an entry of the heritage register of Georgia (no. 4616), 1901. The two-storey building with a basement stands a little back from the street, between the Marjanishvili Theatre and the residential house no. 4; in plan it has the form of the Russian letter \"P\" (a main volume and two wings around an inner courtyard). The façade is in a pseudo-Renaissance-Baroque style: a ceremonial portico on the ground floor and above it an open balcony of the second floor with a stone balustrade.",
-    "ka": "„მწვანე შენობა“ (მარჯანიშვილის ქ. 6) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4616), 1901 წელი. ორსართულიანი ნაგებობა სარდაფით ქუჩის ოდნავ სიღრმეში დგას, მარჯანიშვილის თეატრსა და საცხოვრებელ სახლ №4-ს შორის; გეგმით რუსული „П“-ს ფორმისაა — ძირითადი მოცულობა და ორი ფლიგელი შიდა ეზოს გარშემო. ფასადი ფსევდორენესანსულ-ბაროკულ სტილშია: პირველ სართულზე პარადული პორტიკია, მის თავზე კი მეორე სართულის ღია აივანი ქვის მოაჯირით."
+    "en": "The \"Green Building\" (6 Marjanishvili St.) is an entry of the heritage register of Georgia (no. 4616), 1901. The two-storey building with a basement stands a little back from the street, between the Marjanishvili Theatre and the residential house no. 4; it has a U-shaped plan, with a main block and two wings around an inner courtyard. The façade is in a pseudo-Renaissance-Baroque style: a ceremonial portico on the ground floor and above it an open balcony of the second floor with a stone balustrade.",
+    "ka": "„მწვანე შენობა“ (მარჯანიშვილის ქ. 6) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4616), 1901 წელი. ორსართულიანი ნაგებობა სარდაფით ქუჩის ოდნავ სიღრმეში დგას, მარჯანიშვილის თეატრსა და საცხოვრებელ სახლ №4-ს შორის; გეგმით რუსული ასო „პეს“ ფორმისაა — ძირითადი მოცულობა და ორი ფლიგელი შიდა ეზოს გარშემო. ფასადი ფსევდორენესანსულ-ბაროკულ სტილშია: პირველ სართულზე პარადული პორტიკია, მის თავზე კი მეორე სართულის ღია აივანი ქვის მოაჯირით."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/5203"
+   ]
   },
   "55": {
-   "kind": "register",
+   "kind": "sourced",
    "desc": {
-    "ru": "Здание банка «TBC» (ул. Узнадзе, 20 / ул. Марджанишвили, 7) — запись реестра культурного наследия Грузии (№ 4617), 1911–1913 годы. По описанию реестра, здание построили для Кавказского офицерского экономического общества: в 1910 году объявили конкурс, который выиграл проект архитектора Александра Рогойского (? – 1912); строительство шло под его руководством. Участок выбрали на пересечении бывших улиц Кирха (ныне Марджанишвили) и Великокняжеской (ныне Узнадзе).",
-    "en": "The building of TBC Bank (20 Uznadze St. / 7 Marjanishvili St.) is an entry of the heritage register of Georgia (no. 4617), 1911-1913. According to the register it was built for the Caucasian Officers' Economic Society: a competition was announced in 1910 and was won by the project of the architect Alexander Rogoyski (? - 1912), who led the construction. The plot was chosen at the crossing of the former Kirkh Street (now Marjanishvili) and Velikoknyazheskaya Street (now Uznadze).",
-    "ka": "TBC ბანკის შენობა (უზნაძის ქ. 20 / მარჯანიშვილის ქ. 7) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4617), 1911-1913 წლები. რეესტრის აღწერით, იგი კავკასიის ოფიცერთა ეკონომიკური საზოგადოებისთვის აშენდა: 1910 წელს გამოცხადდა კონკურსი, რომელიც არქიტექტორ ალექსანდრე როგოისკის (? – 1912) პროექტმა მოიგო; მშენებლობა მისივე ხელმძღვანელობით წარიმართა. მიწის ნაკვეთი შეირჩა კირხის (ახლანდელი მარჯანიშვილის) და დიდი მთავრის (ახლანდელი უზნაძის) ქუჩების გადაკვეთაზე."
+    "ru": "Здание банка «TBC» (ул. Узнадзе, 20 / ул. Марджанишвили, 7) — запись реестра культурного наследия Грузии (№ 4617), 1911–1913 годы. По описанию реестра, здание построили для Кавказского офицерского экономического общества: в 1910 году объявили конкурс, который выиграл проект архитектора Александра Рогойского (? – 1912); он руководил строительством на первом этапе. Участок выбрали на пересечении бывших улиц Кирха (ныне Марджанишвили) и Великокняжеской (ныне Узнадзе). Работы продолжили инженеры, приглашённые наблюдательным комитетом.",
+    "en": "The building of TBC Bank (20 Uznadze St. / 7 Marjanishvili St.) is an entry of the heritage register of Georgia (no. 4617), 1911-1913. According to the register it was built for the Caucasian Officers' Economic Society: a competition was announced in 1910 and was won by the project of the architect Alexander Rogoyski (? - 1912), who initially led the construction. The plot was chosen at the crossing of the former Kirkh Street (now Marjanishvili) and Velikoknyazheskaya Street (now Uznadze). Engineers appointed by the supervisory committee continued the work.",
+    "ka": "TBC ბანკის შენობა (უზნაძის ქ. 20 / მარჯანიშვილის ქ. 7) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4617), 1911-1913 წლები. რეესტრის აღწერით, იგი კავკასიის ოფიცერთა ეკონომიკური საზოგადოებისთვის აშენდა: 1910 წელს გამოცხადდა კონკურსი, რომელიც არქიტექტორ ალექსანდრე როგოისკის (? – 1912) პროექტმა მოიგო; მშენებლობას თავდაპირველად თავად ხელმძღვანელობდა. მიწის ნაკვეთი შეირჩა კირხის (ახლანდელი მარჯანიშვილის) და დიდი მთავრის (ახლანდელი უზნაძის) ქუჩების გადაკვეთაზე. მშენებლობა სამეთვალყურეო კომიტეტის მიერ მოწვეულმა ინჟინრებმა გააგრძელეს."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/2914"
+   ]
   },
   "57": {
    "kind": "register",
    "desc": {
-    "ru": "Здание Министерства образования (ул. Узнадзе, 52) — запись реестра культурного наследия Грузии (№ 4955), 1895 год. По описанию реестра, оно было построено для классической гимназии, а с 1984 года здесь работает Министерство образования. Это доминанта застройки улицы Узнадзе: кирпичное здание с чертами восточного стиля, декор выполнен кирпичом, окна стрельчатые и полуциркульные.",
-    "en": "The building of the Ministry of Education (52 Uznadze St.) is an entry of the heritage register of Georgia (no. 4955), 1895. According to the register it was built for a classical gymnasium, and since 1984 the Ministry of Education works here. It is the dominant of the buildings of Uznadze Street: a brick building with features of the oriental style, the decoration is made of brick, the windows are pointed and semicircular.",
-    "ka": "განათლების სამინისტროს შენობა (უზნაძის ქ. 52) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4955), 1895 წელი. რეესტრის აღწერით, იგი კლასიკური გიმნაზიისთვის აშენდა, 1984 წლიდან კი აქ განათლების სამინისტრო ფუნქციონირებს. ეს უზნაძის ქუჩის განაშენიანების დომინანტი ნაგებობაა: აგურის შენობა აღმოსავლური სტილის ნიშნებით, დეკორი აგურითაა გამოყვანილი, ფანჯრები შეისრული და ნახევარწრიულია."
+    "ru": "Здание Министерства образования (ул. Узнадзе, 52) — запись реестра культурного наследия Грузии (№ 4955), 1895 год. По описанию реестра, оно было построено для классической гимназии, а с 1984 года здесь работает Министерство образования. Это доминанта застройки улицы Узнадзе: кирпичное здание с чертами восточного стиля, декор выполнен кирпичом, фасад украшают стрельчатые и полуциркульные арки.",
+    "en": "The building of the Ministry of Education (52 Uznadze St.) is an entry of the heritage register of Georgia (no. 4955), 1895. According to the register it was built for a classical gymnasium, and since 1984 the Ministry of Education works here. It is the dominant of the buildings of Uznadze Street: a brick building with features of the oriental style, the decoration is made of brick, pointed and semicircular arches decorate the façade.",
+    "ka": "განათლების სამინისტროს შენობა (უზნაძის ქ. 52) საქართველოს კულტურული მემკვიდრეობის რეესტრის ჩანაწერია (№ 4955), 1895 წელი. რეესტრის აღწერით, იგი კლასიკური გიმნაზიისთვის აშენდა, 1984 წლიდან კი აქ განათლების სამინისტრო ფუნქციონირებს. ეს უზნაძის ქუჩის განაშენიანების დომინანტი ნაგებობაა: აგურის შენობა აღმოსავლური სტილის ნიშნებით, დეკორი აგურითაა გამოყვანილი, ფასადი შეისრული და ნახევარწრიული თაღებითაა გაფორმებული."
    },
-   "sources": []
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3082"
+   ]
+  },
+  "20": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Основная часть крепости Нарикала находится между Ботаническим садом и Абанотубани. Церковь Святого Николая в крепости восстановили по прежнему плану в 1996–1997 годах.",
+    "en": "The main part of Narikala Fortress lies between the Botanical Garden and Abanotubani. St Nicholas Church in the fortress was rebuilt on its earlier plan in 1996–1997.",
+    "ka": "ნარიყალას ციხის ძირითადი ნაწილი ბოტანიკურ ბაღსა და აბანოთუბანს შორის მდებარეობს. ციხეში მდებარე წმინდა ნიკოლოზის ეკლესია ძველ გეგმაზე 1996–1997 წლებში აღადგინეს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3616",
+    "https://memkvidreoba.gov.ge/immovable-monument/7942",
+    "https://memkvidreoba.gov.ge/api/Immovable/GetImmovableObject?id=3616",
+    "https://georgia.travel/narikala"
+   ]
+  },
+  "22": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "В материалах реставрации армянский собор Сурб Геворг в Старом Тбилиси датирован 1251 годом. Сурб Геворг — кафедральный собор Армянской апостольской церкви в Грузии.",
+    "en": "The restoration project dates Surb Gevorg, an Armenian cathedral in Old Tbilisi, to 1251. Surb Gevorg is the cathedral of the Armenian Apostolic Church’s Diocese in Georgia.",
+    "ka": "სარესტავრაციო პროექტის მიხედვით, ძველ თბილისში მდებარე სომხური საკათედრო ტაძარი სურბ გევორგი 1251 წლით თარიღდება. სურბ გევორგი საქართველოში სომხური სამოციქულო ეკლესიის ეპარქიის საკათედრო ტაძარია."
+   },
+   "sources": [
+    "https://www.idea.am/project/surb-gevorg-cathedral/",
+    "https://www.armenianart.org/nyuter/Tbilisi-for-site.pdf#page=1"
+   ]
+  },
+  "46": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Адрес здания по реестру — улица Грибоедова, 8 / улица Митрофана Лагидзе, 7. По реестру, здание датируется 1901–1904 годами. Тбилисская государственная консерватория имени Вано Сараджишвили ведёт свою историю с 1 мая 1917 года.",
+    "en": "The register lists the building at 8 Griboedov Street / 7 Mitrofan Lagidze Street. The heritage register dates the building to 1901–1904. The Vano Sarajishvili Tbilisi State Conservatoire traces its founding to 1 May 1917.",
+    "ka": "რეესტრში შენობის მისამართია გრიბოედოვის ქუჩა 8 / მიტროფანე ლაღიძის ქუჩა 7. რეესტრის მიხედვით, შენობა 1901–1904 წლებით თარიღდება. თბილისის ვანო სარაჯიშვილის სახელობის სახელმწიფო კონსერვატორია დაარსების თარიღად 1917 წლის 1 მაისს მიიჩნევს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/api/Immovable/GetImmovableObject?id=4245",
+    "https://tsc.edu.ge/en/history/"
+   ]
+  },
+  "1": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Университет ведёт историю с 1923 года, когда на базе драматической студии Акакия Пагавы основали Институт сценического искусства. Институт возобновил работу в 1939 году.",
+    "en": "The university traces its history to 1923, when the Institute of Stage Arts was founded on the basis of Akaki Paghava’s drama studio. The institute reopened in 1939.",
+    "ka": "უნივერსიტეტის ისტორია 1923 წელს იწყება, როცა აკაკი ფაღავას დრამატული სტუდიის ბაზაზე სასცენო ხელოვნების ინსტიტუტი დაარსდა. ინსტიტუტმა მუშაობა 1939 წელს განაახლა."
+   },
+   "sources": [
+    "https://tafu.edu.ge/en/%E1%83%98%E1%83%A1%E1%83%A2%E1%83%9D%E1%83%A0%E1%83%98%E1%83%90-3/",
+    "https://tafu.edu.ge/en/%E1%83%99%E1%83%9D%E1%83%9C%E1%83%A2%E1%83%90%E1%83%A5%E1%83%A2%E1%83%98-6/",
+    "https://memkvidreoba.gov.ge/immovable-monument/2765"
+   ]
+  },
+  "47": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Тбилисский оперный театр открылся в 1851 году. Сезон в нынешнем здании открылся в 1896 году. Нынешнее здание построили в 1880–1896 годах по проекту Виктора Шрётера.",
+    "en": "The Tbilisi Opera Theatre opened in 1851. The season in the present building opened in 1896. The present building was constructed in 1880–1896 to a design by Victor Schröter.",
+    "ka": "თბილისის ოპერის თეატრი 1851 წელს გაიხსნა. თეატრის ამჟამინდელ შენობაში სეზონი 1896 წელს გაიხსნა. ამჟამინდელი შენობა 1880–1896 წლებში ვიქტორ შრეტერის პროექტით აიგო."
+   },
+   "sources": [
+    "https://www.opera.ge/eng/history",
+    "https://memkvidreoba.gov.ge/immovable-monument/4282"
+   ]
+  },
+  "8": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Преображенская церковь была домовой церковью летнего дворца царицы Дареджан «Сачино». В списке памятников указан адрес: Тбилиси, улица Урбниси, 7.",
+    "en": "The Church of the Transfiguration was the court church of Queen Darejan’s summer palace, Sachino. The heritage list gives the address as 7 Urbnisi Street, Tbilisi.",
+    "ka": "ფერისცვალების ეკლესია დარეჯან დედოფლის საზაფხულო სასახლის, „საჩინოს“, კარის ეკლესია იყო. ძეგლთა ნუსხაში მითითებულია მისამართი: თბილისი, ურბნისის ქუჩა 7."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3369",
+    "https://www.heritagesites.ge/uploads/files/697cd83801cac.pdf#page=149",
+    "https://ka.wikipedia.org/wiki/%E1%83%90%E1%83%95%E1%83%9A%E1%83%90%E1%83%91%E1%83%A0%E1%83%98%E1%83%A1_%E1%83%A4%E1%83%94%E1%83%A0%E1%83%98%E1%83%A1%E1%83%AA%E1%83%95%E1%83%90%E1%83%9A%E1%83%94%E1%83%91%E1%83%98%E1%83%A1_%E1%83%94%E1%83%99%E1%83%9A%E1%83%94%E1%83%A1%E1%83%98%E1%83%90"
+   ]
+  },
+  "9": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Метехи — храм Рождества Богородицы. Он стоит на скале на левом берегу Куры. В 1278–1289 годах храм заново построил царь Деметре II. Предание связывает постройку более ранней церкви с Вахтангом Горгасали. Адрес по реестру — Метехский подъём, 1.",
+    "en": "Metekhi is the Church of the Nativity of the Mother of God. It stands on a cliff on the left bank of the Mtkvari. King Demetrius II rebuilt the church between 1278 and 1289. Tradition associates the construction of the earlier church with Vakhtang Gorgasali. The register gives the address as 1 Metekhi Rise.",
+    "ka": "მეტეხი ღვთისმშობლის შობის ტაძარია. ტაძარი მტკვრის მარცხენა ნაპირზე, კლდეზე დგას. ტაძარი 1278–1289 წლებში მეფე დემეტრე II-მ ხელახლა ააგო. გადმოცემა ადრინდელი ეკლესიის აგებას ვახტანგ გორგასალს უკავშირებს. რეესტრში მითითებულია მისამართი: მეტეხის აღმართი 1."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3364",
+    "https://starringgeorgia.ge/en/tsitsinatela/miniature-park/metekhi_church_of_the_nativity_of_the_mother_of_god",
+    "https://ru.wikipedia.org/wiki/%D0%A5%D1%80%D0%B0%D0%BC_%D0%9C%D0%B5%D1%82%D0%B5%D1%85%D0%B8",
+    "https://en.wikipedia.org/wiki/Metekhi_Church",
+    "https://ka.wikipedia.org/wiki/%E1%83%9B%E1%83%94%E1%83%A2%E1%83%94%E1%83%AE%E1%83%98%E1%83%A1_%E1%83%A6%E1%83%95%E1%83%97%E1%83%98%E1%83%A1%E1%83%9B%E1%83%A8%E1%83%9D%E1%83%91%E1%83%9A%E1%83%98%E1%83%A1_%E1%83%A8%E1%83%9D%E1%83%91%E1%83%98%E1%83%A1_%E1%83%A2%E1%83%90%E1%83%AB%E1%83%90%E1%83%A0%E1%83%98"
+   ]
+  },
+  "18": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Мечеть Джума у подножия Нарикалы — единственная сохранившаяся мечеть Старого Тбилиси. Адрес по реестру — Ботаническая улица, 32. В 1723–1735 годах при османах здесь построили суннитскую мечеть. В 1740-х годах её снесли персы. В 1846–1851 годах мечеть восстановили по проекту Джованни Скудьери. В конце XIX века это здание снесли и на его месте построили нынешнюю мечеть. Сегодня здесь молятся и сунниты, и шииты.",
+    "en": "The Juma Mosque at the foot of Narikala is the only surviving mosque in Old Tbilisi. The register lists the address as 32 Botanical Street. In 1723–1735, under Ottoman rule, a Sunni mosque was built on the site. The Persians demolished it in the 1740s. The mosque was rebuilt in 1846–1851 to a design by Giovanni Scudieri. That building was demolished in the late 19th century, and the present mosque was built in its place. Today both Sunni and Shia Muslims worship here.",
+    "ka": "ნარიყალას ძირში მდებარე ჯუმა მეჩეთი ძველ თბილისში შემორჩენილი ერთადერთი მეჩეთია. რეესტრში მითითებული მისამართია ბოტანიკური ქუჩა 32. 1723–1735 წლებში, ოსმალთა მმართველობის დროს, აქ სუნიტური მეჩეთი აშენდა. 1740-იან წლებში ეს მეჩეთი სპარსელებმა დაანგრიეს. 1846–1851 წლებში მეჩეთი ჯოვანი სკუდიერის პროექტით აღადგინეს. XIX საუკუნის ბოლოს ეს შენობაც დაანგრიეს და მის ადგილას დღევანდელი მეჩეთი ააშენეს. დღეს აქ სუნიტებიც და შიიტებიც ლოცულობენ."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3827",
+    "https://georgia.travel/ka/%E1%83%AF%E1%83%A3%E1%83%9B%E1%83%90-%E1%83%9B%E1%83%94%E1%83%A9%E1%83%94%E1%83%97%E1%83%98",
+    "https://muzeologia.sk/index_htm_files/mkd_4_21_piwko.pdf#page=4",
+    "https://en.wikipedia.org/wiki/Juma_Mosque,_Tbilisi"
+   ]
+  },
+  "15": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Абанотубани — исторический квартал Тбилиси, известный серными банями. Вода в банях поступает из природных горячих источников. Предание связывает эти источники с основанием Тбилиси Вахтангом Горгасали.",
+    "en": "Abanotubani is a historic district of Tbilisi known for its sulphur baths. The baths draw their water from natural hot springs. Legend links these springs to the founding of Tbilisi by Vakhtang Gorgasali.",
+    "ka": "აბანოთუბანი თბილისის ისტორიული უბანია, რომელიც გოგირდის აბანოებითაა ცნობილი. აბანოები ბუნებრივი ცხელი წყაროებით საზრდოობს. გადმოცემა ამ წყაროებს ვახტანგ გორგასლის მიერ თბილისის დაარსებას უკავშირებს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3534",
+    "https://georgia.travel/exploring-tbilisi-sulfur-baths",
+    "https://ru.wikipedia.org/wiki/%D0%90%D0%B1%D0%B0%D0%BD%D0%BE%D1%82%D1%83%D0%B1%D0%B0%D0%BD%D0%B8",
+    "https://en.wikipedia.org/wiki/Abanotubani",
+    "https://ka.wikipedia.org/wiki/%E1%83%90%E1%83%91%E1%83%90%E1%83%9C%E1%83%9D%E1%83%97%E1%83%A3%E1%83%91%E1%83%90%E1%83%9C%E1%83%98"
+   ]
+  },
+  "17": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Церковь Святого Николая находится в крепости Нарикала. В 1996–1997 годах церковь восстановили по прежнему плану. В восстановленное здание включены остатки церкви XIII века, лучше всего заметные на западном и северном фасадах.",
+    "en": "St Nicholas Church stands in the Narikala fortress. The church was rebuilt in 1996–1997 using its earlier plan. Remains of the 13th-century church were incorporated into the rebuilt structure and are most visible on the west and north façades.",
+    "ka": "წმინდა ნიკოლოზის ეკლესია ნარიყალას ციხეში მდებარეობს. ეკლესია 1996–1997 წლებში ძველ გეგმაზე აღადგინეს. აღდგენილ შენობაში XIII საუკუნის ეკლესიის ნაშთებია ჩართული. ისინი ყველაზე უკეთ დასავლეთ და ჩრდილოეთ ფასადებზე ჩანს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/7942",
+    "https://ru.wikipedia.org/wiki/%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%B0%D1%8F_(%D0%9D%D0%B0%D1%80%D0%B8%D0%BA%D0%B0%D0%BB%D0%B0)",
+    "https://ka.wikipedia.org/wiki/%E1%83%9C%E1%83%90%E1%83%A0%E1%83%98%E1%83%A7%E1%83%90%E1%83%9A%E1%83%90%E1%83%A1_%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90_%E1%83%9C%E1%83%98%E1%83%99%E1%83%9D%E1%83%9A%E1%83%9D%E1%83%96%E1%83%98%E1%83%A1_%E1%83%94%E1%83%99%E1%83%9A%E1%83%94%E1%83%A1%E1%83%98%E1%83%90"
+   ]
+  },
+  "4": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Однопролётный Сухой мост построил Джованни Скудьери. Раньше под мостом протекал рукав Куры, сейчас там проходит дорога.",
+    "en": "Giovanni Scudieri built the single-span Dry Bridge. It once crossed a branch of the Mtkvari; a road now runs beneath it.",
+    "ka": "ერთმალიანი მშრალი ხიდი ჯოვანი სკუდიერიმ ააგო. ხიდის ქვეშ ადრე მტკვრის ტოტი გადიოდა, ახლა კი გზაა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4866",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D1%83%D1%85%D0%BE%D0%B9_%D0%BC%D0%BE%D1%81%D1%82",
+    "https://ka.wikipedia.org/wiki/%E1%83%9B%E1%83%A8%E1%83%A0%E1%83%90%E1%83%9A%E1%83%98_%E1%83%AE%E1%83%98%E1%83%93%E1%83%98"
+   ]
+  },
+  "6": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Мост Бараташвили датирован в реестре 1965 годом. Верхний ярус предназначен для автомобилей, нижний пешеходный ярус связан с подземными переходами.",
+    "en": "The heritage register dates Baratashvili Bridge to 1965. Vehicles use the upper level, while the lower pedestrian level connects to underpasses.",
+    "ka": "რეესტრის მიხედვით, ბარათაშვილის ხიდი 1965 წლით თარიღდება. ზედა იარუსი სატრანსპორტოა, ქვედა საფეხმავლო იარუსი კი მიწისქვეშა გადასასვლელებს უკავშირდება."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3800",
+    "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D1%82_%D0%91%D0%B0%D1%80%D0%B0%D1%82%D0%B0%D1%88%D0%B2%D0%B8%D0%BB%D0%B8",
+    "https://en.wikipedia.org/wiki/Baratashvili_Bridge",
+    "https://ka.wikipedia.org/wiki/%E1%83%9C%E1%83%98%E1%83%99%E1%83%9D%E1%83%9A%E1%83%9D%E1%83%96_%E1%83%91%E1%83%90%E1%83%A0%E1%83%90%E1%83%97%E1%83%90%E1%83%A8%E1%83%95%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1_%E1%83%AE%E1%83%98%E1%83%93%E1%83%98"
+   ]
+  },
+  "12": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Авторы моста Метехи — архитектор С. Демчинели и инженер Г. Чомахидзе. Реестр датирует мост 1951 годом.",
+    "en": "Metekhi Bridge was designed by architect S. Demchineli and engineer G. Chomakhidze. The register dates the bridge to 1951.",
+    "ka": "მეტეხის ხიდის ავტორები არიან არქიტექტორი ს. დემჩინელი და ინჟინერი გ. ჩომახიძე. რეესტრში ხიდი 1951 წლითაა დათარიღებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/24452",
+    "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D1%82_%D0%9C%D0%B5%D1%82%D0%B5%D1%85%D0%B8",
+    "https://ka.wikipedia.org/wiki/%E1%83%9B%E1%83%94%E1%83%A2%E1%83%94%E1%83%AE%E1%83%98%E1%83%A1_%E1%83%AE%E1%83%98%E1%83%93%E1%83%98"
+   ]
+  },
+  "21": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Нынешний двухнефный храм Сорока Мучеников построен в начале XXI века. Церковь стоит над остатками бани, входящими в археологический комплекс.",
+    "en": "The present two-aisled Church of the Forty Martyrs was built in the early 21st century. It stands over the remains of a bath within the archaeological complex.",
+    "ka": "ორმოც მოწამეთა ახლანდელი ორნავიანი ტაძარი XXI საუკუნის დასაწყისში აშენდა. ეკლესია არქეოლოგიური კომპლექსის შემადგენლობაში შემავალი აბანოს ნაშთებზე დგას."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/18545",
+    "https://ru.wikipedia.org/wiki/%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_%D0%A1%D0%BE%D1%80%D0%BE%D0%BA%D0%B0_%D0%9C%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2_(%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D0%B8)",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90_%E1%83%9D%E1%83%A0%E1%83%9B%E1%83%94%E1%83%9D%E1%83%AA%E1%83%97%E1%83%90_%E1%83%94%E1%83%99%E1%83%9A%E1%83%94%E1%83%A1%E1%83%98%E1%83%90"
+   ]
+  },
+  "23": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Большую синагогу построили евреи, переселившиеся в Тбилиси из Ахалцихе. В реестре памятник датирован 1904 годом.",
+    "en": "The Great Synagogue was built by Jews who moved to Tbilisi from Akhaltsikhe. The heritage register dates the monument to 1904.",
+    "ka": "დიდი სინაგოგა ახალციხიდან თბილისში გადმოსახლებულმა ებრაელებმა ააშენეს. ძეგლი რეესტრში 1904 წლითაა დათარიღებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3937",
+    "https://ru.wikipedia.org/wiki/%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%D1%8F_%D1%81%D0%B8%D0%BD%D0%B0%D0%B3%D0%BE%D0%B3%D0%B0_(%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D0%B8)",
+    "https://en.wikipedia.org/wiki/Great_Synagogue_(Tbilisi)"
+   ]
+  },
+  "25": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Джварис Мама — купольная церковь на улице Коте Абхази. В 1825 году церковь отремонтировал греческий священник Бенедикт.",
+    "en": "Jvaris Mama is a domed church on Kote Abkhazi Street. The Greek priest Benedict repaired the church in 1825.",
+    "ka": "ჯვარის მამა კოტე აფხაზის ქუჩაზე მდებარე გუმბათიანი ეკლესიაა. 1825 წელს ეკლესია ბერძენმა მღვდელმა ბენედიქტემ შეაკეთა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3735",
+    "https://ru.wikipedia.org/wiki/%D0%94%D0%B6%D0%B2%D0%B0%D1%80%D0%B8%D1%81_%D0%9C%D0%B0%D0%BC%D0%B0",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AF%E1%83%95%E1%83%90%E1%83%A0%E1%83%98%E1%83%A1_%E1%83%9B%E1%83%90%E1%83%9B%E1%83%98%E1%83%A1_%E1%83%94%E1%83%99%E1%83%9A%E1%83%94%E1%83%A1%E1%83%98%E1%83%90"
+   ]
+  },
+  "26": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Здание на Сиони, 13, имеет прямоугольный план и вытянутый внутренний двор. По паспорту, духовная семинария занимает часть здания.",
+    "en": "The building at 13 Sioni Street has a rectangular plan and a long inner courtyard. According to the register, the theological seminary occupies part of the building.",
+    "ka": "სიონის ქუჩის 13 ნომერში მდგარ შენობას სწორკუთხა გეგმა და წაგრძელებული შიდა ეზო აქვს. რეესტრის მიხედვით, შენობის ნაწილში სასულიერო სემინარიაა განთავსებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3908",
+    "https://ru.wikipedia.org/wiki/%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D1%81%D0%BA%D0%B0%D1%8F_%D0%B4%D1%83%D1%85%D0%BE%D0%B2%D0%BD%D0%B0%D1%8F_%D0%B0%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F",
+    "https://en.wikipedia.org/wiki/Tbilisi_Theological_Seminary",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%90%E1%83%A1%E1%83%A3%E1%83%9A%E1%83%98%E1%83%94%E1%83%A0%E1%83%9D_%E1%83%90%E1%83%99%E1%83%90%E1%83%93%E1%83%94%E1%83%9B%E1%83%98%E1%83%90"
+   ]
+  },
+  "27": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Норашен, или Сурб Аствацацин, — армянская церковь Пресвятой Богородицы в квартале Кала, на улице Коте Абхази, 41. У церкви общий двор с храмом Джварис Мама.",
+    "en": "Norashen, or Surb Astvatsatsin, is the Armenian Church of the Holy Mother of God in the Kala district at 41 Kote Abkhazi Street. It shares a courtyard with Jvaris Mama Church.",
+    "ka": "ნორაშენის სურბ ასტვაცაცინის სომხური ეკლესია თბილისის ძველ უბან კალაში, კოტე აფხაზის ქუჩის 41 ნომერში მდებარეობს. ეკლესიას ჯვარის მამასთან საერთო ეზო აქვს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3742",
+    "https://ru.wikipedia.org/wiki/%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_%D0%9D%D0%BE%D1%80%D0%B0%D1%88%D0%B5%D0%BD_(%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D0%B8)",
+    "https://en.wikipedia.org/wiki/Norashen_Church",
+    "https://ka.wikipedia.org/wiki/%E1%83%9C%E1%83%9D%E1%83%A0%E1%83%90%E1%83%A8%E1%83%94%E1%83%9C%E1%83%98"
+   ]
+  },
+  "28": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Точка маршрута отмечает новую колокольню к западу от собора Сиони, построенную в 1812 году. Рядом находится собор Сиони, посвящённый Успению Богородицы.",
+    "en": "The route marker is at the newer bell tower west of Sioni Cathedral, built in 1812. The adjoining Sioni Cathedral is dedicated to the Dormition of the Mother of God.",
+    "ka": "მარშრუტის წერტილი სიონის ტაძრის დასავლეთით მდებარე ახალ სამრეკლოს აღნიშნავს, რომელიც 1812 წელს აშენდა. გვერდით მდებარე სიონი ღვთისმშობლის მიძინების ტაძარია."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3864",
+    "https://memkvidreoba.gov.ge/immovable-monument/3433",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D0%B8%D0%BE%D0%BD%D0%B8",
+    "https://en.wikipedia.org/wiki/Tbilisi_Sioni_Cathedral",
+    "https://ka.wikipedia.org/wiki/%E1%83%A1%E1%83%98%E1%83%9D%E1%83%9C%E1%83%98%E1%83%A1_%E1%83%A2%E1%83%90%E1%83%AB%E1%83%90%E1%83%A0%E1%83%98"
+   ]
+  },
+  "30": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Церковь Святого Георгия Кари — восстановленный зальный храм на улице Шавтели.",
+    "en": "St George Kari Church on Shavteli Street is a restored hall church.",
+    "ka": "წმინდა გიორგის კარის ეკლესია შავთელის ქუჩაზე მდებარე რესტავრირებული დარბაზული ტაძარია."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3539",
+    "https://ru.wikipedia.org/wiki/%D0%A6%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D1%8F_%D0%9A%D0%B0%D1%80%D0%B8",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90_%E1%83%92%E1%83%98%E1%83%9D%E1%83%A0%E1%83%92%E1%83%98%E1%83%A1_%E1%83%99%E1%83%90%E1%83%A0%E1%83%98%E1%83%A1_%E1%83%94%E1%83%99%E1%83%9A%E1%83%94%E1%83%A1%E1%83%98%E1%83%90"
+   ]
+  },
+  "31": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Здание дома-музея Николоза Бараташвили датировано в реестре серединой XIX века. Музей как учреждение основан в 1982 году.",
+    "en": "The register dates the Nikoloz Baratashvili House Museum building to the mid-19th century. The museum was established in 1982.",
+    "ka": "ნიკოლოზ ბარათაშვილის სახლ-მუზეუმის შენობა რეესტრში XIX საუკუნის შუა ხანებით თარიღდება. მუზეუმი 1982 წელს დაარსდა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3550",
+    "https://tbilisimuseumsunion.ge/en/museums/baratashvilis-memorialuri-sakhl-muzeumi/",
+    "https://ru.wikipedia.org/wiki/%D0%94%D0%BE%D0%BC-%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE%D0%B7%D0%B0_%D0%91%D0%B0%D1%80%D0%B0%D1%82%D0%B0%D1%88%D0%B2%D0%B8%D0%BB%D0%B8",
+    "https://ka.wikipedia.org/wiki/%E1%83%9C%E1%83%98%E1%83%99%E1%83%9D%E1%83%9A%E1%83%9D%E1%83%96_%E1%83%91%E1%83%90%E1%83%A0%E1%83%90%E1%83%97%E1%83%90%E1%83%A8%E1%83%95%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%90%E1%83%AE%E1%83%9A-%E1%83%9B%E1%83%A3%E1%83%96%E1%83%94%E1%83%A3%E1%83%9B%E1%83%98"
+   ]
+  },
+  "32": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Точка маршрута отмечает колокольню Анчисхати. Соседняя базилика — одно из древнейших зданий Тбилиси. В исторических источниках её называют церковью Святой Марии. Паспорт датирует базилику VI веком.",
+    "en": "The route marker is at the Anchiskhati bell tower. The adjoining basilica is one of Tbilisi’s oldest buildings. Historical sources refer to it as the Church of St Mary. The register dates the basilica to the 6th century.",
+    "ka": "მარშრუტის წერტილი ანჩისხატის სამრეკლოს აღნიშნავს. გვერდით მდებარე ბაზილიკა თბილისის ერთ-ერთი უძველესი ნაგებობაა. ისტორიულ წყაროებში მას მარიამ წმიდის ეკლესიად მოიხსენიებენ. რეესტრი ბაზილიკას VI საუკუნით ათარიღებს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3787",
+    "https://memkvidreoba.gov.ge/immovable-monument/3914",
+    "https://ru.wikipedia.org/wiki/%D0%90%D0%BD%D1%87%D0%B8%D1%81%D1%85%D0%B0%D1%82%D0%B8",
+    "https://en.wikipedia.org/wiki/Anchiskhati_Basilica",
+    "https://ka.wikipedia.org/wiki/%E1%83%90%E1%83%9C%E1%83%A9%E1%83%98%E1%83%A1%E1%83%AE%E1%83%90%E1%83%A2%E1%83%98"
+   ]
+  },
+  "34": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Театр марионеток основал Резо Габриадзе в 1981 году. Паспорт здания театра-мастерской указывает конец XIX века.",
+    "en": "Rezo Gabriadze founded the Marionette Theatre in 1981. The register dates the theatre workshop building to the late 19th century.",
+    "ka": "მარიონეტების თეატრი რეზო გაბრიაძემ 1981 წელს დააარსა. რეესტრის მიხედვით, თეატრ-სახელოსნოს შენობა XIX საუკუნის დასასრულით თარიღდება."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3469",
+    "https://gabriadze.com/about",
+    "https://ru.wikipedia.org/wiki/%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D1%81%D0%BA%D0%B8%D0%B9_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%BC%D0%B0%D1%80%D0%B8%D0%BE%D0%BD%D0%B5%D1%82%D0%BE%D0%BA_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%A0%D0%B5%D0%B7%D0%BE_%D0%93%D0%B0%D0%B1%D1%80%D0%B8%D0%B0%D0%B4%D0%B7%D0%B5",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%9B%E1%83%90%E1%83%A0%E1%83%98%E1%83%9D%E1%83%9C%E1%83%94%E1%83%A2%E1%83%94%E1%83%91%E1%83%98%E1%83%A1_%E1%83%97%E1%83%94%E1%83%90%E1%83%A2%E1%83%A0%E1%83%98"
+   ]
+  },
+  "35": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "На улице Атонели сохранилась трёхъярусная кирпичная колокольня Ванкской церкви. По сведениям Армянской епархии, собор был разрушен в 1938 году и окончательно снесён в 1939-м.",
+    "en": "The three-storey brick bell tower of Vank Church survives on Atoneli Street. According to the Armenian Diocese, the cathedral was destroyed in 1938 and fully demolished in 1939.",
+    "ka": "ათონელის ქუჩაზე ვანქის ეკლესიის აგურის სამსართულიანი სამრეკლოა შემორჩენილი. სომხური ეპარქიის ცნობით, საკათედრო ტაძარი 1938 წელს განადგურდა, 1939 წელს კი მთლიანად დაანგრიეს."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3957",
+    "https://armenianchurch.ge/ru/novosti/dostojnoe-otnoshenie-gosudarstva-k-moshcham-i-nadgrobnym-plitam-s-armyanskimi-nadpisyami",
+    "https://ru.wikipedia.org/wiki/%D0%92%D0%B0%D0%BD%D0%BA%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_(%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D0%B8)",
+    "https://en.wikipedia.org/wiki/Vank_Monastery,_Tbilisi"
+   ]
+  },
+  "38": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Точка маршрута находится у исторического здания Музея искусств Грузии имени Шалвы Амиранашвили на улице Пушкина. Трёхэтажное здание по проекту Джузеппе Бернардацци занимает квартал между тремя улицами. Паспорт датирует здание первой половиной XIX века.",
+    "en": "The route marker is at the historic building of the Shalva Amiranashvili Museum of Fine Arts on Pushkin Street. The three-storey building designed by Giuseppe Bernardazzi takes up a block between three streets. The register dates the building to the first half of the 19th century.",
+    "ka": "მარშრუტის წერტილი პუშკინის ქუჩაზე, შალვა ამირანაშვილის სახელობის ხელოვნების მუზეუმის ისტორიულ შენობასთანაა. ჯუზეპე ბერნარდაჩის პროექტით აგებული სამსართულიანი შენობა სამ ქუჩას შორის მთელ კვარტალს იკავებს. რეესტრის მიხედვით, შენობა XIX საუკუნის პირველი ნახევრით თარიღდება."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4441",
+    "https://www.procurement.gov.ge/-in/n/MarketResearch/research414"
+   ],
+   "wp": {}
+  },
+  "39": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Старую Троицкую церковь освятили в 1863 году. Строительство купола завершили несколькими годами позднее.",
+    "en": "The Old Trinity Church was consecrated in 1863. The dome was completed several years later.",
+    "ka": "ძველი სამების ეკლესია 1863 წელს აკურთხეს. გუმბათის მშენებლობა რამდენიმე წლის შემდეგ დასრულდა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4071",
+    "https://ru.wikipedia.org/wiki/%D0%A1%D1%82%D0%B0%D1%80%D0%B0%D1%8F_%D0%A2%D1%80%D0%BE%D0%B8%D1%86%D0%BA%D0%B0%D1%8F_%D1%86%D0%B5%D1%80%D0%BA%D0%BE%D0%B2%D1%8C_(%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D0%B8)",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%AB%E1%83%95%E1%83%94%E1%83%9A%E1%83%98_%E1%83%A1%E1%83%90%E1%83%9B%E1%83%94%E1%83%91%E1%83%98%E1%83%A1_%E1%83%94%E1%83%99%E1%83%9A%E1%83%94%E1%83%A1%E1%83%98%E1%83%90"
+   ]
+  },
+  "40": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Литературный музей официально открылся в 1930 году. В нынешнем здании Музей грузинской литературы имени Георгия Леонидзе размещается с 1938 года.",
+    "en": "The Literature Museum officially opened in 1930. The Giorgi Leonidze State Museum of Georgian Literature has occupied this building since 1938.",
+    "ka": "ლიტერატურის მუზეუმი ოფიციალურად 1930 წელს გაიხსნა. გიორგი ლეონიძის სახელობის ქართული ლიტერატურის სახელმწიფო მუზეუმი ამ შენობაში 1938 წლიდან არის განთავსებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4273",
+    "https://literaturemuseum.wordpress.com/about/",
+    "https://ru.wikipedia.org/wiki/%D0%93%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_%D0%B3%D1%80%D1%83%D0%B7%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B9_%D0%BB%D0%B8%D1%82%D0%B5%D1%80%D0%B0%D1%82%D1%83%D1%80%D1%8B_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D1%8F_%D0%9B%D0%B5%D0%BE%D0%BD%D0%B8%D0%B4%D0%B7%D0%B5",
+    "https://en.wikipedia.org/wiki/Giorgi_Leonidze_State_Museum_of_Literature",
+    "https://ka.wikipedia.org/wiki/%E1%83%A1%E1%83%90%E1%83%A5%E1%83%90%E1%83%A0%E1%83%97%E1%83%95%E1%83%94%E1%83%9A%E1%83%9D%E1%83%A1_%E1%83%92%E1%83%98%E1%83%9D%E1%83%A0%E1%83%92%E1%83%98_%E1%83%9A%E1%83%94%E1%83%9D%E1%83%9C%E1%83%98%E1%83%AB%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%90%E1%83%AE%E1%83%94%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%A1_%E1%83%A5%E1%83%90%E1%83%A0%E1%83%97%E1%83%A3%E1%83%9A%E1%83%98_%E1%83%9A%E1%83%98%E1%83%A2%E1%83%94%E1%83%A0%E1%83%90%E1%83%A2%E1%83%A3%E1%83%A0%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%90%E1%83%AE%E1%83%94%E1%83%9A%E1%83%9B%E1%83%AC%E1%83%98%E1%83%A4%E1%83%9D_%E1%83%9B%E1%83%A3%E1%83%96%E1%83%94%E1%83%A3%E1%83%9B%E1%83%98"
+   ]
+  },
+  "41": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Нынешнюю церковь Кашвети построили в 1904–1910 годах на месте прежнего храма по проекту Леопольда Бильфельда.",
+    "en": "The present Kashveti Church was built in 1904–1910 on the site of the earlier church, to a design by Leopold Bilfeldt.",
+    "ka": "ქაშვეთის დღევანდელი ეკლესია 1904–1910 წლებში ძველი ტაძრის ადგილას, ლეოპოლდ ბილფელდის პროექტით აიგო."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4229",
+    "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D1%88%D0%B2%D0%B5%D1%82%D0%B8",
+    "https://en.wikipedia.org/wiki/Kashveti_Church"
+   ]
+  },
+  "43": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Здание нынешней Национальной галереи построили в 1888–1892 годах по проекту Альберта Зальцмана для военно-исторического музея.",
+    "en": "The building that now houses the National Gallery was built in 1888–1892 to Albert Salzman’s design for a military history museum.",
+    "ka": "დღევანდელი ეროვნული გალერეის შენობა 1888–1892 წლებში სამხედრო-ისტორიული მუზეუმისთვის ალბერტ ზალცმანის პროექტით აიგო."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4720",
+    "https://ru.wikipedia.org/wiki/%D0%9D%D0%B0%D1%86%D0%B8%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D0%BA%D0%B0%D1%80%D1%82%D0%B8%D0%BD%D0%BD%D0%B0%D1%8F_%D0%B3%D0%B0%D0%BB%D0%B5%D1%80%D0%B5%D1%8F_%D0%93%D1%80%D1%83%D0%B7%D0%B8%D0%B8",
+    "https://en.wikipedia.org/wiki/Tbilisi_Art_Gallery",
+    "https://ka.wikipedia.org/wiki/%E1%83%A1%E1%83%90%E1%83%A5%E1%83%90%E1%83%A0%E1%83%97%E1%83%95%E1%83%94%E1%83%9A%E1%83%9D%E1%83%A1_%E1%83%94%E1%83%A0%E1%83%9D%E1%83%95%E1%83%9C%E1%83%A3%E1%83%9A%E1%83%98_%E1%83%92%E1%83%90%E1%83%9A%E1%83%94%E1%83%A0%E1%83%94%E1%83%90"
+   ]
+  },
+  "44": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Здание нынешнего Tbilisi Marriott построили как гостиницу «Мажестик» по заказу Михаила Арамянца. Строительство началось в 1911 году по проекту Александра Озерова. Окончательный проект подготовил Габриел Тер-Микелов в 1915 году.",
+    "en": "The building now occupied by Tbilisi Marriott was commissioned by Mikhail Aramyants as the Hotel Majestic. Construction began in 1911 to Alexander Ozerov’s design. Gabriel Ter-Mikelov prepared the final design in 1915.",
+    "ka": "დღევანდელი სასტუმრო „თბილისი მარიოტის“ შენობა მიხეილ არამიანცის დაკვეთით სასტუმრო „მაჟესტიკისთვის“ აშენდა. მშენებლობა 1911 წელს ალექსანდრე ოზეროვის პროექტით დაიწყო. საბოლოო პროექტი გაბრიელ ტერ-მიქელოვმა 1915 წელს შექმნა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4463",
+    "https://en.wikipedia.org/wiki/Tbilisi_Marriott_Hotel",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98_%E1%83%9B%E1%83%90%E1%83%A0%E1%83%98%E1%83%9D%E1%83%A2%E1%83%98"
+   ]
+  },
+  "45": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Первый сезон возобновлённого грузинского драматического театра открылся в 1879 году. Нынешнее здание театра построили для Артистического общества и освятили в 1901 году. Грузинский драматический театр получил имя Шота Руставели в 1921 году.",
+    "en": "The first season of the revived Georgian Drama Theatre opened in 1879. The present theatre building was built for the Artistic Society and consecrated in 1901. The Georgian Drama Theatre was named after Shota Rustaveli in 1921.",
+    "ka": "განახლებული ქართული დრამატული თეატრის პირველი სეზონი 1879 წელს გაიხსნა. თეატრის დღევანდელი შენობა საარტისტო საზოგადოებისთვის აშენდა და 1901 წელს აკურთხეს. ქართულ დრამატულ თეატრს შოთა რუსთაველის სახელი 1921 წელს მიენიჭა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3889",
+    "https://rustavelitheatre.ge/en/%E1%83%98%E1%83%A1%E1%83%A2%E1%83%9D%E1%83%A0%E1%83%98%E1%83%90/",
+    "https://ru.wikipedia.org/wiki/%D0%93%D1%80%D1%83%D0%B7%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%A8%D0%BE%D1%82%D0%B0_%D0%A0%D1%83%D1%81%D1%82%D0%B0%D0%B2%D0%B5%D0%BB%D0%B8",
+    "https://en.wikipedia.org/wiki/Rustaveli_Theatre",
+    "https://ka.wikipedia.org/wiki/%E1%83%A0%E1%83%A3%E1%83%A1%E1%83%97%E1%83%90%E1%83%95%E1%83%94%E1%83%9A%E1%83%98%E1%83%A1_%E1%83%97%E1%83%94%E1%83%90%E1%83%A2%E1%83%A0%E1%83%98"
+   ]
+  },
+  "48": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Музей современного искусства Зураба Церетели открылся на проспекте Руставели, 27, в феврале 2012 года. Раньше в здании размещался кадетский корпус.",
+    "en": "The Zurab Tsereteli Museum of Modern Art opened at 27 Rustaveli Avenue in February 2012. The building formerly housed the Cadet Corps.",
+    "ka": "ზურაბ წერეთლის თანამედროვე ხელოვნების მუზეუმი რუსთაველის გამზირის 27 ნომერში 2012 წლის თებერვალში გაიხსნა. შენობაში ადრე კადეტთა კორპუსი იყო განთავსებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4028",
+    "https://www.tbilisimoma.ge/index.php?m=41",
+    "https://ka.wikipedia.org/wiki/%E1%83%96%E1%83%A3%E1%83%A0%E1%83%90%E1%83%91_%E1%83%AC%E1%83%94%E1%83%A0%E1%83%94%E1%83%97%E1%83%9A%E1%83%98%E1%83%A1_%E1%83%97%E1%83%90%E1%83%9C%E1%83%90%E1%83%9B%E1%83%94%E1%83%93%E1%83%A0%E1%83%9D%E1%83%95%E1%83%94_%E1%83%AE%E1%83%94%E1%83%9A%E1%83%9D%E1%83%95%E1%83%9C%E1%83%94%E1%83%91%E1%83%98%E1%83%A1_%E1%83%9B%E1%83%A3%E1%83%96%E1%83%94%E1%83%A3%E1%83%9B%E1%83%98"
+   ]
+  },
+  "49": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Здание Института марксизма-ленинизма построили в 1938 году по проекту Алексея Щусева.",
+    "en": "The Institute of Marxism–Leninism building was constructed in 1938 to a design by Alexey Shchusev.",
+    "ka": "მარქსიზმ-ლენინიზმის ინსტიტუტის შენობა 1938 წელს ალექსეი შჩუსევის პროექტით აშენდა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4935",
+    "https://en.wikipedia.org/wiki/IMELI_Building",
+    "https://ka.wikipedia.org/wiki/%E1%83%98%E1%83%9B%E1%83%94%E1%83%9A%E1%83%98_(%E1%83%A8%E1%83%94%E1%83%9C%E1%83%9D%E1%83%91%E1%83%90)"
+   ]
+  },
+  "50": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Адрес здания — улица Грибоедова, 22. Тбилисская государственная академия художеств размещается во дворце Аршакуни с 1922 года.",
+    "en": "The building is at 22 Griboedov Street. The Tbilisi State Academy of Arts has occupied the Arshakuni Palace since 1922.",
+    "ka": "შენობის მისამართია გრიბოედოვის ქუჩა 22. თბილისის სახელმწიფო სამხატვრო აკადემია არშაკუნის სასახლეში 1922 წლიდან არის განთავსებული."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4478",
+    "https://ru.wikipedia.org/wiki/%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D0%BE%D1%81%D1%83%D0%B4%D0%B0%D1%80%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%B0%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%8F_%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%B5%D1%81%D1%82%D0%B2",
+    "https://en.wikipedia.org/wiki/Tbilisi_State_Academy_of_Arts",
+    "https://ka.wikipedia.org/wiki/%E1%83%97%E1%83%91%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1%E1%83%98%E1%83%A1_%E1%83%A1%E1%83%90%E1%83%9B%E1%83%AE%E1%83%90%E1%83%A2%E1%83%95%E1%83%A0%E1%83%9D_%E1%83%90%E1%83%99%E1%83%90%E1%83%93%E1%83%94%E1%83%9B%E1%83%98%E1%83%90"
+   ]
+  },
+  "51": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "В паспорте здание гостиницы «Иверия» датировано 1967 годом. Паспорт описывает высотный гостиничный корпус и блок ресторана с двором между ними.",
+    "en": "The register dates the Iveria hotel building to 1967. The register describes a high-rise hotel block and a separate restaurant block with a courtyard between them.",
+    "ka": "რეესტრის მიხედვით, სასტუმრო „ივერიის“ შენობა 1967 წლით თარიღდება. რეესტრში აღწერილია სასტუმროს მაღლივი კორპუსი და რესტორნის ბლოკი, რომელთა შორის შიდა ეზოა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/25111",
+    "https://ru.wikipedia.org/wiki/Radisson_Blu_Iveria_Hotel",
+    "https://en.wikipedia.org/wiki/Radisson_Blu_Iveria_Hotel,_Tbilisi",
+    "https://ka.wikipedia.org/wiki/%E1%83%A0%E1%83%90%E1%83%93%E1%83%98%E1%83%A1%E1%83%9D%E1%83%9C_%E1%83%91%E1%83%9A%E1%83%A3_%E1%83%98%E1%83%95%E1%83%94%E1%83%A0%E1%83%98%E1%83%90"
+   ]
+  },
+  "52": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Мост Галактиона Табидзе построен в 1952 году. Архитектор — М. Мелиа, инженер — Г. Чомахидзе.",
+    "en": "The Galaktion Tabidze Bridge was built in 1952. Its architect was M. Melia and its engineer was G. Chomakhidze.",
+    "ka": "გალაკტიონის ხიდი 1952 წელს აშენდა. არქიტექტორია მ. მელია, ინჟინერი კი გ. ჩომახიძე."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/4893",
+    "https://ru.wikipedia.org/wiki/%D0%9C%D0%BE%D1%81%D1%82_%D0%93%D0%B0%D0%BB%D0%B0%D0%BA%D1%82%D0%B8%D0%BE%D0%BD%D0%B0_%D0%A2%D0%B0%D0%B1%D0%B8%D0%B4%D0%B7%D0%B5",
+    "https://ka.wikipedia.org/wiki/%E1%83%92%E1%83%90%E1%83%9A%E1%83%90%E1%83%99%E1%83%A2%E1%83%98%E1%83%9D%E1%83%9C%E1%83%98%E1%83%A1_%E1%83%AE%E1%83%98%E1%83%93%E1%83%98"
+   ]
+  },
+  "56": {
+   "kind": "sourced",
+   "desc": {
+    "ru": "Театр имени Котэ Марджанишвили был основан в Кутаиси в 1928 году. В 1930 году труппа переехала в Тбилиси и заняла бывший Народный дом братьев Зубалашвили.",
+    "en": "The Marjanishvili Theatre was founded in Kutaisi in 1928. In 1930 the company moved to Tbilisi and took up residence in the former People’s House built by the Zubalashvili brothers.",
+    "ka": "მარჯანიშვილის თეატრი ქუთაისში 1928 წელს დაარსდა. 1930 წელს დასი თბილისში გადავიდა და ძმები ზუბალაშვილების ყოფილ სახალხო სახლში განთავსდა."
+   },
+   "sources": [
+    "https://memkvidreoba.gov.ge/immovable-monument/3278",
+    "https://marjanishvili.com/en/50",
+    "https://ru.wikipedia.org/wiki/%D0%A2%D0%B1%D0%B8%D0%BB%D0%B8%D1%81%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BA%D0%B0%D0%B4%D0%B5%D0%BC%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D1%82%D0%B5%D0%B0%D1%82%D1%80_%D0%B8%D0%BC%D0%B5%D0%BD%D0%B8_%D0%9A._%D0%9C%D0%B0%D1%80%D0%B4%D0%B6%D0%B0%D0%BD%D0%B8%D1%88%D0%B2%D0%B8%D0%BB%D0%B8",
+    "https://en.wikipedia.org/wiki/Marjanishvili_Theatre",
+    "https://ka.wikipedia.org/wiki/%E1%83%9B%E1%83%90%E1%83%A0%E1%83%AF%E1%83%90%E1%83%9C%E1%83%98%E1%83%A8%E1%83%95%E1%83%98%E1%83%9A%E1%83%98%E1%83%A1_%E1%83%97%E1%83%94%E1%83%90%E1%83%A2%E1%83%A0%E1%83%98"
+   ]
   }
  }
 }

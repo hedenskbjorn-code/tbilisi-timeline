@@ -2,7 +2,7 @@
 Only the geometry of the route is kept (no author, no link to a person); the sights come from the data of the site: the register objects that are of national
 significance, have a Wikipedia article or are churches, fortresses and city walls, bridges, theatres and museums, plus a few picked by hand, and the religious buildings
 of data/religious.json that still stand. "Near" means the distance from the point of the object to the track (up to 150 m); the distance is given for every sight.
-Usage: python -X utf8 -P tools/build_run_route.py "<path to the .gpx>" ["<older .gpx of the same route>"]
+Usage: python -X utf8 -P tools/legacy/build_run_route.py "<path to the .gpx>" ["<older .gpx of the same route>"]
 The second file (optional) fills the ends: the new track of 2026-11-19 was recorded 394 m after the real start (Marjanishvili Square), so the points of the older file before the place where the new
 track begins and after the place where it ends are added; the start of the route is then the start of the older file (checked with the owner).
 """
@@ -12,8 +12,40 @@ import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MAX_D = 150
+# These records give a period, several phases, or no date. The cards carry the source wording.
+NO_SINGLE_REGISTER_YEAR = {
+    2765, 3193, 3397, 3616, 3725, 3757, 3863, 3908, 4028, 4245, 4273, 4463,
+    6506, 16051, 17828, 18545, 24768, 25104,
+}
+# Display the passport's period or interval in the card header.
+REGISTER_DATES = {
+    3735: {"ru": "XVI век", "en": "16th century", "ka": "XVI საუკუნე"},
+    4441: {"ru": "здание, первая половина XIX века", "en": "building, first half of the 19th century", "ka": "შენობა, XIX საუკუნის პირველი ნახევარი"},
+    3742: {"ru": "1790–1796", "en": "1790–1796", "ka": "1790–1796"},
+    3864: {"ru": "колокольня, 1812", "en": "bell tower, 1812", "ka": "სამრეკლო, 1812 წელი"},
+    3902: {"ru": "XVII век", "en": "17th century", "ka": "XVII საუკუნე"},
+    3539: {"ru": "начало XVIII века", "en": "early 18th century", "ka": "XVIII საუკუნის დასაწყისი"},
+    3550: {"ru": "здание, середина XIX века", "en": "building, mid-19th century", "ka": "შენობა, XIX საუკუნის შუა ხანები"},
+    3787: {"ru": "колокольня, XVII век", "en": "bell tower, 17th century", "ka": "სამრეკლო, XVII საუკუნე"},
+    3469: {"ru": "здание, конец XIX века", "en": "building, late 19th century", "ka": "შენობა, XIX საუკუნის დასასრული"},
+    3278: {"ru": "здание, 1902–1907", "en": "building, 1902–1907", "ka": "შენობა, 1902–1907"},
+    4071: {"ru": "освящение в 1863 году", "en": "consecrated in 1863", "ka": "აკურთხეს 1863 წელს"},
+    4229: {"ru": "строительство в 1904–1910 годах", "en": "built in 1904–1910", "ka": "აშენდა 1904–1910 წლებში"},
+    4720: {"ru": "здание, 1888–1892", "en": "building, 1888–1892", "ka": "შენობა, 1888–1892"},
+    4478: {"ru": "здание, середина XIX века", "en": "building, mid-19th century", "ka": "შენობა, XIX საუკუნის შუა ხანები"},
+    3534: {"ru": "начало XVIII века", "en": "early 18th century", "ka": "XVIII საუკუნის დასაწყისი"},
+    7942: {"ru": "восстановление в 1996–1997 годах", "en": "rebuilt in 1996–1997", "ka": "აღდგა 1996–1997 წლებში"},
+    4866: {"ru": "1848–1851", "en": "1848–1851", "ka": "1848–1851"},
+    3369: {"ru": "конец XVIII века", "en": "late 18th century", "ka": "XVIII საუკუნის დასასრული"},
+    3364: {"ru": "конец XIII века", "en": "late 13th century", "ka": "XIII საუკუნის დასასრული"},
+    3827: {"ru": "конец XIX века", "en": "late 19th century", "ka": "XIX საუკუნის დასასრული"},
+    3756: {"ru": "XVII век", "en": "17th century", "ka": "XVII საუკუნე"},
+    3851: {"ru": "середина XVIII века", "en": "mid-18th century", "ka": "XVIII საუკუნის შუა ხანები"},
+    3740: {"ru": "начало XVII века", "en": "early 17th century", "ka": "XVII საუკუნის დასაწყისი"},
+    2914: {"ru": "1911–1913", "en": "1911–1913", "ka": "1911–1913"},
+}
 HAND = {26522, 3725, 16937, 3616, 3937, 3827, 17828, 3757, 3397,
         2914, 3082, 5203, 3193,                      # Marjanishvili Square (picked by the owner): the TBC bank building, the Ministry of Education, the "Green building", the publishing house (the mixed-use building at Aghmashenebeli 91 was dropped at the owner's request)
         3534, 3740, 3756, 3851}                            # the sulphur baths of Abanotubani: the baths of Abano Street, Chreli Abano, the Cool bath, the baths of the Meitars'
@@ -23,6 +55,7 @@ EXTRA = []                                                 # sights that are not
 # Kukia Fortress, the old city wall, Gabriadze clock tower, Narikala, the synagogue, the mosque, Kukia church, Surb Gevorg, the Armenian church
 EXCLUDE = {3835, 3317, 26449, 4920, 17121, 4209, 4381}                    # a shrine, a convent, a stone cross, a former church, the metro station, a house: not sights on their own
 NAMES = {                                                                  # names fixed by hand where the register or the Wikipedia title is too general or wrong
+    4441: ("Музей искусств Грузии имени Шалвы Амиранашвили (историческое здание)", "Shalva Amiranashvili Museum of Fine Arts (historic building)", "შალვა ამირანაშვილის სახელობის ხელოვნების მუზეუმი (ისტორიული შენობა)"),
     2765: ("Тбилисский театральный университет (второе здание, пр. Агмашенебели)", "Shota Rustaveli Theatre and Film University (second building, Aghmashenebeli Avenue)", "შოთა რუსთაველის თეატრისა და კინოს უნივერსიტეტი (მეორე შენობა, აღმაშენებლის გამზ.)"),
     3827: ("Мечеть Джума", "Juma Mosque", "ჯუმა მეჩეთი"),
     3534: ("Серные бани Абанотубани (ул. Абано)", "The sulphur baths of Abanotubani (Abano St.)", "აბანოთუბნის გოგირდის აბანოები (აბანოს ქ.)"),
@@ -107,7 +140,10 @@ def main():
         ru = title(wp.get("ru")) or (tr.get(p.get("name") or "", {}).get("ru") or "")
         if p["id"] in NAMES:
             ru, en, ka = NAMES[p["id"]]
-        cand.append({"id": p["id"], "lat": lat, "lon": lon, "d": d, "km": km, "fn": p.get("fn"), "ye": p.get("ye"), "name": {"ru": ru or en or ka, "en": en or ru or ka, "ka": ka},
+        if p["id"] == 4441:
+            wp = {}  # The register's Wikipedia entry describes a different museum.
+        year = None if p["id"] in NO_SINGLE_REGISTER_YEAR or p["id"] in REGISTER_DATES else p.get("ye")
+        cand.append({"id": p["id"], "lat": lat, "lon": lon, "d": d, "km": km, "fn": p.get("fn"), "ye": year, "name": {"ru": ru or en or ka, "en": en or ru or ka, "ka": ka},
                      "wp": {k: v for k, v in wp.items() if k in ("en", "ru", "ka")}, "key": (wp.get("en") or wp.get("ru") or wp.get("ka") or "").lower()})
     # one sight per building: the register has several entries for one building (Sioni, Anchiskhati, the opera...): the same Wikipedia title, or the same name within 45 m
     cand.sort(key=lambda c: c["d"])
@@ -140,6 +176,8 @@ def main():
     for i, c in enumerate(kept, 1):
         sights.append({"n": i, "km": round(c["km"], 2), "d": round(c["d"]), "lat": round(c["lat"], 6), "lon": round(c["lon"], 6), "fn": c["fn"], "year": c["ye"],
                        "name": c["name"], "wp": c["wp"]})
+        if c["id"] in REGISTER_DATES:
+            sights[-1]["register_date"] = REGISTER_DATES[c["id"]]
     out = {"note": "Built by tools/build_run_route.py on 2026-11-19 from the GPX of the route TRC City Run (the file of the club, updated 2026-11-19) and the data of this site.",
            "route": {"name": "TRC City Run 2026", "length_km": round(cum[-1] / 1000, 2), "ele_min": round(min(p[2] for p in pts)), "ele_max": round(max(p[2] for p in pts)),
                      "coords": [[round(p[1], 6), round(p[0], 6)] for p in pts]},

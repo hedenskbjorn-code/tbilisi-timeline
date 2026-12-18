@@ -38,10 +38,12 @@ def sha8(data: bytes) -> str:
 
 def build_state() -> tuple[dict, dict[Path, str]]:
     files_map: dict[str, str] = {}
-    for p in sorted((SITE / "data").glob("*.json")):
-        if p.name == "manifest.json":
+    data_dir = SITE / "data"
+    data_files = sorted(data_dir.glob("*.json")) + sorted((data_dir / "passports").glob("*.json"))
+    for p in data_files:
+        if p == MANIFEST_PATH:
             continue
-        files_map["data/" + p.name] = sha8(p.read_bytes())
+        files_map[p.relative_to(SITE).as_posix()] = sha8(p.read_bytes())
     ms_path = SITE / "vendor" / "minisearch.js"
     if ms_path.is_file():
         files_map["vendor/minisearch.js"] = sha8(norm_bytes(ms_path))

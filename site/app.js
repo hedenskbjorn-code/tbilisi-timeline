@@ -1,5 +1,6 @@
 import { getJSON, prefetchJSON, verUrl } from "./js/net.js?v=7e4c70e3";
 import { selectPlan, territoryPlans } from "./js/plans.js?v=2282229a";
+import { fitYear as navFitYear, fromYear as navFromYear, evKey, eventById as navEventById, objectRef, rowKey, keepIndex } from "./js/nav.js?v=879e8265";
 import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } from "./js/timeline.js?v=54a1da95";
 (() => {
   "use strict";
@@ -896,7 +897,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // page, a link to Wikipedia only where the link is confirmed (tools/verify_namesakes.py)
   let namesakes = null;
   async function loadNamesakes() {
-    if (!namesakes) { try { namesakes = await getJSON("data/namesakes.json", 1); } catch (e) { namesakes = { streets: {}, objects: {}, ui: {} }; } }
+    if (!namesakes) { try { namesakes = await getJSON("data/namesakes.json", 1); } catch (e) { return { streets: {}, objects: {}, ui: {} }; } }   // a failure is not remembered: the next card asks again
     return namesakes;
   }
   function addNamesake(parent, it) {
@@ -919,14 +920,18 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   let stNotes = null;                                             // the notes of the streets: street_notes.json, loaded when the first card is opened
   let stObjects = null;                                           // the objects on the streets (buildings, monuments, ...): street_objects.json, loaded with the first card
   const OBJ_KINDS = ["building", "monument", "church", "memorial", "vanished", "planner"];
-  async function showStreetCard(s, fly) {
-    if (!stNotes) { try { stNotes = (await getJSON("data/street_notes.json", 2)).notes; } catch (e) { stNotes = {}; } }
-    if (!stObjects) { try { stObjects = (await getJSON("data/street_objects.json", 2)).objects; } catch (e) { stObjects = {}; } }
+  let stCardSeq = 0;                                              // the last card asked for wins: a slow first load of the files must not open an older street over a newer one
+  async function showStreetCard(s, fly, fromResult = false) {
+    const mySeq = ++stCardSeq, myTok = infoToken;                   // also stale when another card was opened or the window was closed while the files were loading
+    let notesNow = stNotes, objectsNow = stObjects;                // a failed load gives an empty set for this card only and is not cached
+    if (!notesNow) { try { notesNow = stNotes = (await getJSON("data/street_notes.json", 2)).notes; } catch (e) { notesNow = {}; } }
+    if (!objectsNow) { try { objectsNow = stObjects = (await getJSON("data/street_objects.json", 2)).objects; } catch (e) { objectsNow = {}; } }
     const nsAll = await loadNamesakes();
+    if (mySeq !== stCardSeq || myTok !== infoToken) return;
     reopenInfo = () => showStreetCard(s);
     try { const u = new URL(location.href); u.searchParams.set("o", "st:" + (s.geom || s.now.en)); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
-    const L = t(), now = s.now[lang] || s.now.en, note = stNotes[s.geom || s.now.en];
-    openInfo((body) => {
+    const L = t(), now = s.now[lang] || s.now.en, note = notesNow[s.geom || s.now.en];
+    withSearchBack(fromResult, () => openInfo((body) => {
       infoLine(body, now, "");
       for (const iv of s.iv) if (iv[2]) infoLine(body, iv[0] + "–" + (iv[1] >= 9999 ? "" : iv[1]) + " · " + pickName(iv[2]), "small");
       if (s.undated && s.undated.length) infoLine(body, L.stUndated + ": " + s.undated.map((u) => pickName(u)).join("; "), "small");
@@ -941,7 +946,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       }
       const nsItem = nsAll.streets[s.geom || s.now.en];
       if (nsItem) addNamesake(body, nsItem);
-      const objs = stObjects[s.geom || s.now.en];
+      const objs = objectsNow[s.geom || s.now.en];
       if (objs && objs.length) {                                  // "On the street": by kind, each with the person (the role), the years and the house number
         infoLine(body, L.objTitle + ":", "");
         for (const k of OBJ_KINDS) {
@@ -961,7 +966,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       infoLine(body, L.evSrc + ":");
       if (s.src) { const d = infoLine(body, "", "small"), a = document.createElement("a"); a.href = s.src; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURI(s.src); d.appendChild(a); }
       if (s.book) infoLine(body, s.book, "small");
-    }, false, now);
+    }, false, now));
     const g = stGeom[s.geom || s.now.en];
     if (fly && g) {
       const pts = g.type === "Point" ? [g.coordinates] : g.coordinates.flat();
@@ -1184,7 +1189,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       f[(k + (e.shiftKey ? f.length - 1 : 1) + f.length) % f.length].focus();
     });
   }
-  for (const id of ["infoModal", "viewModal", "fbModal", "aboutModal"]) trapModalTab($(id));
+  for (const id of ["infoModal", "viewModal", "fbModal", "aboutModal", "photoModal"]) trapModalTab($(id));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("infoModal").hidden) closeInfo(); });
   // Esc closes the open card of the map; an open window (the info, the picture viewer, the form, the search, the menu) takes the key first (the capture phase runs before their own handlers)
   document.addEventListener("keydown", (e) => {
@@ -1438,6 +1443,77 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     el.appendChild(box);
   }
 
+  // the name of the source in the credit line: Commons for Wikimedia, Iverieli for the National Parliamentary Library, otherwise the host of the page
+  function photoSrc(f, full) {
+    const pg = String(f.page || "");
+    if (/commons\.wikimedia\.org/.test(pg)) return full ? "Wikimedia Commons" : "Commons";
+    if (/nplg\.gov\.ge/.test(pg)) return "Iverieli";
+    try { return new URL(pg).hostname.replace(/^www\./, ""); } catch (e) { return "?"; }
+  }
+  const MAX_PHOTOS = 4;                                                         // a card shows at most four photographs: the first large, the others small
+  // a click or tap on a photograph of a card opens it on the whole screen: the thumbnail at once, then the 1280 px version of Commons (if there is none, the thumbnail stays);
+  // arrows, a swipe and Esc as in the window of the views; a click with Ctrl or the middle button still opens the page of the file
+  let pbList = [], pbIdx = 0, pbAlt = "", pbFocus = null;
+  function bigSrc(f) {
+    const u = f.thumb || "";
+    return /wikimedia\.org\//.test(u) ? u.replace(/\/(\d+)px-([^/]+)$/, (m, w, n) => (+w < 1280 ? "/1280px-" + n : m)) : u;
+  }
+  function showPhoto() {
+    const f = pbList[pbIdx], img = $("pbImg"), big = bigSrc(f), L = t();
+    img.alt = pbAlt; img.src = f.thumb;
+    if (big !== f.thumb) { const im = new Image(); im.onload = () => { if (pbList[pbIdx] === f) img.src = big; }; im.src = big; }
+    const many = pbList.length > 1;
+    $("pbPrev").hidden = $("pbNext").hidden = !many;
+    $("pbPrev").setAttribute("aria-label", L.viewPrev); $("pbPrev").title = L.viewPrev;
+    $("pbNext").setAttribute("aria-label", L.viewNext); $("pbNext").title = L.viewNext;
+    $("photoModal").setAttribute("aria-label", pbAlt);
+    const l1 = document.createElement("div"), l2 = document.createElement("div");
+    l1.textContent = [pbAlt, many ? (pbIdx + 1) + " / " + pbList.length : ""].filter(Boolean).join(" · ");
+    l2.appendChild(document.createTextNode([f.author || "?", f.license || ""].filter(Boolean).join(" · ") + " · "));
+    const a = document.createElement("a");
+    a.href = f.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = photoSrc(f, true);
+    l2.appendChild(a);
+    $("pbCap").replaceChildren(l1, l2);
+  }
+  function openPhotoBox(list, i, alt, from) {
+    if ($("photoModal").hidden) pbFocus = from || document.activeElement;
+    pbList = list; pbIdx = i; pbAlt = alt || "";
+    showPhoto();
+    $("photoModal").hidden = false;
+    $("pbClose").focus();
+  }
+  function closePhotoBox() {
+    if ($("photoModal").hidden) return;
+    $("photoModal").hidden = true; $("pbImg").removeAttribute("src");
+    if (pbFocus && pbFocus.isConnected) pbFocus.focus();
+    pbFocus = null;
+  }
+  function stepPhoto(d) { const n = pbList.length; if (n < 2) return; pbIdx = (pbIdx + d + n) % n; showPhoto(); }
+  function zoomable(a, items, i, alt) {
+    a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); openPhotoBox(items, i, alt, a); });
+  }
+  $("pbClose").addEventListener("click", closePhotoBox);
+  $("photoModal").addEventListener("click", (e) => { if (e.target === $("photoModal") || e.target === $("pbImg").parentNode) closePhotoBox(); });
+  $("pbPrev").addEventListener("click", () => stepPhoto(-1));
+  $("pbNext").addEventListener("click", () => stepPhoto(1));
+  document.addEventListener("keydown", (e) => {
+    if ($("photoModal").hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePhotoBox(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); stepPhoto(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); stepPhoto(1); }
+  }, true);
+  {
+    const w = $("pbImg").parentNode; let sw = null, swiped = false;
+    w.addEventListener("pointerdown", (e) => { swiped = false; sw = (e.pointerType === "touch" || e.pointerType === "pen") && e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+    w.addEventListener("pointerup", (e) => {
+      if (!sw || sw.id !== e.pointerId) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { swiped = true; stepPhoto(dx < 0 ? 1 : -1); }
+    });
+    w.addEventListener("pointercancel", () => { sw = null; });
+    w.addEventListener("click", (e) => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+
   async function addPhotos(el, p) {
     if (!p.ph) return;
     const box = document.createElement("div");
@@ -1446,8 +1522,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     try {
       await ensurePhotoInfo();
     } catch (e) { return; }
-    const titles = String(p.ph).split("|").filter((x) => photoInfo[x] && photoInfo[x].thumb);
+    const titles = String(p.ph).split("|").filter((x) => photoInfo[x] && photoInfo[x].thumb).slice(0, MAX_PHOTOS);
     if (!titles.length) return;
+    if (titles.length > 3) box.classList.add("n4");                              // one large and three small: the small ones in a row of three
     titles.forEach((ti, i) => {
       const f = photoInfo[ti];
       const fig = document.createElement("figure");
@@ -1460,13 +1537,14 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       a.appendChild(img);
       fig.appendChild(a);
       a.title = [f.author || "", f.license || ""].filter(Boolean).join(" · ");
+      zoomable(a, titles.map((x) => photoInfo[x]), i, p.name || "");
       box.appendChild(fig);
     });
   }
   // the line under the photographs of a card: author, licence and the page of the file on Commons
   async function fillPhotoCredits(box, p) {
     try { await ensurePhotoInfo(); } catch (e) { return; }
-    const titles = String(p.ph).split("|").filter((x) => photoInfo[x] && photoInfo[x].thumb);
+    const titles = String(p.ph).split("|").filter((x) => photoInfo[x] && photoInfo[x].thumb).slice(0, MAX_PHOTOS);
     if (!titles.length) return;
     box.appendChild(document.createTextNode(t().infoPhotos + ": "));
     titles.forEach((ti, i) => {
@@ -1474,7 +1552,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (i) box.appendChild(document.createTextNode("; "));
       box.appendChild(document.createTextNode([f.author || "?", f.license || ""].filter(Boolean).join(" · ") + " · "));
       const a = document.createElement("a");
-      a.href = f.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Commons";
+      a.href = f.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = photoSrc(f);
       box.appendChild(a);
     });
   }
@@ -1493,7 +1571,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const tok = infoToken;
     try { await ensurePhotoInfo(); } catch (e) { return; }
     if (tok !== infoToken || $("infoModal").hidden) return;
-    const titles = String(p.ph).split("|").filter((x) => photoInfo[x] && photoInfo[x].thumb);
+    const titles = String(p.ph).split("|").filter((x) => photoInfo[x] && photoInfo[x].thumb).slice(0, MAX_PHOTOS);
     if (!titles.length) return;
     const h = document.createElement("h4");
     h.textContent = t().infoPhotos;
@@ -1504,7 +1582,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       d.className = "small";
       d.appendChild(document.createTextNode([f.author || "?", f.license || ""].filter(Boolean).join(" · ") + " · "));
       const a = document.createElement("a");
-      a.href = f.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Wikimedia Commons";
+      a.href = f.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = photoSrc(f, true);
       d.appendChild(a);
       body.appendChild(d);
     });
@@ -1716,16 +1794,16 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const img = $("vmImg");
     img.src = v.image;
     img.alt = v.title[lang] || v.title.en;
-    $("vmAuthor").textContent = v.author[lang] || v.author.en;
-    $("vmNote").textContent = v.note[lang] || v.note.en;
+    $("vmAuthor").textContent = v.author ? (v.author[lang] || v.author.en || "") : "";
+    $("vmNote").textContent = v.note ? (v.note[lang] || v.note.en || "") : "";      // a view without a note or an author must still open
     const src = $("vmSrc");
-    const lic = typeof v.license === "object" ? (v.license[lang] || v.license.en) : v.license;
-    src.textContent = L.viewLicense + ": " + lic + " · " + L.viewSource + ": ";
+    const lic = (v.license && typeof v.license === "object") ? (v.license[lang] || v.license.en || "") : (v.license || "");      // a view without a licence must not stop the opening: the old caption of the previous photo would stay
+    src.textContent = (lic ? L.viewLicense + ": " + lic : "") + (lic && v.page ? " · " : "") + (v.page ? L.viewSource + ": " : "");
     if (v.page) {
       const a = document.createElement("a");
       a.href = v.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = v.page_label ? (v.page_label[lang] || v.page_label.en) : "Wikimedia Commons";
       src.appendChild(a);
-    } else src.textContent = L.viewLicense + ": " + lic;
+    } else src.textContent = lic ? L.viewLicense + ": " + lic : "";
     $("vmReport").textContent = L.fbPopup;
     $("viewModal").hidden = false;
     $("vmClose").focus();
@@ -1747,16 +1825,41 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); stepView(-1); }
     else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); stepView(1); }
   }, true);
-  let swipeX = null;                                   // a swipe on the picture turns it on a touch screen
-  $("vmImg").addEventListener("touchstart", (e) => { swipeX = e.changedTouches[0].clientX; }, { passive: true });
-  $("vmImg").addEventListener("touchend", (e) => {
-    if (swipeX === null) return;
-    const dx = e.changedTouches[0].clientX - swipeX; swipeX = null;
-    if (Math.abs(dx) > 50) stepView(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  // a horizontal swipe turns the picture on a touch screen or with a pen (not with a mouse: dragging must not flip it).
+  // The listener sits on the whole frame, so a swipe may start on the arrows too; a mostly vertical move is not a swipe;
+  // the click that follows a swipe on an arrow is swallowed, otherwise the picture would turn twice.
+  const vmWrap = $("vmImg").parentNode;
+  let swipe = null, swiped = false;
+  vmWrap.addEventListener("pointerdown", (e) => {
+    swiped = false;
+    swipe = (e.pointerType === "touch" || e.pointerType === "pen") && e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  });
+  vmWrap.addEventListener("pointerup", (e) => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { swiped = true; stepView(dx < 0 ? 1 : -1); }
+  });
+  vmWrap.addEventListener("pointercancel", () => { swipe = null; });
+  vmWrap.addEventListener("click", (e) => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
 
+  // building density today (OSM footprints, 74 KB picture): off by default and drawn only from 2015, so it is fetched when it is first wanted,
+  // not with the first screen; it goes in under the transport lines, where it always was
+  let densityState = 0;                                 // 0 not asked, 1 loading, 2 done (or no such layer)
+  async function ensureDensity() {
+    if (densityState) return;
+    densityState = 1;
+    try {
+      const dm = await getJSON("data/density.json", 1);
+      map.addSource("density", { type: "image", url: "data/density.png", coordinates: dm.coordinates });
+      map.addLayer({ id: "density-img", type: "raster", source: "density", layout: { visibility: "none" }, paint: { "raster-opacity": 0.45, "raster-fade-duration": 0 } }, map.getLayer("tr-casing") ? "tr-casing" : undefined);
+    } catch (e) { /* no density layer */ }
+    densityState = 2;
+    updateDensity();
+  }
   function updateDensity() {
-    if (map.getLayer("density-img")) map.setLayoutProperty("density-img", "visibility", layerOn("showDensity") && year >= 2015 ? "visible" : "none");
+    const want = layerOn("showDensity") && year >= 2015;
+    if (want && !densityState) { ensureDensity(); return; }
+    if (map.getLayer("density-img")) map.setLayoutProperty("density-img", "visibility", want ? "visible" : "none");
   }
 
   let trEvents = [];
@@ -1811,7 +1914,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // the former names of the stations of the metro (data/metro_names.json, loaded when the card of a station is opened)
   let metroNames = null;
   async function loadMetroNames() {
-    if (!metroNames) { try { metroNames = await getJSON("data/metro_names.json", 1); } catch (e) { metroNames = { stations: {}, ui: {} }; } }
+    if (!metroNames) { try { metroNames = await getJSON("data/metro_names.json", 1); } catch (e) { return { stations: {}, ui: {} }; } }
     return metroNames;
   }
   // the stations of the metro that were planned and not built: no position on the map, a list with the place, the state and the source
@@ -1830,7 +1933,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }, false, U("planned_title"));
   }
   let transportTok = 0;
-  async function transportPopup(p, lngLat) {
+  async function transportPopup(p, lngLat, fromResult = false) {
+    ++stCardSeq;
     const tok = ++transportTok;
     const myReopen = () => transportPopup(p, lngLat);
     reopenPopup = myReopen;
@@ -1898,7 +2002,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       infoLine(body, "OpenStreetMap contributors (ODbL): geometry");
     });
     actions(el, openMore, { id: p.id, name: p.name_en, reg: "-", link: st ? "st:" + (st.geom || st.now.en) : p.kind === "metro_station" ? "ms:" + p.id : "" });
-    showPopup("300px", lngLat, el);
+    withSearchBack(fromResult, () => showPopup("300px", lngLat, el));
   }
 
   let streetsLoaded = false;
@@ -2109,44 +2213,93 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
 
   // a link ?o=<kind>:<id> opens the card of that object (rl religious, sc science and culture, ed education, pl local names, mn monuments, pq plaques, ms metro station, st street, cat unified catalog)
-  async function openLinked(o) {
+  // the year to open an institution in (science, education, museum): not earlier than its start; an object without a date is on the map only at the end of the scale (the layer hides it before)
+  const fromYear = (c) => navFromYear(year, c, MAX);
+  // the year to open an object in: not earlier than its start y0 and, if the object has an end y1 (the first year WITHOUT it), not later than the last year it stood (y1 - 1)
+  const fitYear = (y0, y1) => navFitYear(year, y0, y1);
+  // a stable id of an event for links and the search index: the year and a hash of the English text (tools/build_search_index.py makes the same one); a plain number is the old link (position in the file)
+  const eventById = (id) => navEventById(histEvents, id);
+  async function openLinked(o, fromResult = false) {
+    o = objectRef(o);
     const [kind, ...r] = o.split(":"), id = r.join(":");
-    if (uiMode === "simple" && ["pq", "mn", "md", "sc", "ed", "mu", "ms", "pl", "st", "cat"].includes(kind) && typeof applyUiMode === "function") applyUiMode("expert", false);
-    const go = (c, pop, y) => { if (y != null && Number.isFinite(y)) year = Math.max(year, y); update(); map.jumpTo({ center: [c.lon, c.lat], zoom: 17 }); pop(c, { lng: c.lon, lat: c.lat }); };
+    if (!fromResult && uiMode === "simple" && ["pq", "mn", "md", "sc", "ed", "mu", "ms", "pl", "st", "cat"].includes(kind) && typeof applyUiMode === "function") applyUiMode("expert", false);
+    const enable = (box, reveal = true) => {
+      $(box).checked = true;
+      if (fromResult && reveal && uiMode === "simple") searchRevealed.add(box);
+    };
+    const move = (center, zoom = 17) => {
+      if (fromResult) map.flyTo({ center, zoom: Math.max(map.getZoom(), zoom), duration: 1200 });
+      else map.jumpTo({ center, zoom });
+    };
+    const show = (open) => withSearchBack(fromResult, open);
+    const go = (c, pop, start, end, zoom) => {
+      year = fitYear(start, end);
+      update();
+      move([c.lon, c.lat], zoom);
+      show(() => pop(c, { lng: c.lon, lat: c.lat }));
+    };
     try {
       if (kind === "cat") {
         await ensureCatalog();
         const it = catalogById && catalogById.get(o);
         if (it) {
           const pref = it.primary.startsWith("o:") ? (["rl:", "mu:", "ed:", "sc:"].map((p) => it.refs.find((r) => r.startsWith(p))).find(Boolean) || it.primary) : it.primary;
-          return openLinked(pref);
+          return openLinked(pref, fromResult);
         }
       }
-      else if (kind === "o") { const f = monAllById.get(id); if (f) { const boxes = Object.entries(FN_BOXES).filter(([, fns]) => fns.includes(f.properties.fn)).map(([bid]) => bid); if (boxes.length && !boxes.some((bid) => $(bid).checked)) $(boxes[0]).checked = true; if (typeof f.properties.ye === "number") year = Math.max(year, f.properties.ye); update(); map.jumpTo({ center: f.geometry.coordinates, zoom: 17 }); popup(f.properties, { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }); } }
-      else if (kind === "rl") { if (relOsmLoading) await relOsmLoading; const c = religious.find((x) => x.id === id); if (c) { $("showRel").checked = true; if (!c.undated && c.to && Math.max(year, c.from || 0) >= c.to) year = Math.max(c.from || 100, c.to - 1); go(c, popupRel, c.undated ? MAX : c.from); } }
-      else if (kind === "sc") { const c = science.find((x) => x.id === id); if (c) { $("showSci").checked = true; go(c, popupSci, c.undated ? MAX : c.from); } }
-      else if (kind === "ed") { const c = education.find((x) => x.id === id); if (c) { $("showEdu").checked = true; go(c, popupEdu, c.from); } }
-      else if (kind === "mu") { const c = museums.find((x) => x.id === id); if (c) { $("showMus").checked = true; go(c, popupMus, c.undated ? MAX : c.from); } }
-      else if (kind === "pl") { await ensurePlaces(); const c = places && places.items.find((x) => x.id === id); if (c) { $("showPlaces").checked = true; const pf = c.from != null ? c.from : (PL_NATURAL && PL_NATURAL.has(c.k) ? -99999 : MAX); go(c, popupPlace, pf); } }
-      else if (kind === "mt") { await ensureMtskheta(); const c = mtskhetaById && mtskhetaById.get(id); if (c) go(c, popupMtskheta, MT_FROM[c.id] || 100); }
+      else if (kind === "o") {
+        const f = monAllById.get(id);
+        if (f) {
+          const p = f.properties;
+          const boxes = Object.entries(FN_BOXES).filter(([, fns]) => fns.includes(p.fn)).map(([bid]) => bid);
+          if (boxes.length && !boxes.some((bid) => $(bid).checked)) enable(boxes[0]);
+          go({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }, (_, ll) => popup(p, ll), p.ye);
+        }
+      }
+      else if (kind === "rl") {
+        if (relOsmLoading) await relOsmLoading;
+        const c = religious.find((x) => x.id === id);
+        if (c) { enable("showRel", false); go(c, popupRel, c.undated ? MAX : c.from, c.undated ? null : c.to, 16.5); }
+      }
+      else if (kind === "sc" || kind === "ed" || kind === "mu") {
+        const [items, box, popup] = kind === "sc" ? [science, "showSci", popupSci]
+          : kind === "ed" ? [education, "showEdu", popupEdu] : [museums, "showMus", popupMus];
+        const c = items.find((item) => item.id === id);
+        if (c) { enable(box); go(c, popup, fromYear(c), null, 16.5); }
+      }
+      else if (kind === "pl") { await ensurePlaces(); const c = places && places.items.find((x) => x.id === id); if (c) { enable("showPlaces"); const pf = c.from != null ? c.from : (PL_NATURAL && PL_NATURAL.has(c.k) ? -99999 : MAX); go(c, popupPlace, pf, null, 15.5); } }
+      else if (kind === "mt") { await ensureMtskheta(); const c = mtskhetaById && mtskhetaById.get(id); if (c) go(c, popupMtskheta, MT_FROM[c.id] || 100, null, 16); }
       else if (kind === "mn" || kind === "pq" || kind === "md") {
         const key = kind === "mn" ? "mon" : kind === "md" ? "mod" : "plq", m = MP[key];
         await mpLoad(key);
         const c = m.byId && m.byId.get(id);
-        if (c) { $(m.chk).checked = true; if (c.y == null && m.sub) $(m.sub).checked = true; updateMP(key); go(c, (cc, ll) => popupMP(key, cc, ll), c.y); }
+        if (c) { enable(m.chk); if (c.y == null && m.sub) $(m.sub).checked = true; updateMP(key); go(c, (cc, ll) => popupMP(key, cc, ll), c.y, c.y1); }
+      } else if (kind === "e") {                                     // the link of an event of the search (e:<number in history_events.json>)
+        const ev = eventById(id);
+        if (ev) { year = Math.min(MAX, Math.max(MIN, Math.round(ev.year))); update(); show(() => showHistEvent(ev)); }
       } else if (kind === "ms") {
         const f = trStations.find((x) => x.properties.id === id);
-        if (f) { year = Math.max(year, f.properties.y0); update(); map.jumpTo({ center: f.geometry.coordinates, zoom: 16 }); transportPopup({ ...f.properties, src: JSON.stringify(f.properties.src || []) }, { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }); }
+        if (f) {
+          enable("showTrMetro");
+          year = Math.max(year, f.properties.y0);
+          update();
+          move(f.geometry.coordinates, 16);
+          await transportPopup({ ...f.properties, src: JSON.stringify(f.properties.src || []) }, { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }, fromResult);
+        }
       } else if (kind === "st") {
         const st = stNames.find((x) => (x.geom || x.now.en) === id);
-        if (st) showStreetCard(st, true);
+        if (st) {
+          const active = st.iv.some(([start, end, name]) => name && year >= start && year < end);
+          if (!active) { year = (st.iv.find((iv) => iv[2]) || [year])[0]; update(); }
+          await showStreetCard(st, true, fromResult);
+        }
       } else if (kind === "u") {
         await ensureRulers();
         const u = rulersData && rulersData.rulers.concat(rulersData.states).find((x) => x.id === id);
         if (u) {
-          powerBarDismissed = false; uiSet("ui_pb", "");
+          powerBarDismissed = false; uiSet("ui_pb", "on");
           year = (year >= u.from && year < u.to) ? year : Math.floor(u.from);
-          update(); updateRuleLine(); showRulerCard(u);
+          update(); updateRuleLine(); show(() => showRulerCard(u));
         }
       }
     } catch (e) { console.error("link", o, e && e.message); }
@@ -2243,6 +2396,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (catalogData) render();
     else ensureCatalog().then(render);
   }
+  function withSearchBack(fromResult, open) {
+    fromSearch = fromResult;
+    try { open(); } finally { fromSearch = false; }
+  }
   function makeBackSearchBtn(onBack) {
     if (!fromSearch) return null;
     fromSearch = false;
@@ -2260,6 +2417,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     return true;
   };
   function showPopup(maxWidth, lngLat, el) {
+    ++stCardSeq;
     if (openPop) openPop.remove();
     const pop = new maplibregl.Popup({ maxWidth, focusAfterOpen: false }).setLngLat(lngLat).setDOMContent(el).addTo(map);
     const bs = makeBackSearchBtn(() => pop.remove());
@@ -2311,7 +2469,33 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
 
   let monDesc = null, monDescP = null;
-  const loadMonDesc = () => monDesc ? Promise.resolve(monDesc) : (monDescP || (monDescP = getJSON("data/monuments_desc.json").then((d) => (monDesc = d || {})).catch(() => (monDesc = {}))));
+  const loadMonDesc = () => monDesc ? Promise.resolve(monDesc) : (monDescP || (monDescP = getJSON("data/monuments_desc.json").then((d) => (monDesc = d || {})).catch(() => { monDescP = null; return {}; })));
+  const passportCache = new Map();
+  // the terms of the register passport (function, classification, period) are Georgian; in ru / en they are shown through the dictionary data/passport_terms.json
+  // (the segments of the field: f and p split at ">>" and ";", c at ","); a term that the dictionary does not have is left out, the Georgian original is not shown in ru / en
+  let ppTerms = null, ppTermsP = null;
+  const loadPpTerms = () => ppTerms ? Promise.resolve(ppTerms) : (ppTermsP || (ppTermsP = getJSON("data/passport_terms.json", 1).then((d) => (ppTerms = d || {})).catch(() => { ppTermsP = null; return {}; })));
+  function ppTr(kind, raw, tab) {
+    const dict = tab && tab[kind], out = [];
+    if (!raw || !dict) return "";
+    const toks = String(raw).split(kind === "c" ? /\s*,\s*/ : /\s*(?:>>|;)\s*/).filter(Boolean);
+    for (let i = 0; i < toks.length; i++) {
+      let hit = null, k = 0;
+      for (let n = Math.min(3, toks.length - i); n >= 1 && !hit; n--) { const v = dict[toks.slice(i, i + n).join(", ")]; if (v) { hit = v; k = n; } }
+      if (hit) { if (!out.includes(hit)) out.push(hit); i += k - 1; }
+    }
+    return out.join(", ");
+  }
+  const loadPassport = (id) => {
+    const b = Number(id) % 16;
+    if (!Number.isFinite(b) || b < 0) return Promise.resolve(null);
+    let pr = passportCache.get(b);
+    if (!pr) {
+      pr = getJSON("data/passports/" + b + ".json", 1).catch(() => { passportCache.delete(b); return {}; });
+      passportCache.set(b, pr);
+    }
+    return pr.then((d) => (d && d[String(id)]) || null);
+  };
 
   function popup(p, lngLat) {
     if (window.TT_closePanels) window.TT_closePanels();          // a phone: the card takes the place of the open panel
@@ -2345,7 +2529,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (p.fo) { row(L.func, L.types[p.fn]); row(L.func0, L.types[p.fo]); }
     else row(L.func0, L.types[p.fn]);
     if (p.ruin === true || p.ruin === "true") row(L.ruinRow, L.ruinTxt);
-    row(L.date, window.GeoTr ? window.GeoTr.date(p.raw_date, lang) : p.raw_date);
+    row(L.date, p.display_date || (window.GeoTr ? window.GeoTr.date(p.raw_date, lang) : p.raw_date));
     if (p.unc === true || p.unc === "true") row("⚠", L.unc);
     const descBox = document.createElement("div");
     el.appendChild(descBox);
@@ -2360,11 +2544,27 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     addPhotos(el, p);
     actions(el, () => openInfo((body) => {
       infoLine(body, L.est + ": " + `${p.ye} (${L.range} ${p.y0}–${p.y1}, ${L.prec}: ${L.precision[p.prec] || p.prec}; ${L.src[p.src] || p.src || "—"})`);
-      infoLine(body, L.reg + ": " + p.reg);
+      if (p.reg != null && String(p.reg).trim() !== "" && String(p.reg) !== "-" && String(p.reg) !== "undefined") infoLine(body, L.reg + ": " + p.reg);          // 779 objects have no register number: no line instead of "undefined"
       const rec = monDesc && monDesc[String(p.id)];
-      if (rec && rec.q) infoLine(body, "“" + rec.q + "”", "small");
+      if (rec && rec.q && lang === "ka") infoLine(body, "“" + rec.q + "”", "small");          // the quotation of the register is Georgian: it is not shown in ru / en
       infoLine(body, L.infoRegister);
       if (lang !== "ka" && nmInfo.src === "ai" && L.trNote) infoLine(body, L.trNote);
+      const ppBox = document.createElement("div");
+      body.appendChild(ppBox);
+      loadPassport(p.id).then(async (pp) => {
+        if (!pp || !ppBox.isConnected) return;
+        const tab = lang === "ka" ? null : (await loadPpTerms())[lang === "ru" ? "r" : "e"];
+        if (!ppBox.isConnected) return;
+        const tr = (k) => lang === "ka" ? pp[k] : ppTr(k, pp[k], tab);
+        infoLine(ppBox, L.regPassport, "chg-h");
+        const meta = [];
+        if (tr("f")) meta.push(L.ppFn + ": " + (lang === "ka" ? pp.f.replace(/;+$/, "").replace(/;/g, ", ") : tr("f")));
+        if (tr("c")) meta.push(L.ppCls + ": " + tr("c"));
+        if (tr("p")) meta.push(L.ppPer + ": " + tr("p"));
+        if (meta.length) infoLine(ppBox, meta.join(" · "), "small");
+        const ppTxt = (lang === "ka" ? pp.d : (lang === "ru" ? pp.r : pp.e)) || pp.d;
+        if (ppTxt) infoLine(ppBox, ppTxt, "small");
+      });
       photoCredits(body, p);
     }), { id: p.id, name: p.name, reg: p.reg, link: String(p.id) });
     addPhotoLink(el, "mon:" + p.id, !p.ph);
@@ -2468,7 +2668,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     document.querySelectorAll("[data-i]").forEach((el) => { if (typeof t()[el.dataset.i] === "string") el.textContent = t()[el.dataset.i]; });
   } catch (e) { /* applyLang will do it */ }
   setLoading("loadMap");
-  prefetchJSON(["education", "plans", "monuments", "city_area", "views", "names_i18n", "urban", "water", "density", "transport", "transport_events", "history_events", "population", "run_trc2026", "science", "religious", "city1894", "street_names", "street_geom", "admin", "admin_old", "districts", "district_history", "settlements", "lost"].map((n) => "data/" + n + ".json"));
+  prefetchJSON(["education", "plans", "monuments", "city_area", "views", "names_i18n", "urban", "water", "transport", "transport_events", "history_events", "population", "science", "religious", "city1894", "street_names", "street_geom", "admin", "admin_old", "districts", "district_history", "settlements", "lost"].map((n) => "data/" + n + ".json"));
 
   // the lazy layers (places, monuments, plaques, modernism) are loaded when their box is ticked or the search is opened; here they are loaded quietly when the first screen is drawn and the browser is idle (not on a slow
   // connection or with the data saver), so that the search finds their objects at once. The tests (?e2e) keep them lazy, ?idleload=1 switches this on for the test of this very thing.
@@ -2501,24 +2701,44 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       n.textContent = t().baseOff;
       document.getElementById("map").parentNode.appendChild(n);
     }
-    const [pl, mon] = await Promise.all([
+    // one failed file (after the retries of getJSON) must not stop the whole start: the plans or the 1894 objects stay empty, the rest of the map comes up
+    const [plR, monR] = await Promise.allSettled([
       getJSON("data/plans.json"),
       getJSON("data/monuments.json"),
     ]);
+    if (plR.status === "rejected") console.error("plans", plR.reason && plR.reason.message);
+    if (monR.status === "rejected") console.error("monuments", monR.reason && monR.reason.message);
+    const pl = plR.status === "fulfilled" ? plR.value : [], mon = monR.status === "fulfilled" ? monR.value : { type: "FeatureCollection", features: [] };
     plans = pl;
+    // one automatic second try for a file that failed after the retries of getJSON: the plans come back through buildTicks/update (their layers are made on demand, never twice), the 1894 objects through the source
+    const retryLater = (file, apply) => setTimeout(() => getJSON(file, 2).then(apply).catch((e) => console.error("retry", file, e && e.message)), 8000);
+    if (plR.status === "rejected") retryLater("data/plans.json", (p) => { plans = p; buildTicks(); update(); });
     try { areas = (await getJSON("data/city_area.json")).areas; } catch (e) { areas = []; }
     try { views = await getJSON("data/views.json"); } catch (e) { views = []; }
     try { if (window.GeoTr) window.GeoTr.setDict(await getJSON("data/names_i18n.json", 1)); } catch (e) { /* not produced yet: names stay Georgian */ }
-    const feats = [];
-    monAllById = new Map();
-    for (const f of mon.features) {
-      const p = f.properties;
-      monAllById.set(String(p.id), f);
-      if (typeof p.ye !== "number") { undated++; continue; }
-      p.coarse = COARSE.has(p.prec);
-      feats.push(f);
-    }
-    monuments = { type: "FeatureCollection", features: feats };
+    const setMonuments = (m) => {
+      const feats = [];
+      monAllById = new Map(); undated = 0;
+      for (const f of m.features) {
+        const p = f.properties;
+        monAllById.set(String(p.id), f);
+        if (typeof p.ye !== "number") { undated++; continue; }
+        p.coarse = COARSE.has(p.prec);
+        feats.push(f);
+      }
+      monuments = { type: "FeatureCollection", features: feats };
+    };
+    setMonuments(mon);
+    if (monR.status === "rejected") retryLater("data/monuments.json", (m) => {
+      setMonuments(m);
+      searchIndex = null;
+      const src = map.getSource("mon");
+      if (src) src.setData(monuments);
+      update();
+      if (!$("search").hidden) renderSearch();
+      const oid = new URLSearchParams(location.search).get("o");
+      if (dataReady && !openPop && $("infoModal").hidden && oid && objectRef(oid).startsWith("o:")) openLinked(objectRef(oid));
+    });
 
     let urban = { type: "FeatureCollection", features: [] };
     try { urban = await getJSON("data/urban.json"); } catch (e) {}
@@ -2550,11 +2770,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
     }
-    try {                                            // building density today (OSM footprints), shown only for recent years
-      const dm = await getJSON("data/density.json", 1);
-      map.addSource("density", { type: "image", url: "data/density.png", coordinates: dm.coordinates });
-      map.addLayer({ id: "density-img", type: "raster", source: "density", layout: { visibility: "none" }, paint: { "raster-opacity": 0.45, "raster-fade-duration": 0 } });
-    } catch (e) { /* no density layer */ }
+    /* the density layer is added on demand (ensureDensity), the first time the box is ticked in a year from 2015 */
     try {                                            // transport: metro, railway, funicular, avenues, bridges (dates from Wikipedia, see sources)
       const tr = await getJSON("data/transport.json", 2);
       trStations = tr.features.filter((f) => f.properties.kind === "metro_station");
@@ -2764,8 +2980,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     applyLang();
     try {                                              // a link with ?o=<id> opens that object card
       const oid = new URL(location.href).searchParams.get("o");
-      if (oid && /^\d+$/.test(oid)) openLinked("o:" + oid);
-      else if (oid && /^[a-z]{1,3}:/.test(oid)) openLinked(oid);
+      if (oid && /^(?:\d+$|[a-z]{1,3}:)/.test(oid)) openLinked(objectRef(oid));
     } catch (e) {}
     dataReady = true;
     loadChangelog();
@@ -4215,15 +4430,15 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     return (mpU("k_" + (key === "plq" ? "plaque" : c.k), key)) + (s ? ", " + (s[lang] || s.en) : "");
   }
   let sliding = false;
-  function mpVisible(key, c) { return c.y != null ? c.y <= year : !!(MP[key].sub && $(MP[key].sub).checked); }
+  function mpVisible(key, c) { return (c.y != null ? c.y <= year : !!(MP[key].sub && $(MP[key].sub).checked)) && (c.y1 == null || c.y1 > year); }          // y1: the first year without the monument (demolished, removed)
   function mpYearFilter(key) {
     const subOn = !!(MP[key].sub && $(MP[key].sub).checked);
     const vis = subOn ? ["any", ["get", "undated"], ["<=", ["get", "y"], year]] : ["all", ["!", ["get", "undated"]], ["<=", ["get", "y"], year]];
-    return ["all", ["!", ["has", "point_count"]], vis];
+    return ["all", ["!", ["has", "point_count"]], vis, [">", ["get", "y1"], year]];
   }
   function mpFeats(key, all = false) {
     const items = all ? MP[key].data.items : MP[key].data.items.filter((c) => mpVisible(key, c));
-    return items.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: [c.lon, c.lat] }, properties: { id: c.id, kind: c.k || "plaque", label: mpName(key, c), undated: c.y == null, y: c.y != null ? c.y : -99999 } }));
+    return items.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: [c.lon, c.lat] }, properties: { id: c.id, kind: c.k || "plaque", label: mpName(key, c), undated: c.y == null, y: c.y != null ? c.y : -99999, y1: c.y1 != null ? c.y1 : 99999 } }));
   }
   function mpAdd(key) {
     const m = MP[key];
@@ -4377,14 +4592,25 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   // the photograph of a card of the monuments layers (data of the layer: photos[file] = {thumb, page, author, license}); c.phn: found by the coordinates only
   function mpPhoto(el, c, d, U, alt, add) {
-    const f = c.ph && d.photos[c.ph];
-    if (!(f && f.thumb)) return;
-    const fig = document.createElement("figure"), a = document.createElement("a"), img = document.createElement("img");
-    fig.className = "ph main"; a.href = f.page; a.target = "_blank"; a.rel = "noopener"; img.src = f.thumb; img.loading = "lazy"; img.alt = alt; if (f.w && f.h) { img.width = f.w; img.height = f.h; } a.appendChild(img); fig.appendChild(a);
-    const box = document.createElement("div"); box.className = "photos"; box.appendChild(fig); el.appendChild(box);
+    const titles = String(c.ph || "").split("|").filter((x) => d.photos[x] && d.photos[x].thumb).slice(0, MAX_PHOTOS);   // "a|b|c": up to four photographs, the first large
+    if (!titles.length) return;
+    const box = document.createElement("div"); box.className = "photos"; if (titles.length > 3) box.classList.add("n4");
+    titles.forEach((ti, i) => {
+      const f = d.photos[ti];
+      const fig = document.createElement("figure"), a = document.createElement("a"), img = document.createElement("img");
+      fig.className = i === 0 ? "ph main" : "ph small"; a.href = f.page; a.target = "_blank"; a.rel = "noopener"; img.src = f.thumb; img.loading = "lazy"; img.alt = alt; if (f.w && f.h) { img.width = f.w; img.height = f.h; } a.appendChild(img); fig.appendChild(a);
+      zoomable(a, titles.map((x) => d.photos[x]), i, alt);
+      box.appendChild(fig);
+    });
+    el.appendChild(box);
     const cr = add("", "small phcred");
-    cr.appendChild(document.createTextNode(U("photo") + " · " + [f.author || "?", f.license || ""].filter(Boolean).join(" · ") + " · "));
-    const l = document.createElement("a"); l.href = f.page; l.target = "_blank"; l.rel = "noopener"; l.textContent = "Commons"; cr.appendChild(l);
+    cr.appendChild(document.createTextNode(U("photo") + " · "));
+    titles.forEach((ti, i) => {
+      const f = d.photos[ti];
+      if (i) cr.appendChild(document.createTextNode("; "));
+      cr.appendChild(document.createTextNode([f.author || "?", f.license || ""].filter(Boolean).join(" · ") + " · "));
+      const l = document.createElement("a"); l.href = f.page; l.target = "_blank"; l.rel = "noopener"; l.textContent = photoSrc(f); cr.appendChild(l);
+    });
     if (c.phn) add(t().photo, "small");                                       // found by the coordinates only: it may show a neighbouring object
   }
   function popupMP(key, c, lngLat) {
@@ -4594,7 +4820,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }
     return false;
   }
-  let miniSearch = null, miniLoading = null, fromSearch = false;
+  let miniSearch = null, miniLoading = null, fromSearch = false, searchQLast = null, searchKeys = [];
   const msTok = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ё/g, "е").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   function ensureMiniSearch() {
     if (miniSearch || miniLoading) return;
@@ -4652,31 +4878,18 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     rows.more = scored.length > 40;
     return rows;
   }
-  function searchHref(r) {
-    const clampY = (y) => Math.min(MAX, Math.max(MIN, Math.round(y)));
-    const qp = (o, y) => "?o=" + encodeURIComponent(o) + "&lang=" + lang + "#" + (y != null && Number.isFinite(+y) ? clampY(+y) : year);
-    if (r.kind === "y") return "#" + clampY(r.year);
-    if (r.kind === "msx") return qp(r.doc.id, r.doc.y);
-    if (r.kind === "u") return qp("u:" + r.u.id, Math.floor(r.u.from));
-    if (r.kind === "o") return qp(String(r.f.properties.id), r.f.properties.ye);
-    if (r.kind === "e") return "#" + clampY(r.ev.year);
-    if (r.kind === "s") return qp("sc:" + r.c.id, r.c.from);
-    if (r.kind === "d") return qp("ed:" + r.c.id, r.c.from);
-    if (r.kind === "mu") return qp("mu:" + r.c.id, r.c.from);
-    if (r.kind === "r") return qp("rl:" + r.r.id, r.r.from);
-    if (r.kind === "m") return qp("ms:" + r.f.properties.id, r.f.properties.y0);
-    if (r.kind === "p") return qp("pl:" + r.c.id);
-    if (r.kind === "mt") return qp("mt:" + r.c.id);
-    if (r.kind === "k") return qp((r.key2 === "mod" ? "md:" : "mn:") + r.c.id, r.c.y);
-    if (r.kind === "q") return qp("pq:" + r.c.id, r.c.y);
-    if (r.kind === "t") return qp("st:" + (r.st.geom || r.st.now.en));
-    return "#" + year;
+  function searchHref(row) {
+    if (row.kind === "y") return "#" + Math.min(MAX, Math.max(MIN, Math.round(row.year)));
+    const ref = rowKey(row);
+    return ref ? "?o=" + encodeURIComponent(ref) + "&lang=" + lang + "#" + year : "#" + year;
   }
   function renderSearch() {
     const L = t(), ul = $("searchRes");
     ul.textContent = "";
     const q = $("searchQ").value;
-    searchRows = runSearch(q);
+    // Keep the same object when a late index or layer redraws the results.
+    const prevKey = (q === searchQLast && searchSel >= 0) ? searchKeys[searchSel] : null;
+    searchRows = runSearch(q); searchQLast = q; searchKeys = [];
     searchSel = searchRows.length ? 0 : -1;
     if (!normQ(q)) return;
     if (!searchRows.length) { const li = document.createElement("li"); li.className = "sn"; li.textContent = L.searchNone; ul.appendChild(li); return; }
@@ -4733,7 +4946,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         const p = r.f.properties, tr = window.GeoTr;
         let nm = p.name, ad = p.address;
         try { if (tr) { nm = tr.nameInfo(p.name, lang, p.wp).text || p.name; ad = tr.address(p.address, lang); } } catch (e) {}
-        const yr = p.prec === "exact" ? p.ye : (p.raw_date && tr ? tr.date(p.raw_date, lang) : (p.y0 != null && p.y1 != null && p.y0 !== p.y1 ? `${p.y0}–${p.y1}` : (p.ye != null ? p.ye : L.relUndated)));
+        const yr = p.display_date || (p.prec === "exact" ? p.ye : (p.raw_date && tr ? tr.date(p.raw_date, lang) : (p.y0 != null && p.y1 != null && p.y0 !== p.y1 ? `${p.y0}–${p.y1}` : (p.ye != null ? p.ye : L.relUndated))));
         a.textContent = (p.fn === "religious" ? "\u26EA " : "\uD83C\uDFDB\uFE0F ") + (nm || "\u2014");
         b.textContent = [ad, (L.classes[p.cls] || p.cls), yr].filter(Boolean).join(" \u00B7 ");
       }
@@ -4744,13 +4957,16 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       link.addEventListener("click", (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         e.preventDefault();
+        searchSel = i;
         pickSearch(r);
       });
       li.appendChild(link);
       li.addEventListener("mousedown", (e) => e.preventDefault());
       li.dataset.i = i;
+      searchKeys[i] = rowKey(r);
       ul.appendChild(li);
     });
+    { const ix = keepIndex(prevKey, searchKeys); if (ix >= 0) searchSel = ix; }
     if (searchRows.more) { const li = document.createElement("li"); li.className = "sn"; li.textContent = L.searchMore; ul.appendChild(li); }
     markSearchSel();
   }
@@ -4769,124 +4985,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     $("searchQ").focus(); $("searchQ").select();
     if ($("searchQ").value) renderSearch();
   }
-  function pickSearch(r) {
+  function pickSearch(row) {
     closeSearch();
-    fromSearch = r.kind !== "y";
-    if (r.kind === "msx") {
-      const [pfx, ...rest] = r.doc.id.split(":"), id = rest.join(":");
-      if (pfx === "e" && histEvents[+id]) r = { kind: "e", ev: histEvents[+id] };
-      else if (pfx === "u" && rulersData) { const u = rulersData.rulers.concat(rulersData.states).find((x) => x.id === id); if (u) r = { kind: "u", u }; }
-      else if (pfx === "o") { const f = monAllById.get(id); if (f) r = { kind: "o", f }; }
-      else if (pfx === "rl") { const c = religious.find((x) => x.id === id); if (c) r = { kind: "r", r: c }; }
-      else if (pfx === "sc") { const c = science.find((x) => x.id === id); if (c) r = { kind: "s", c }; }
-      else if (pfx === "ed") { const c = education.find((x) => x.id === id); if (c) r = { kind: "d", c }; }
-      else if (pfx === "mu") { const c = museums.find((x) => x.id === id); if (c) r = { kind: "mu", c }; }
-      else if (pfx === "st") { const st = stNames.find((x) => (x.geom || x.now.en) === id); if (st) r = { kind: "t", st }; }
-      else if (pfx === "ms") { const f = trStations.find((x) => x.properties.id === id); if (f) r = { kind: "m", f }; }
-      else if (pfx === "pl" && places) { const c = places.items.find((x) => x.id === id); if (c) r = { kind: "p", c }; }
-      else if (pfx === "mn" || pfx === "pq" || pfx === "md") {
-        const k2 = pfx === "mn" ? "mon" : pfx === "md" ? "mod" : "plq";
-        const c = MP[k2].byId && MP[k2].byId.get(id);
-        if (c) r = { kind: pfx === "pq" ? "q" : "k", key2: k2, c };
-      }
-      if (r.kind === "msx") { openLinked(r.doc.id); return; }
-    }
-    let target = year;
-    if (r.kind === "y") target = r.year;
-    else if (r.kind === "e") target = r.ev.year;
-    else if (r.kind === "u") target = (year >= r.u.from && year < r.u.to) ? year : Math.floor(r.u.from);
-    else if (r.kind === "s") target = Math.max(year, r.c.from);
-    else if (r.kind === "d") target = Math.max(year, r.c.from);
-    else if (r.kind === "mu") target = Math.max(year, r.c.from);
-    else if (r.kind === "r") target = r.r.undated ? MAX : (year >= r.r.from && (r.r.to === undefined || year < r.r.to)) ? year : r.r.from;
-    else if (r.kind === "m") target = Math.max(year, r.f.properties.y0);
-    else if (r.kind === "p") { const pf = r.c.from != null ? r.c.from : (PL_NATURAL && PL_NATURAL.has(r.c.k) ? -99999 : MAX); target = Math.max(year, pf); }
-    else if (r.kind === "mt") target = Math.max(year, MT_FROM[r.c.id] || 100);
-    else if (r.kind === "k" || r.kind === "q") target = r.c.y != null ? Math.max(year, r.c.y) : year;
-    else if (r.kind === "t") { const own = r.st.iv.find((iv) => iv[2] && year >= iv[0] && year < iv[1]); target = own ? year : (r.st.iv.find((iv) => iv[2]) || [year])[0]; }
-    else target = (r.f && typeof r.f.properties.ye === "number") ? Math.max(year, r.f.properties.ye) : year;
-    if (r.kind === "o") {
-      const boxes = Object.entries(FN_BOXES).filter(([, fns]) => fns.includes(r.f.properties.fn)).map(([bid]) => bid);
-      if (boxes.length && !boxes.some((bid) => $(bid).checked)) $(boxes[0]).checked = true;
-    } else if (r.kind === "m") {
-      $("showTrMetro").checked = true;
-      if (uiMode === "simple") searchRevealed.add("showTrMetro");
-    }
-    year = target;
-    update();
-    if (r.kind === "e") { showHistEvent(r.ev); return; }
-    if (r.kind === "t") { showStreetCard(r.st, true); return; }
-    if (r.kind === "m") {
-      const c = r.f.geometry.coordinates;
-      map.flyTo({ center: c, zoom: Math.max(map.getZoom(), 16), duration: 1200 });
-      transportPopup({ ...r.f.properties, src: JSON.stringify(r.f.properties.src || []) }, { lng: c[0], lat: c[1] });
-      return;
-    }
-    if (r.kind === "k" || r.kind === "q") {
-      const m = MP[r.key2];
-      $(m.chk).checked = true; if (r.c.y == null && m.sub) $(m.sub).checked = true;
-      if (uiMode === "simple") searchRevealed.add(m.chk);
-      updateMP(r.key2);
-      if (openPop) openPop.remove();
-      map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 17), duration: 1200 });
-      popupMP(r.key2, r.c, { lng: r.c.lon, lat: r.c.lat });
-      return;
-    }
-    if (r.kind === "p") {
-      $("showPlaces").checked = true;
-      if (uiMode === "simple") searchRevealed.add("showPlaces");
-      updatePlaces();
-      if (openPop) openPop.remove();
-      map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 15.5), duration: 1200 });
-      popupPlace(r.c, { lng: r.c.lon, lat: r.c.lat });
-      return;
-    }
-    if (r.kind === "mt") {
-      if (openPop) openPop.remove();
-      map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16), duration: 1200 });
-      popupMtskheta(r.c, { lng: r.c.lon, lat: r.c.lat });
-      return;
-    }
-    if (r.kind === "u") {
-      powerBarDismissed = false; uiSet("ui_pb", "on"); ensureRulers(); updateRuleLine();
-      showRulerCard(r.u);
-      return;
-    }
-    if (r.kind === "s") {
-      $("showSci").checked = true;
-      if (uiMode === "simple") searchRevealed.add("showSci");
-      updateScience();
-      map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
-      popupSci(r.c, { lng: r.c.lon, lat: r.c.lat });
-      return;
-    }
-    if (r.kind === "d") {
-      $("showEdu").checked = true;
-      if (uiMode === "simple") searchRevealed.add("showEdu");
-      updateEducation();
-      map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
-      popupEdu(r.c, { lng: r.c.lon, lat: r.c.lat });
-      return;
-    }
-    if (r.kind === "mu") {
-      $("showMus").checked = true;
-      if (uiMode === "simple") searchRevealed.add("showMus");
-      updateMuseums();
-      map.flyTo({ center: [r.c.lon, r.c.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
-      popupMus(r.c, { lng: r.c.lon, lat: r.c.lat });
-      return;
-    }
-    if (r.kind === "r") {
-      $("showRel").checked = true; updateReligious();
-      map.flyTo({ center: [r.r.lon, r.r.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 1200 });
-      popupRel(r.r, { lng: r.r.lon, lat: r.r.lat });
-      return;
-    }
-    if (r.kind === "o") {
-      const [lng, lat] = r.f.geometry.coordinates;
-      map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 17), duration: 1200 });
-      popup(r.f.properties, { lng, lat });
-    }
+    if (row.kind === "y") { year = row.year; update(); return; }
+    const ref = rowKey(row);
+    if (!ref) return;
+    openLinked(ref, true);
   }
   $("btnSearch").addEventListener("click", () => { if ($("search").hidden) openSearch(); else closeSearch(); });
   $("searchQ").addEventListener("input", renderSearch);

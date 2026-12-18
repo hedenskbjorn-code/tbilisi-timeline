@@ -33,9 +33,28 @@
           "ka": "დაარსება და ადრეული შემორჩენილი ნაწილები: VI საუკუნე (501–600; თლილი ქვა)"
         },
         {
-          "ru": "Восстановление и перестройки: XV–XVII вв. (1660-е гг. при католикосе Доментии III, колокольня 1675 г.)",
-          "en": "Restoration and rebuildings: 15th–17th c. (1660s under Catholicos Domenti III, belfry 1675)",
-          "ka": "აღდგენა და გადაკეთებები: XV–XVII სს. (1660-იან წლებში კათოლიკოს დომენტი III-ის დროს, სამრეკლო 1675 წ.)"
+          "ru": "Восстановление и перестройки: XV–XVII вв. (1660-е гг. при католикосе Доментии III)",
+          "en": "Restoration and rebuildings: 15th–17th c. (1660s under Catholicos Domenti III)",
+          "ka": "აღდგენა და გადაკეთებები: XV–XVII სს. (1660-იან წლებში კათოლიკოს დომენტი III-ის დროს)"
+        },
+        {
+          "ru": "Колокольня — 1675 г. по строительной надписи. В тексте паспорта базилики указан 1775 г.",
+          "en": "Bell tower: 1675 according to the building inscription. The basilica register gives 1775.",
+          "ka": "სამრეკლო — 1675 წ. სამშენებლო წარწერის მიხედვით. ბაზილიკის პასპორტში მითითებულია 1775 წ."
+        }
+      ],
+      "belfry_sources": [
+        {
+          "source_url": "https://georgianencyclopedia.ge/ka/form/20718",
+          "aq": "1675 დომენტი კათალიკოსმა აღადგინა იგი და ააგო აგურის ორსართულიანი სამრეკლო"
+        },
+        {
+          "source_url": "https://memkvidreoba.gov.ge/api/Immovable/GetImmovableObject?id=3787",
+          "aq": "1312+363 = 1675წ."
+        },
+        {
+          "source_url": "https://memkvidreoba.gov.ge/api/Immovable/GetImmovableObject?id=3914",
+          "aq": "1775 წელს სამრეკლოც აუგია"
         }
       ]
     },
@@ -682,6 +701,41 @@
       "refs": [
         "o:2687",
         "sc:botanical"
+      ]
+    },
+    {
+      "cat": "cat:reg:3937",
+      "refs": [
+        "o:3937",
+        "rl:great_synagogue"
+      ],
+      "phases": [
+        {
+          "ru": "В 1903 году «Иверия» сообщала о прошении грузиноязычных евреев к губернатору разрешить сбор средств на собственный молитвенный дом в Тифлисе.",
+          "en": "In 1903, Iveria reported that Georgian-speaking Jews had petitioned the governor for permission to raise funds for their own prayer house in Tiflis.",
+          "ka": "1903 წ. — ამ ცოტას ხნის განმავლობაში ქართულ ენაზედ მოლაპარაკე ებრაელებს მიუციათ თხოვნა გუბერნატორისათვის და უთხოვნიათ, რომ ნება დაგვრთეთ ჩვენ შორის შევაგროვოთ ფული საკუთრის თორის ასაგებადაო."
+        },
+        {
+          "ru": "«Дроэба» сообщала, что к сентябрю 1909 года наружные работы закончили, а внутреннее обустройство ещё предстояло.",
+          "en": "Droeba reported that by September 1909 the exterior was complete and the interior fittings remained unfinished.",
+          "ka": "1909 წ. — გარედან შენობა დაამთავრეს, მხოლოდ შინაგანი მოწყობილობა აკლია."
+        }
+      ],
+      "phase_sources": [
+        {
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Iveria_1903_N20.pdf#page=2",
+          "source_locator": "Иверия, 25 января 1903 г., № 20, с. 2, начало кол. 2",
+          "source_sha256": "1afe6dd1681bb411d683203cddba4f9818eafb71b672e4c69345705b256ffbd4",
+          "quote": "ამ ცოტას ხნის განმავლობაში ქართულ ენაზედ მოლაპარაკე ებრაელებს მიუციათ თხოვნა გუბერნატორისათვის და უთხოვნიათ, რომ ნება დაგვრთეთ ჩვენ შორის შევაგროვოთ ფული საკუთრის თორის ასაგებადაო.",
+          "identification_source": "https://inslav.ru/sites/default/files/editions/2013_evrei_gruzii.pdf#page=53"
+        },
+        {
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Droeba_1909_N201.pdf#page=2",
+          "source_locator": "Дроэба, 11 сентября 1909 г., № 201, с. 2, конец кол. 4 и начало кол. 5",
+          "source_sha256": "a6a7919ef167167d2e7b8576b22b790b7cad630ee4dd0325b24fffc070646213",
+          "quote": "გარედან შენობა დაამთავრეს, მხოლოდ შინაგანი მოწყობილობა აკლია.",
+          "identification_source": "https://inslav.ru/sites/default/files/editions/2013_evrei_gruzii.pdf#page=53"
+        }
       ]
     }
   ]

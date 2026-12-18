@@ -78,10 +78,11 @@ class Builder:
                 self.fact(oid, key, d[lg], lang=lg, **kw)
 
     def media(self, oid, file, photos, near=0):
-        p = (photos or {}).get(file) if file else None
-        if p and p.get("thumb"):
-            self.c.execute("INSERT INTO media(object_id, kind, file, thumb, page, author, license, near) VALUES (?,?,?,?,?,?,?,?)",
-                           (oid, "photo", file, p.get("thumb"), p.get("page"), p.get("author"), p.get("license"), 1 if near else 0))
+        for i, f in enumerate(str(file).split("|") if file else []):                     # "a|b|c|d": up to four files of a card; only the first may be found by coordinates
+            p = (photos or {}).get(f)
+            if p and p.get("thumb"):
+                self.c.execute("INSERT INTO media(object_id, kind, file, thumb, page, author, license, near) VALUES (?,?,?,?,?,?,?,?)",
+                               (oid, "photo", f, p.get("thumb"), p.get("page"), p.get("author"), p.get("license"), 1 if near and i == 0 else 0))
 
 
 def inside(x, y, ring):

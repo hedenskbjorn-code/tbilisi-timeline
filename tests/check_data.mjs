@@ -96,7 +96,9 @@ function checkTriple(where, o, { allowEmpty = false } = {}) {
   if (!allowEmpty && !en.trim()) err(`${where}: en is empty`);
   if (!allowEmpty && !ka.trim()) err(`${where}: ka is empty`);
   if (count(CY, noLetters(en0)) > 0) err(`${where}: en contains Cyrillic: ${en.slice(0, 60)}`);
-  if (count(CY, noLetters(ka0)) > 0) err(`${where}: ka contains Cyrillic: ${ka.slice(0, 60)}`);
+  // the register passports (shown verbatim in ka) name the shape of a plan with a Cyrillic capital letter on its own ("რუსული П-ს გეგმის", "Г-ს ფორმის"): a lone capital outside any word is such a letter, not a leaked Russian word
+  const noPlanLetters = (s) => s.replace(/(?<![Ѐ-ӿ])[А-ЯЁ](?![Ѐ-ӿ])/g, "");
+  if (count(CY, noPlanLetters(noLetters(ka0))) > 0) err(`${where}: ka contains Cyrillic: ${ka.slice(0, 60)}`);
   if (ruWords && ka.trim() && count(GE, ka) === 0) err(`${where}: ka has no Georgian letters (a foreign text?): ${ka.slice(0, 60)}`);
   if (ruWords && en.trim() && count(LAT, en) === 0) err(`${where}: en has no Latin letters: ${en.slice(0, 60)}`);
   if (count(GE, ru) > 0 && count(CY, ru) === 0) err(`${where}: ru contains untranslated Georgian text: ${ru.slice(0, 60)}`);
@@ -192,6 +194,16 @@ if (en) {
 
 // ---- the events ---------------------------------------------------------------------------------------------------
 const ev = data["data/history_events.json"]?.events;
+if (Array.isArray(ev)) {
+  const stableIds = ev.map((event) => event.id);
+  const legacyIds = ev.flatMap((event) => event.legacyIndex == null ? [] : [event.legacyIndex]);
+  if (stableIds.some((id) => typeof id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(id)) || new Set(stableIds).size !== ev.length) {
+    err("history_events.json: each event must have a unique permanent id");
+  }
+  if (legacyIds.some((id) => !Number.isSafeInteger(id) || id < 0) || new Set(legacyIds).size !== legacyIds.length) {
+    err("history_events.json: legacyIndex aliases must be distinct nonnegative integers");
+  }
+}
 if (ev) {
   const cats = new Set(Object.keys(T?.ru?.evCats || {}));
   let prev = -1e9;
@@ -420,10 +432,13 @@ for (const [file, kinds] of [["data/sculptures.json", ["sculpture", "bust", "mon
     if (!(c.lon > 44.66 && c.lon < 45.02 && c.lat > 41.62 && c.lat < 41.86)) err(`${w}: the point is outside Tbilisi`);
     for (const l of ["en", "ka"]) if (CY.test(c.n?.[l] || "")) err(`${w}: Cyrillic in n.${l}`);
     if (c.y != null && !(Number.isInteger(c.y) && c.y > 1000 && c.y < 2100)) err(`${w}: the year ${c.y}`);
+    if (c.y1 != null && !(Number.isInteger(c.y1) && c.y1 > (c.y ?? 1000) && c.y1 < 2100)) err(`${w}: the end year ${c.y1}`);
+    if (c.y1 != null && !(c.yq?.u?.startsWith("https://") && c.yq.q && c.yq.q.split(/\s+/).length <= 30)) err(`${w}: the end year without a source link or a quotation (to 30 words)`);
     if (!kinds && c.y != null && !String(c.ins || "").includes(String(c.y))) err(`${w}: the first year of life ${c.y} is not in the inscription`);
     if (c.dq && (!c.d || c.dq.some((q) => !q.u?.startsWith("https://") || !q.q))) err(`${w}: quotations of a description without the description or without a link`);
     if (c.dq && ["en", "ka"].some((l) => CY.test(c.d?.[l] || ""))) err(`${w}: Cyrillic in the description (en / ka)`);
-    if (c.ph && !(f.photos?.[c.ph]?.thumb && f.photos[c.ph].license && f.photos[c.ph].page)) err(`${w}: the photo ${c.ph} has no thumbnail, licence or page`);
+    for (const ph1 of String(c.ph || "").split("|").filter(Boolean)) if (!(f.photos?.[ph1]?.thumb && f.photos[ph1].license && f.photos[ph1].page)) err(`${w}: the photo ${ph1} has no thumbnail, licence or page`);      // "a|b|c|d": up to four files
+    if (String(c.ph || "").split("|").filter(Boolean).length > 4) err(`${w}: more than four photographs`);
     if (c.st && !f.streets?.[c.st]) err(`${w}: the street ${c.st} is not in the list`);
   });
   for (const [k, s] of Object.entries(f.streets || {})) for (const l of ["ru", "en", "ka"]) if (!s[l]) err(`${file}: the street ${k} has no ${l}`);
@@ -668,6 +683,32 @@ if (ev) {
     const key = `${e.year}|${e.date}|${e.ru || ""}`;
     if (seenEv.has(key)) err(`history_events.json: duplicate event (${e.year} ${e.date}: ${(e.ru || "").slice(0, 50)})`);
     seenEv.add(key);
+  }
+}
+
+// ---- a photograph of the register layer on several objects only where data/curated/shared_photos.json allows it ---
+{
+  const feats = data["data/monuments.json"]?.features || [];
+  const used = new Map();
+  for (const f of feats) {
+    for (const t of String(f.properties.ph || "").split("|").filter(Boolean)) {
+      if (!used.has(t)) used.set(t, []);
+      used.get(t).push(f.properties.id);
+    }
+  }
+  const allowedPath = path.join(SITE, "..", "data", "curated", "shared_photos.json");
+  const allowed = new Map();
+  for (const a of JSON.parse(fs.readFileSync(allowedPath, "utf8")).allowed) {
+    for (const file of a.files) allowed.set(file, [...a.ids].sort((x, y) => x - y).join(","));
+  }
+  for (const [file, ids] of used) {
+    if (ids.length < 2) continue;
+    const have = [...ids].sort((x, y) => x - y).join(",");
+    if (!allowed.has(file)) err(`data/monuments.json: ${file} is on ${ids.length} objects (${have}) and not in data/curated/shared_photos.json`);
+    else if (allowed.get(file) !== have) err(`data/monuments.json: ${file} is on objects ${have}, data/curated/shared_photos.json lists ${allowed.get(file)}`);
+  }
+  for (const [file, ids] of allowed) {
+    if ((used.get(file) || []).length < 2) err(`data/curated/shared_photos.json: ${file} (${ids}) is no longer shared, remove the entry`);
   }
 }
 
