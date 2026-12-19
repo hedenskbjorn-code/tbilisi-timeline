@@ -194,6 +194,7 @@
       links.appendChild(b);
       if (d.registryPhoto) links.appendChild(link(d.registryPhoto, routeLabels[lang][0]));
       if (d.detailSource) links.appendChild(link(d.detailSource, routeLabels[lang][1]));
+      window.addStopDetails(links, s, lang, d);
       body.appendChild(links);
       if (d.notes_public && d.notes_public[lang]) body.appendChild(el("div", "notes", L.notes + ": " + d.notes_public[lang]));
       if (d.sources && d.sources.length) {

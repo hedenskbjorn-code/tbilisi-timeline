@@ -139,6 +139,8 @@ def supplement(run, cards):
             row["texts"].get(lang) for lang in ("ru", "en", "ka")
         ):
             raise ValueError(f"Incomplete evidence for stop {key}")
+        if row.get("rid"):
+            card["rid"] = row["rid"]
         card["detail"] = row["texts"]
         card["detailSource"] = row["source"]
         if "registryPhoto" in row:

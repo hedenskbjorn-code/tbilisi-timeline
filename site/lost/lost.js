@@ -146,6 +146,7 @@
       });
       lab.appendChild(cb); lab.appendChild(document.createTextNode(L.done));
       links.appendChild(lab);
+      window.addStopDetails(links, s, lang);
       body.appendChild(links);
       li.appendChild(body);
       ol.appendChild(li);

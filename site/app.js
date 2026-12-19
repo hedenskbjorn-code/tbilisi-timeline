@@ -59,7 +59,88 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // on or off. The objects that a thematic layer already shows carry "dup" and are not drawn (tools/mark_register_dups.py).
   const FN_BOXES = { showResid: ["residential"], showPublic: ["public", "culture"], showRel: ["religious"], showDef: ["defense"], showOtherB: ["memorial", "rural", "transport", "other"] };
   const activeFns = () => { const s = new Set(); for (const [id, fns] of Object.entries(FN_BOXES)) if ($(id).checked) for (const k of fns) s.add(k); return s; };
-  const regVisible = (p, fns) => !(p.ye > year) && !p.dup && fns.has(p.fn);
+  // Shared catalogue identities only. The three named records lack a numeric rid.
+  const venueRid = { academy_arts: 4478, opera: 4282, janashia: 4157 };
+  const coveredRegister = new Set(), coveredSci = new Set(), coveredMus = new Set();
+  const buildingExtras = new Map();
+  function groupBuildings() {
+    coveredRegister.clear();
+    coveredSci.clear();
+    coveredMus.clear();
+    buildingExtras.clear();
+    const first = new Map();
+    function include(ref, key, card, hidden) {
+      const winner = first.get(key);
+      if (!winner) { first.set(key, ref); return; }
+      if (!hidden) return;
+      hidden.add(card.id);
+      if (!buildingExtras.has(winner)) buildingExtras.set(winner, []);
+      buildingExtras.get(winner).push(card);
+    }
+    // Earlier layers retain the marker. Wait for lazy layers before hiding anything.
+    if (c94Active() && map.getLayer("c94-pt")) {
+      for (const {properties: p} of c94.features) if (p.reg) {
+        coveredRegister.add(p.reg);
+        include("94:" + p.id, p.reg);
+      }
+    }
+    if (layerOn("showMod") && map.getLayer("mod-pt")) {
+      for (const c of MP.mod.data.items) if (c.rid && mpVisible("mod", c)) {
+        coveredRegister.add(c.rid);
+        include("md:" + c.id, c.rid);
+      }
+    }
+    if (layerOn("showEdu") && map.getLayer("edu-pt")) {
+      for (const c of education) if (c.rid && c.from <= year) include("ed:" + c.id, c.rid);
+    }
+    for (const [box, layer, prefix, items, hidden] of [
+      ["showMus", "mus-pt", "mu:", museums, coveredMus],
+      ["showSci", "sci-pt", "sc:", science, coveredSci]
+    ]) {
+      if (!layerOn(box) || !map.getLayer(layer)) continue;
+      for (const c of items) if (c.from <= year && (!c.undated || year >= MAX)) {
+        include(prefix + c.id, c.rid || venueRid[c.id] || c.id, c, hidden);
+      }
+    }
+  }
+  function omitCovered(filter, ids) {
+    return ids.size ? ["all", filter, ["!", ["in", ["get", "id"], ["literal", [...ids]]]]] : filter;
+  }
+  function appendBuildingExtras(el, ref, main) {
+    const extras = buildingExtras.get(ref);
+    if (!extras) return;
+    const L = t(), seen = new Set((main.ph || "").split("|"));
+    const links = new Set([...el.querySelectorAll("a")].map(a => a.getAttribute("href")));
+    for (const c of extras) {
+      const block = document.createElement("section");
+      block.className = "building-extra";
+      const line = (text, cls) => {
+        if (text && !el.textContent.includes(text)) infoLine(block, text, cls);
+      };
+      const local = v => v && (v[lang] || v.en);
+      line(local(c.name), "k");
+      if (c.founded) line(L.sciFounded + ": " + c.founded);
+      if (c.built) line(L.sciBuilt + ": " + c.built);
+      if (c.addr) line(L.relAddr + ": " + local(c.addr));
+      if (c.sf && year < c.sf) line(L.sciFaint);
+      line(local(c.note));
+      const ph = (c.ph || "").split("|").filter(id => id && !seen.has(id));
+      ph.forEach(id => seen.add(id));
+      if (ph.length) cardPhotos(block, { name: c.name, ph: ph.join("|") });
+      if (!c.src.length && c.rid) line(L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid));
+      for (const u of c.src) if (!links.has(u)) {
+        links.add(u);
+        const a = document.createElement("a");
+        a.href = u;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = hostLabel(u, lang);
+        infoLine(block, L.sciSrc + ": ", "src").appendChild(a);
+      }
+      if (block.childElementCount) el.appendChild(block);
+    }
+  }
+  const regVisible = (p, fns) => !(p.ye > year) && !p.dup && !coveredRegister.has(p.id) && fns.has(p.fn);
   let plans = [], monuments = null, monAllById = new Map(), undated = 0, areas = [];
   let urbanSnaps = [], urbanMeta = {}, distHist = null, distModern = [];
   let year = 1887;
@@ -130,6 +211,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
 
   function filterExpr() {
     const f = ["all", ["<=", ["get", "ye"], year], ["!=", ["get", "dup"], 1], ["in", ["get", "fn"], ["literal", [...activeFns()]]]];
+    if (coveredRegister.size) f.push(["!", ["in", ["get", "id"], ["literal", [...coveredRegister]]]]);
     return f;
   }
 
@@ -541,6 +623,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     $("slider").setAttribute("aria-valuetext", String(year));                     // a screen reader says the year, not the position 0-1000
     try { history.replaceState(null, "", "#" + year); } catch (e) {}
     if (!map.getLayer("mon")) return;
+    groupBuildings();
     map.setFilter("mon", ["all", filterExpr(), ["!", ["has", "ico"]]]);
     if (map.getLayer("mon-ico")) map.setFilter("mon-ico", ["all", filterExpr(), ["has", "ico"]]);
     if (map.getLayer("mon-ruin")) map.setFilter("mon-ruin", ["all", filterExpr(), ["==", ["get", "ruin"], true]]);
@@ -813,9 +896,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   let histEvents = [];
   // objects named in the 1894 description of Tbilisi (Majd-os-Saltaneh): a small layer, shown 1894-1899
   let c94 = null;
+  function c94Active() { return c94 && layerOn("show94") && year >= c94.y0 && year < c94.y1; }
   function updateC94() {
     if (!c94 || !map.getLayer("c94-pt")) return;
-    const on = layerOn("show94") && year >= c94.y0 && year < c94.y1;
+    const on = c94Active();
     for (const id of ["c94-pt", "c94-lb"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   }
   function updateC94Ui() {
@@ -862,6 +946,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     sr.appendChild(document.createTextNode(L.c94Src + ": "));
     sr.appendChild(a);
     el.appendChild(sr);
+    if (p.reg) appendPassport(el, p.reg);
+    appendBuildingExtras(el, "94:" + p.id, p);
     actions(el, null, fbRef("C94", p.id ?? p.num, el));
     showPopup("320px", lngLat, el);
   }
@@ -2580,6 +2666,44 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     return pr.then((d) => (d && d[String(id)]) || null);
   };
 
+  function appendPassport(body, id) {
+    const L = t();
+    const ppBox = document.createElement("div");
+    body.appendChild(ppBox);
+    loadPassport(id).then(async (pp) => {
+      if (!pp || !ppBox.isConnected) return;
+      const tab = lang === "ka" ? null : (await loadPpTerms())[lang === "ru" ? "r" : "e"];
+      if (!ppBox.isConnected) return;
+      const tr = (k) => lang === "ka" ? pp[k] : ppTr(k, pp[k], tab);
+      infoLine(ppBox, L.regPassport, "chg-h");
+      ppBox.className = "register-passport";
+      ppBox.dataset.rid = id;
+      const record = document.createElement("a");
+      record.href = "https://memkvidreoba.gov.ge/immovable-monument/" + id;
+      record.target = "_blank";
+      record.rel = "noopener";
+      record.textContent = " №" + id;
+      ppBox.firstElementChild.appendChild(record);
+      const meta = [];
+      if (tr("f")) meta.push(L.ppFn + ": " + (lang === "ka" ? pp.f.replace(/;+$/, "").replace(/;/g, ", ") : tr("f")));
+      if (tr("c")) meta.push(L.ppCls + ": " + tr("c"));
+      if (tr("p")) meta.push(L.ppPer + ": " + tr("p"));
+      if (meta.length) infoLine(ppBox, meta.join(" · "), "small");
+      const ppTxt = (lang === "ka" ? pp.d : (lang === "ru" ? pp.r : pp.e)) || pp.d;
+      if (ppTxt) infoLine(ppBox, ppTxt, "small");
+    });
+  }
+
+  function relatedPassport(el, ref, rid) {
+    const box = document.createElement("div");
+    el.appendChild(box);
+    if (rid) return appendPassport(box, rid);
+    ensureCatalog().then(cat => {
+      const match = /^cat:reg:([0-9]+)$/.exec(cat?.by_ref?.[ref]);
+      if (match && box.isConnected) appendPassport(box, Number(match[1]));
+    });
+  }
+
   function popup(p, lngLat) {
     if (window.TT_closePanels) window.TT_closePanels();          // a phone: the card takes the place of the open panel
     reopenPopup = () => popup(p, lngLat);
@@ -2632,22 +2756,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (rec && rec.q && lang === "ka") infoLine(body, "“" + rec.q + "”", "small");          // the quotation of the register is Georgian: it is not shown in ru / en
       infoLine(body, L.infoRegister);
       if (lang !== "ka" && nmInfo.src === "ai" && L.trNote) infoLine(body, L.trNote);
-      const ppBox = document.createElement("div");
-      body.appendChild(ppBox);
-      loadPassport(p.id).then(async (pp) => {
-        if (!pp || !ppBox.isConnected) return;
-        const tab = lang === "ka" ? null : (await loadPpTerms())[lang === "ru" ? "r" : "e"];
-        if (!ppBox.isConnected) return;
-        const tr = (k) => lang === "ka" ? pp[k] : ppTr(k, pp[k], tab);
-        infoLine(ppBox, L.regPassport, "chg-h");
-        const meta = [];
-        if (tr("f")) meta.push(L.ppFn + ": " + (lang === "ka" ? pp.f.replace(/;+$/, "").replace(/;/g, ", ") : tr("f")));
-        if (tr("c")) meta.push(L.ppCls + ": " + tr("c"));
-        if (tr("p")) meta.push(L.ppPer + ": " + tr("p"));
-        if (meta.length) infoLine(ppBox, meta.join(" · "), "small");
-        const ppTxt = (lang === "ka" ? pp.d : (lang === "ru" ? pp.r : pp.e)) || pp.d;
-        if (ppTxt) infoLine(ppBox, ppTxt, "small");
-      });
+      appendPassport(body, p.id);
       photoCredits(body, p);
     }), { id: p.id, name: p.name, reg: p.reg, link: String(p.id) });
     addPhotoLink(el, "mon:" + p.id, !p.ph);
@@ -3825,7 +3934,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const scFlt = year >= MAX ? scBase : ["all", ["!", ["get", "undated"]], scBase];
     for (const id of ["sci-pt", "sci-lb"]) {
       map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-      map.setFilter(id, scFlt);
+      map.setFilter(id, omitCovered(scFlt, coveredSci));
     }
     for (const id of ["sci-pt", "sci-lb"]) map.moveLayer(id);          // to the top: above the topographic map and the points of the register, which other code also moves
     const faint = ["case", ["==", ["get", "undated"], true], 0.45, ["<", year, ["get", "sf"]], 0.35, 1];       // faint before the present building stands (or the institution is in another place), and when the register gives no date
@@ -3948,6 +4057,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     s.className = "src";
     s.appendChild(document.createTextNode(L.sciSrc + ": " + L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid)));
     el.appendChild(s);
+    appendBuildingExtras(el, "ed:" + c.id, c);
     actions(el, null, fbRef("EDU", c.id, el));
     showPopup("340px", lngLat, el);
     addNamesakeTo(el, "EDU:" + c.id);
@@ -4137,7 +4247,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const musFlt = year >= MAX ? musBase : ["all", ["!", ["get", "undated"]], musBase];
     for (const id of ["mus-pt", "mus-lb"]) {
       map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-      map.setFilter(id, musFlt);
+      map.setFilter(id, omitCovered(musFlt, coveredMus));
       map.moveLayer(id);
     }
   }
@@ -4237,6 +4347,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (!c.src.length) s.appendChild(document.createTextNode(L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid)));
     c.src.forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURIComponent(u.replace("https://", "")).slice(0, 60); if (i) s.appendChild(document.createTextNode(" \u00B7 ")); s.appendChild(a); });
     el.appendChild(s);
+    appendBuildingExtras(el, "mu:" + c.id, c);
     actions(el, null, fbRef("MUS", c.id, el));
     showPopup("340px", lngLat, el);
     addNamesakeTo(el, "MUS:" + c.id);
@@ -4586,6 +4697,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     for (const l of (clustered ? [key + "-pt", key + "-cl"] : [key + "-pt"])) { map.on("mouseenter", l, () => { map.getCanvas().style.cursor = "pointer"; }); map.on("mouseleave", l, () => { map.getCanvas().style.cursor = ""; }); }
     m.sig = null; m.langSig = lang;
     updateMP(key);
+    if (key === "mod" && layerOn(m.chk)) update();
   }
   function updateMP(key) {
     const m = MP[key], on = layerOn(m.chk);
@@ -4658,11 +4770,22 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     row(U("now"), c.fn && (c.fn[lang] || c.fn.en));
     row(U("status"), U("st_" + c.st));
     folkBlock(el, c, U);
+    if (c.detail?.[lang]) {
+      const line = add(c.detail[lang]);
+      const source = document.createElement("a");
+      source.href = c.detail.source;
+      source.target = "_blank";
+      source.rel = "noopener";
+      source.textContent = hostLabel(c.detail.source, lang);
+      line.append(" ", source);
+    }
+    if (c.rid) appendPassport(el, c.rid);
     mpPhoto(el, c, d, U, c.n[lang] || c.n.en, add);
     const s = add("", "src");
     s.appendChild(document.createTextNode(U("src") + ": "));
     c.s.forEach((q, i) => { if (i) s.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = q.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = hostLabel(q.u, q.l); s.appendChild(a); });
     const origin = { osm: "OpenStreetMap contributors (ODbL): geometry", wikidata: "Wikidata: coordinates", wikipedia: "Wikipedia: coordinates", page: "coordinates: " + (c.g && c.g.ref) }[c.g && c.g.how] || "";
+    appendBuildingExtras(el, "md:" + c.id, c);
     actions(el, () => openInfo((body) => {
       infoLine(body, (c.n[lang] || c.n.en) + ":");
       for (const q of c.s) infoLine(body, U("quote") + " (" + q.l + ", " + q.f + "): “" + q.q + "”", "small");
@@ -4722,7 +4845,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     actions(el, () => openInfo((body) => { infoLine(body, mpName(key, c) + ":"); for (const q of c.dq || []) infoLine(body, U("quote") + " (" + q.l + "): “" + q.q + "”", "small"); infoLine(body, U("attr"), "small"); infoLine(body, "OpenStreetMap contributors (ODbL): geometry"); }), { id: (key === "mon" ? "MON:" : "PLQ:") + c.id, name: c.n.en || "", reg: "-", link: (key === "mon" ? "mn:" : "pq:") + c.id });
     showPopup("320px", lngLat, el);
   }
-  for (const id of ["showMon", "showMonUndated", "showPlq", "showPlqUndated", "showMod"]) $(id).addEventListener("change", () => updateMP(id.startsWith("showMon") ? "mon" : id === "showMod" ? "mod" : "plq"));
+  for (const id of ["showMon", "showMonUndated", "showPlq", "showPlqUndated", "showMod"]) $(id).addEventListener("change", () => id === "showMod" ? update() : updateMP(id.startsWith("showMon") ? "mon" : "plq"));
   $("showPlaces").addEventListener("change", updatePlaces);
   $("showPlaceAreas").addEventListener("change", applyPlaceAreas);
   $("showSci").addEventListener("change", updateScience);
@@ -4852,6 +4975,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     n.className = "small";
     n.textContent = r.note ? (r.note[lang] || r.note.en) : "";
     if (r.note) el.appendChild(n);
+    relatedPassport(el, "rl:" + r.id, r.rid);
     const s = document.createElement("div");
     s.className = "src";
     s.appendChild(document.createTextNode(L.relSrc + ": "));

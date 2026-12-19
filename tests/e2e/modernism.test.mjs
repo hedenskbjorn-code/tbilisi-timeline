@@ -128,23 +128,99 @@ test("the folk names of the places: a card shows the name, the meaning and the p
 });
 
 test("objects on one point: the card has a row 'Also here' and a tap on a name switches the card, with a way back", async () => {
-  const c = MOD.items.find((x) => x.id === "md-tbilisi-sports-palace");
-  await page.evaluate(() => { for (const id of ["showResid", "showPublic", "showDef", "showOtherB"]) { const e = document.getElementById(id); if (e && !e.checked) { e.checked = true; e.dispatchEvent(new Event("change", { bubbles: true })); } } });
+  const c = MOD.items.find((x) => x.id === "md-national-science-library");
+  await page.evaluate(() => { for (const id of ["showSci", "showResid", "showPublic", "showDef", "showOtherB"]) { const e = document.getElementById(id); if (e && !e.checked) { e.checked = true; e.dispatchEvent(new Event("change", { bubbles: true })); } } });
   await page.check("#showMod");
-  const pop = await openCard(c, 17.5);
+  const pop = await openCard(c, 16);
   assert.equal(await page.locator(".maplibregl-popup").count(), 1, "one card, not two");
-  assert.equal(await pop.locator("h3").innerText(), c.n.en);
+  const initial = await pop.locator("h3").innerText();
+  assert.match(initial, /National Science Library/);
   const row = pop.locator(".nearby");
   assert.equal(await row.count(), 1, "the row 'Also here'");
   assert.match(await row.innerText(), /^Also here: /);
   const first = row.locator("a").first();
   const other = (await first.innerText()).trim();
-  assert.ok(other && other !== c.n.en);
+  assert.ok(other && other !== initial);
   await first.click();
-  await page.waitForFunction((n) => { const h = document.querySelector(".maplibregl-popup .pop h3"); return h && h.textContent !== n; }, c.n.en, { timeout: 8000 });
+  await page.waitForFunction((n) => { const h = document.querySelector(".maplibregl-popup .pop h3"); return h && h.textContent !== n; }, initial, { timeout: 8000 });
   assert.equal(await page.locator(".maplibregl-popup").count(), 1);
-  const back = page.locator(".maplibregl-popup .pop .nearby a", { hasText: c.n.en });
+  const back = page.locator(".maplibregl-popup .pop .nearby a", { hasText: initial });
   assert.equal(await back.count(), 1, "a way back to the first card");
   await back.click();
-  await page.waitForFunction((n) => document.querySelector(".maplibregl-popup .pop h3")?.textContent === n, c.n.en, { timeout: 8000 });
+  await page.waitForFunction((n) => document.querySelector(".maplibregl-popup .pop h3")?.textContent === n, initial, { timeout: 8000 });
+});
+
+
+test("a modernist building replaces its register marker only while active", async () => {
+  const c = MOD.items.find(x => x.rid === 5000);
+  const p = await openPage(browser, server.url + "/?e2e=1&base=off&nostats=1&lang=ru#2026");
+  try {
+    await waitReady(p);
+    await p.evaluate(c => {
+      TT_E2E.map.jumpTo({ center: [c.lon, c.lat], zoom: 17 });
+      if (!document.getElementById("showPublic").checked) document.getElementById("showPublic").click();
+    }, c);
+    for (const enabled of [false, true, false]) {
+      await p.evaluate(on => {
+        const el = document.getElementById("showMod");
+        if (el.checked !== on) el.click();
+      }, enabled);
+      await p.waitForFunction(({c,enabled}) => {
+        const map = TT_E2E.map;
+        const hits = map.queryRenderedFeatures(map.project([c.lon,c.lat]));
+        const seen = id => hits.some(f => f.properties.id === id);
+        return seen(c.id) === enabled && seen(c.rid) !== enabled;
+      }, {c,enabled}, {timeout:10000});
+    }
+  } finally { await p.ctx.close(); }
+});
+
+test("Metekhi and Sports Palace show the register text inside the phone card", async () => {
+  for (const [ref, id, year] of [["rl:metekhi", 3364, 1887], ["md:md-tbilisi-sports-palace", 5000, 2026]]) {
+    const p = await openPage(browser, server.url + "/?e2e=1&base=off&nostats=1&lang=ru&o=" + ref + "#" + year, {width:390,height:844});
+    try {
+      await waitReady(p);
+      const box = p.locator('.pop .register-passport[data-rid="' + id + '"]');
+      await box.waitFor({timeout:12000});
+      const pp = JSON.parse(fs.readFileSync(path.join(DATA, "passports", id % 16 + ".json"), "utf8"))[id];
+      assert.ok((await box.textContent()).includes(pp.r));
+      assert.equal(await p.locator("#infoModal").isVisible(), false);
+    } finally { await p.ctx.close(); }
+  }
+});
+
+test("phone: museum, science and modernism share one marker on both swipe maps", async () => {
+  const p = await openPage(browser, server.url + "/?e2e=1&base=off&nostats=1&lang=ru#2026", {width:390,height:844});
+  const c = MOD.items.find(x => x.rid === 24678);
+  const notes = ["science", "museums"].map(file =>
+    JSON.parse(fs.readFileSync(path.join(DATA, file + ".json"), "utf8")).find(x => x.rid === c.rid).note.ru);
+  try {
+    await waitReady(p);
+    await p.evaluate(c => {
+      TT_E2E.map.jumpTo({center:[c.lon + 0.003,c.lat], zoom:15});
+      for (const id of ["showSci","showMus","showMod","showSwipe"]) {
+        const box = document.getElementById(id);
+        if (!box.checked) box.click();
+      }
+    }, c);
+    for (const [toggle, winner] of [[null,"mod-pt"],["showMod","mus-pt"],["showMus","sci-pt"],["showMod","mod-pt"]]) {
+      if (toggle) await p.evaluate(id => document.getElementById(id).click(), toggle);
+      await p.waitForFunction(({c,winner}) => [TT_E2E.map,TT_E2E.swipeMap].every(m => {
+        const layers = ["mod-pt","mus-pt","sci-pt"];
+        if (!m || !layers.every(id => m.getLayer(id))) return false;
+        const hits = m.queryRenderedFeatures({layers}).filter(f => [c.id,"reg24678"].includes(f.properties.id));
+        return hits.length > 0 && hits.every(f => f.layer.id === winner);
+      }), {c,winner}, {timeout:15000});
+      if (!toggle) {
+        const canvas = p.locator("#map canvas").first();
+        const pt = await p.evaluate(c => TT_E2E.map.project([c.lon,c.lat]), c);
+        const rect = await canvas.boundingBox();
+        await p.mouse.click(rect.x + pt.x, rect.y + pt.y);
+        await p.locator(".pop .building-extra").first().waitFor({timeout:6000});
+        const text = await p.locator(".pop").first().textContent();
+        for (const note of notes) assert.ok(text.includes(note), note);
+        await p.evaluate(() => document.querySelector(".maplibregl-popup-close-button").click());
+      }
+    }
+  } finally { await p.ctx.close(); }
 });

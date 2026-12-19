@@ -150,6 +150,7 @@
       });
       lab.appendChild(cb); lab.appendChild(document.createTextNode(L.done));
       links.appendChild(lab);
+      window.addStopDetails(links, s, lang);
       body.appendChild(links);
       const src = el("div", "src", L.sources + ": ");
       if (s.src && s.src.length) {

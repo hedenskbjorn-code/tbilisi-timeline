@@ -154,6 +154,8 @@ svg.evico { width:14px; height:14px; stroke-width:2; }
 .photos.n4 .ph.small:nth-of-type(3) { margin-right:6px; }
 .ph figcaption { font-size:11px; color:var(--muted); margin-top:2px; overflow-wrap:anywhere; }
 .pop .small { font-size:12px; }
+.pop .register-passport { border-top:1px solid var(--line); margin-top:10px; }
+.pop .register-passport .small:last-child { font-size:14px; white-space:pre-line; overflow-wrap:anywhere; }
 .pop .nearby { margin-top:8px; padding-top:6px; border-top:1px solid var(--line); color:var(--muted); line-height:1.5; }
 .pop .nearby a { color:inherit; text-decoration:underline; }
 

@@ -98,6 +98,7 @@
       cb.addEventListener("change", () => { if (cb.checked) done.add(s.n); else done.delete(s.n); saveDone(); li.classList.toggle("done", cb.checked); if (markers[s.n]) markers[s.n].getElement().classList.toggle("done", cb.checked); });
       lab.appendChild(cb); lab.appendChild(document.createTextNode(L.done));
       links.appendChild(lab);
+      window.addStopDetails(links, s, lang);
       body.appendChild(links);
       if (s.src && s.src.length) {
         const src = el("div", "notes");

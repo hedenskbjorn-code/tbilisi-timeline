@@ -1,0 +1,12 @@
+.links button.stop-details { font-weight:650; padding-block:5px; }
+body:has(dialog.stop-reader[open]) { overflow:hidden; }
+dialog.stop-reader { box-sizing:border-box; width:min(640px,94vw); max-height:86vh; max-height:86dvh; margin:auto; border:0; padding:0; border-radius:14px; background:var(--bg,#fff); color:var(--fg,#222); overflow:auto; overscroll-behavior:contain; font:16px/1.55 system-ui,sans-serif; overflow-wrap:anywhere; }
+.stop-reader::backdrop { background:rgb(13 21 30 / 55%); }
+.stop-reader header { position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; background:inherit; color:inherit; border-bottom:1px solid #8885; }
+.stop-reader h2 { font-size:1.1rem; line-height:1.35; margin:0; }
+.stop-reader header button { flex:none; width:44px; height:44px; font-size:26px; background:transparent; color:inherit; border:1px solid #8886; border-radius:50%; cursor:pointer; }
+.stop-reader section { padding:16px 20px 24px; }
+.stop-reader p { white-space:pre-line; margin:0 0 1em; }
+.stop-reader small { display:block; margin-bottom:12px; }
+.stop-reader h3 { font-size:1rem; margin:1em 0 .4em; }
+.stop-reader a { display:block; padding:4px 0; color:var(--link,#175fab); }

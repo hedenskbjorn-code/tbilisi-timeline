@@ -491,3 +491,26 @@ test("run route shows the sourced detail and photo credit for each stop in all l
     await page.ctx.close();
   }
 });
+
+test("route stops open a full description without leaving the current card", async () => {
+  for (const [pageName, file] of [["run", "run_trc2026"], ["entrances", "entrances"], ["lost", "lost_tours"], ["museums", "museum_tours"], ["mtskheta", "mtskheta_tour"]]) {
+    const source = JSON.parse(fs.readFileSync(path.join(DATA, file + ".json"), "utf8"));
+    const stops = source.sights || source.parts[0].stops;
+    const p = await openPage(browser, server.url + "/" + pageName + "/?lang=ru&nostats=1", {width:390, height:844});
+    try {
+      const buttons = p.locator(".stop-details");
+      await buttons.first().waitFor({timeout:12000});
+      assert.equal(await buttons.count(), stops.length);
+      const before = p.url();
+      await buttons.first().click();
+      const reader = p.getByRole("dialog", {name:stops[0].name.ru});
+      await reader.waitFor();
+      const first = pageName === "run" ? JSON.parse(fs.readFileSync(path.join(DATA, "run_details.json"), "utf8")).sights["1"] : stops[0];
+      assert.ok((await reader.textContent()).includes(first.desc.ru));
+      if (pageName === "run" || pageName === "entrances") await reader.locator(".stop-passport").waitFor({timeout:8000});
+      await reader.getByRole("button", {name:"Закрыть"}).click();
+      assert.equal(await reader.count(), 0);
+      assert.equal(p.url(), before);
+    } finally { await p.ctx.close(); }
+  }
+});
