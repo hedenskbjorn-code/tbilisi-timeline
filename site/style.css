@@ -555,6 +555,7 @@ input[type=range]:focus-visible { outline-offset:4px; }
   #powerBar .pb-item { text-decoration:underline dotted; text-underline-offset:2px; }
   #rcShow { left:max(8px, env(safe-area-inset-left)); bottom:calc(var(--tb) + 6px); }
   #tbYear { margin-right:0; }
+  body:has(.maplibregl-popup) #rcShow { display:none !important; }
   body:has(#side:not([hidden]), #filters:not([hidden]), #views:not([hidden])) #powerBar, body:has(#side:not([hidden]), #filters:not([hidden]), #views:not([hidden])) #rcShow { display:none !important; }
 }
 

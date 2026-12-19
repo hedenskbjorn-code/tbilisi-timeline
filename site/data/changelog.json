@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.11.3",
+  "date": "2026-12-19",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "На телефоне кнопка «Власть и мэр» больше не перекрывает открытую карточку объекта.",
+    "en": "The Rulers & mayor button no longer covers an open object card on phones.",
+    "ka": "გასწორდა შეცდომები."
+   }
+  ]
+ },
+ {
   "version": "1.11.2",
   "date": "2026-12-19",
   "items": [
