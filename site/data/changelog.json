@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.11.4",
+  "date": "2026-12-19",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "При сравнении карт значки и подписи религиозных объектов видны по обе стороны разделителя.",
+    "en": "Swipe now shows religious sites and their labels on both sides of the divider.",
+    "ka": "გასწორდა შეცდომები."
+   }
+  ]
+ },
+ {
   "version": "1.11.3",
   "date": "2026-12-19",
   "items": [

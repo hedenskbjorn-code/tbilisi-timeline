@@ -103,7 +103,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   // a read-only handle for the browser tests (tests/e2e): only with ?e2e=1 in the address
-  if (new URLSearchParams(location.search).has("e2e")) window.TT_E2E = { map, get year() { return year; }, get lang() { return lang; }, nearCandidates: (pt) => nearCandidates(pt).map((c) => c.key + "|" + c.label), get lastClick() { return lastClick; } };
+  if (new URLSearchParams(location.search).has("e2e")) window.TT_E2E = { map, get swipeMap() { return map2; }, get year() { return year; }, get lang() { return lang; }, nearCandidates: (pt) => nearCandidates(pt).map((c) => c.key + "|" + c.label), get lastClick() { return lastClick; } };
   map.once("load", () => { const n = document.getElementById("glnote"); if (n) n.remove(); });
   map.getCanvas().addEventListener("webglcontextlost", () => glNote("glFail", false));
   setTimeout(() => { if (!mapLoaded) glNote("glSlow", false); }, 25000);
@@ -223,8 +223,8 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   $("topoSel").addEventListener("input", () => { update(); });
 
-  // ---- swipe comparison: a second, non-interactive map with today's basemap only lies over the first one, clipped from the bar to the right edge
-  let map2 = null, swipeFrac = 0.5;
+  // ---- swipe comparison: a second, non-interactive map with today's basemap and the selected year's religious sites lies over the first one, clipped from the bar to the right edge
+  let map2 = null, swipeReady = false, swipeFrac = 0.5;
   function planOpacity() { return $("showSwipe").checked ? 1 : $("op").value / 100; }
   function syncMap2() { if (map2) map2.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }); }
   function layoutSwipe() {
@@ -252,6 +252,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if ($("showSwipe").checked && !map2) {
       map2 = new maplibregl.Map({ container: "map2", style: baseStyle, center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(),
                                   interactive: false, attributionControl: false, minZoom: 9, maxZoom: 19, fadeDuration: 0 });
+      map2.once("load", () => {
+        swipeReady = true;
+        updateReligious();
+      });
     }
     layoutSwipe();
     if (map2) { map2.resize(); syncMap2(); }
@@ -4665,24 +4669,26 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       relExtra = { ui: d.ui || {}, streets: d.streets || {} };
       for (const r of d.items) religious.push(r);
       searchIndex = null;
-      const src = map.getSource("rel");
-      if (src) src.setData({ type: "FeatureCollection", features: relFeats() });
-      buildRelLegend();
+      updateRelUi();
     }).catch((e) => { console.error("religious_osm", e && e.message); relOsmLoading = null; relOsmFailedAt = Date.now(); setTimeout(loadReligiousOsm, 3500); });
   }
-  function addReligious() {
-    if (!religious.length || map.getSource("rel")) return;
+  function addReligiousLayers(target) {
+    if (!religious.length || target.getSource("rel")) return;
     for (const [k, col] of Object.entries(REL_COLOR)) {
       const id = "rel-" + k;
-      if (!map.hasImage(id)) map.addImage(id, makeMapIcon(REL_SHAPE[k] || "cross", col), { pixelRatio: 2 });
+      if (!target.hasImage(id)) target.addImage(id, makeMapIcon(REL_SHAPE[k] || "cross", col), { pixelRatio: 2 });
     }
-    map.addSource("rel", { type: "geojson", data: { type: "FeatureCollection", features: relFeats() } });
-    map.addLayer({ id: "rel-pt", type: "symbol", source: "rel", layout: { visibility: "none",
+    target.addSource("rel", { type: "geojson", data: { type: "FeatureCollection", features: relFeats() } });
+    target.addLayer({ id: "rel-pt", type: "symbol", source: "rel", layout: { visibility: "none",
       "icon-image": ["concat", "rel-", ["get", "rel"]],
       "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.92, 17, 1.32],
       "icon-allow-overlap": true },
       paint: { "icon-opacity": ["case", ["get", "undated"], 0.55, 1] } });   // pale: the register gives no date
-    map.addLayer({ id: "rel-lb", type: "symbol", source: "rel", minzoom: 14.5, layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#222222", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
+    target.addLayer({ id: "rel-lb", type: "symbol", source: "rel", minzoom: 14.5, layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#222222", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
+  }
+  function addReligious() {
+    if (!religious.length || map.getSource("rel")) return;
+    addReligiousLayers(map);
     map.on("click", "rel-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], r = f && religious.find((x) => x.id === f.properties.id);
@@ -4726,18 +4732,29 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     buildRelLegend();
     if (!map.getLayer("rel-pt")) return;
     const on = $("showRel").checked;
+    setReligiousFilter(map, on);
+    if (swipeReady) {
+      const visible = on && $("showSwipe").checked;
+      if (visible && !map2.getSource("rel")) addReligiousLayers(map2);
+      if (map2.getLayer("rel-pt")) setReligiousFilter(map2, visible);
+    }
+  }
+  function setReligiousFilter(target, on) {
     const baseF = ["all", ["<=", ["get", "from"], year], [">", ["get", "to"], year]];
     const flt = relUndatedOk() ? baseF : ["all", ["!", ["get", "undated"]], baseF];
     for (const id of ["rel-pt", "rel-lb"]) {
-      map.moveLayer(id);                                              // to the top: above the topographic map and the points of the register (the layer of science and culture goes above this one)
-      map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-      map.setFilter(id, flt);
+      target.moveLayer(id);                                              // to the top: above the topographic map and the points of the register (the layer of science and culture goes above this one)
+      target.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      target.setFilter(id, flt);
     }
   }
   function updateRelUi() {
     buildRelLegend();
     const src = map && map.getSource && map.getSource("rel");
-    if (src) src.setData({ type: "FeatureCollection", features: relFeats() });
+    if (!src) return;
+    const data = { type: "FeatureCollection", features: relFeats() };
+    src.setData(data);
+    if (swipeReady) map2.getSource("rel")?.setData(data);
   }
   function popupRel(r, lngLat) {
     reopenPopup = () => popupRel(r, lngLat);

@@ -308,3 +308,41 @@ test("mobile (390x844) Simple mode starts with #powerBar collapsed to #rcShow an
   assert.deepEqual(realErrors(page), []);
   await page.ctx.close();
 });
+
+test("Swipe keeps Religion on both maps as the divider and year change", async () => {
+  for (const width of [390, 1280]) {
+    const page = await openPage(browser, server.url + "/?e2e=1&mode=simple&base=off&nostats=1&lang=en#1913", { width, height: 844 });
+    try {
+      await waitReady(page);
+      await page.evaluate(() => {
+        window.TT_E2E.map.jumpTo({ center: [44.807, 41.691], zoom: 15 });
+      });
+      await page.click("#sbSwipe", { timeout: 5000 });
+      await page.waitForFunction(() => {
+        const m = window.TT_E2E.map;
+        return m.getLayer("rel-pt") && m.queryRenderedFeatures({ layers: ["rel-pt"] }).length;
+      }, null, { timeout: 15000 });
+      await page.locator("#swipebar").press("ArrowLeft");
+      await page.waitForFunction(() => {
+        const m = window.TT_E2E.swipeMap;
+        if (!m?.getLayer("rel-pt")) return false;
+        const x = document.getElementById("swipebar").getBoundingClientRect().right;
+        const area = [[x, 100], [innerWidth, innerHeight - 170]];
+        return x < innerWidth / 2 && ["rel-pt", "rel-lb"].every(id => m.queryRenderedFeatures(area, { layers: [id] }).length);
+      }, null, { timeout: 15000 });
+      for (const year of [1913, 1887]) {
+        await page.evaluate(y => { location.hash = "#" + y; }, year);
+        await page.waitForFunction(y => window.TT_E2E.year === y, year, { timeout: 5000 });
+        const states = await page.evaluate(() => {
+          const { map, swipeMap } = window.TT_E2E;
+          return [map, swipeMap].map(m => ["rel-pt", "rel-lb"].map(id => [m.getLayoutProperty(id, "visibility"), m.getFilter(id)]));
+        });
+        assert.deepEqual(states[1], states[0]);
+        assert.equal(states[1][1][0], "visible");
+      }
+      await page.click("#sbRel");
+      assert.equal(await page.evaluate(() => window.TT_E2E.swipeMap.getLayoutProperty("rel-pt", "visibility")), "none");
+      assert.deepEqual(realErrors(page), []);
+    } finally { await page.ctx.close(); }
+  }
+});
