@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.11.5",
+  "date": "2026-12-19",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "В режиме сравнения карт выбранные тематические слои видны по обе стороны разделителя. Нажатие справа больше не открывает карточки скрытых объектов.",
+    "en": "Swipe shows selected thematic layers on both sides of the divider. Tapping the right side no longer opens cards for hidden objects.",
+    "ka": "გასწორდა შეცდომები."
+   }
+  ]
+ },
+ {
   "version": "1.11.4",
   "date": "2026-12-19",
   "items": [

@@ -332,7 +332,7 @@ test("Swipe keeps Religion on both maps as the divider and year change", async (
       }, null, { timeout: 15000 });
       for (const year of [1913, 1887]) {
         await page.evaluate(y => { location.hash = "#" + y; }, year);
-        await page.waitForFunction(y => window.TT_E2E.year === y, year, { timeout: 5000 });
+        await page.waitForFunction(y => window.TT_E2E.year === y && JSON.stringify(window.TT_E2E.swipeMap.getFilter("rel-pt")).includes(String(y)), year, { timeout: 5000 });
         const states = await page.evaluate(() => {
           const { map, swipeMap } = window.TT_E2E;
           return [map, swipeMap].map(m => ["rel-pt", "rel-lb"].map(id => [m.getLayoutProperty(id, "visibility"), m.getFilter(id)]));
@@ -341,8 +341,56 @@ test("Swipe keeps Religion on both maps as the divider and year change", async (
         assert.equal(states[1][1][0], "visible");
       }
       await page.click("#sbRel");
-      assert.equal(await page.evaluate(() => window.TT_E2E.swipeMap.getLayoutProperty("rel-pt", "visibility")), "none");
+      await page.waitForFunction(() => window.TT_E2E.swipeMap.getLayoutProperty("rel-pt", "visibility") === "none", null, { timeout: 5000 });
       assert.deepEqual(realErrors(page), []);
     } finally { await page.ctx.close(); }
   }
+});
+
+test("Swipe mirrors thematic layers, keeps plans on the left and picks only visible plaques", async () => {
+  const page = await openPage(browser, server.url + "/?e2e=1&base=off&nostats=1&lang=en&mode=expert#1913", { width: 1280, height: 844 });
+  try {
+    await waitReady(page);
+    await page.evaluate(() => {
+      const enable = id => { const box = document.getElementById(id); if (!box.checked) box.click(); };
+      for (const id of ["showPlan", "showBnd", "showLost", "showSci", "showEdu", "showMus", "showTrTram", "showSwipe"]) enable(id);
+      window.TT_E2E.map.jumpTo({ center: [44.804, 41.694], zoom: 16 });
+    });
+    await page.locator("#swipebar").press("Home");
+    await page.waitForFunction(() => window.TT_E2E.swipeMap?.getLayer("urban-fill"), null, { timeout: 15000 });
+    const sides = await page.evaluate(() => {
+      const { map, swipeMap } = window.TT_E2E;
+      return [map, swipeMap].map(m => m.getStyle().layers.map(l => l.id));
+    });
+    assert.ok(sides[0].some(id => id.startsWith("plan-")));
+    assert.deepEqual(sides[1], sides[0].filter(id => !id.startsWith("plan-") && id !== "topo"));
+    for (const id of ["mon", "urban-fill", "lost-dot", "sci-pt", "edu-pt", "mus-pt", "tr-line"]) assert.ok(sides[1].includes(id), id);
+
+    // Enable a lazy layer after the second map is already running.
+    await page.evaluate(() => {
+      for (const id of ["showPlq", "showPlqUndated"]) {
+        const box = document.getElementById(id);
+        if (!box.checked) box.click();
+      }
+    });
+    const point = await page.waitForFunction(() => {
+      const m = window.TT_E2E.swipeMap;
+      if (!m.getLayer("plq-pt")) return false;
+      for (const f of m.queryRenderedFeatures([[450, 170], [1090, 600]], { layers: ["plq-pt"] })) {
+        const { x, y } = m.project(f.geometry.coordinates);
+        if (document.elementFromPoint(x, y)?.matches("#map canvas")) return { x, y };
+      }
+      return false;
+    }, null, { timeout: 15000 });
+    const { x, y } = await point.jsonValue();
+    await page.mouse.click(x, y);
+    await page.waitForFunction(() => new URLSearchParams(location.search).get("o")?.startsWith("pq:"), null, { timeout: 5000 });
+    await page.locator(".maplibregl-popup-close-button").click();
+    // Simulate a missing right-hand marker while its counterpart is still on the left.
+    await page.evaluate(() => window.TT_E2E.swipeMap.setLayoutProperty("plq-pt", "visibility", "none"));
+    await page.waitForFunction(() => !window.TT_E2E.swipeMap.queryRenderedFeatures({ layers: ["plq-pt"] }).length);
+    await page.mouse.click(x, y);
+    assert.ok(!await page.evaluate(() => new URLSearchParams(location.search).get("o")?.startsWith("pq:")));
+    assert.deepEqual(realErrors(page), []);
+  } finally { await page.ctx.close(); }
 });

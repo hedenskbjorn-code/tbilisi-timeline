@@ -223,10 +223,78 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   $("topoSel").addEventListener("input", () => { update(); });
 
-  // ---- swipe comparison: a second, non-interactive map with today's basemap and the selected year's religious sites lies over the first one, clipped from the bar to the right edge
+  // ---- swipe comparison: a second, non-interactive map with today's basemap and the same thematic layers lies over the first one, clipped from the bar to the right edge
   let map2 = null, swipeReady = false, swipeFrac = 0.5;
   function planOpacity() { return $("showSwipe").checked ? 1 : $("op").value / 100; }
-  function syncMap2() { if (map2) map2.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }); }
+  // Only project overlays belong on both maps. Leave the two basemaps independent,
+  // including the historical plan and topo tiles on the left.
+  let baseSources = new Set();
+  const changedSources = new Set();
+  let swipeLayers = new Map();
+  function setOverlayData(source, data) {
+    source.setData(data);
+    if (map2) {
+      changedSources.add(source.id);
+      queueSwipeSync();
+    }
+  }
+  function syncSwipeLayers() {
+    if (!swipeReady || !$("showSwipe").checked) return;
+    const { sources, layers } = map.getStyle();
+    const overlays = layers.filter(l => !baseSources.has(l.source) &&
+      (sources[l.source]?.type === "geojson" || l.source === "density"));
+    const next = new Map(overlays.map(l => [l.id, l]));
+    for (const id of swipeLayers.keys()) if (!next.has(id)) map2.removeLayer(id);
+    const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    for (const layer of overlays) {
+      const { id, source } = layer, prev = swipeLayers.get(id);
+      if (!map2.getSource(source)) map2.addSource(source, sources[source]);
+      else if (changedSources.has(source)) map2.getSource(source).setData(sources[source].data);
+      changedSources.delete(source);
+      if (!prev) {
+        map2.addLayer(layer);
+        continue;
+      }
+      if (!same(prev.filter, layer.filter)) map2.setFilter(id, layer.filter || null);
+      for (const group of ["layout", "paint"]) {
+        const set = group === "layout" ? "setLayoutProperty" : "setPaintProperty";
+        for (const key of new Set([...Object.keys(prev[group] || {}), ...Object.keys(layer[group] || {})])) {
+          const value = layer[group]?.[key];
+          if (!same(prev[group]?.[key], value)) map2[set](id, key, value ?? null);
+        }
+      }
+    }
+    if (!same([...swipeLayers.keys()], [...next.keys()])) {
+      for (const id of next.keys()) map2.moveLayer(id);
+    }
+    swipeLayers = next;
+  }
+  let swipeQueued = false;
+  function queueSwipeSync() {
+    if (swipeQueued || !swipeReady || !$("showSwipe").checked) return;
+    swipeQueued = true;
+    queueMicrotask(() => { swipeQueued = false; syncSwipeLayers(); });
+  }
+  map.on("styledata", queueSwipeSync);
+
+  // The second canvas passes pointer events through. Hit-test the side actually shown.
+  function mapAt(point) {
+    const right = map2 && $("showSwipe").checked && point.x >= Math.round($("map").clientWidth * swipeFrac);
+    return right ? (swipeReady ? map2 : null) : map;
+  }
+  function visibleFeatures(point, area, layers) {
+    const target = mapAt(point);
+    if (!target) return [];
+    const ids = layers.filter(id => target.getLayer(id));
+    return ids.length ? target.queryRenderedFeatures(area, { layers: ids }) : [];
+  }
+  function onLayerClick(id, handle) {
+    map.on("click", e => {
+      const features = visibleFeatures(e.point, e.point, [id]);
+      if (features.length) handle({ ...e, features });
+    });
+  }
+  function syncMap2() { if (map2 && $("showSwipe").checked) map2.jumpTo({ center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() }); }
   function layoutSwipe() {
     const on = $("showSwipe").checked;
     $("map2").style.display = on ? "block" : "none";
@@ -252,13 +320,17 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if ($("showSwipe").checked && !map2) {
       map2 = new maplibregl.Map({ container: "map2", style: baseStyle, center: map.getCenter(), zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch(),
                                   interactive: false, attributionControl: false, minZoom: 9, maxZoom: 19, fadeDuration: 0 });
+      map2.on("styleimagemissing", ({ id }) => {
+        const icon = map.getImage(id);
+        if (icon && !map2.hasImage(id)) map2.addImage(id, icon.data, { pixelRatio: icon.pixelRatio, sdf: icon.sdf });
+      });
       map2.once("load", () => {
         swipeReady = true;
-        updateReligious();
+        syncSwipeLayers();
       });
     }
     layoutSwipe();
-    if (map2) { map2.resize(); syncMap2(); }
+    if (map2) { map2.resize(); syncMap2(); queueSwipeSync(); }
     for (const p of plans) if (map.getLayer("plan-" + p.id)) map.setPaintProperty("plan-" + p.id, "raster-opacity", planOpacity());
   }
   map.on("move", syncMap2);
@@ -749,7 +821,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function updateC94Ui() {
     if (!c94 || !map.getSource("c94")) return;
     for (const f of c94.features) f.properties.short = (f.properties.name[lang] || f.properties.name.en).split(":")[0];
-    map.getSource("c94").setData(c94);
+    setOverlayData(map.getSource("c94"), c94);
   }
   function addC94() {
     if (!c94 || map.getSource("c94")) return;
@@ -757,7 +829,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     map.addLayer({ id: "c94-pt", type: "circle", source: "c94", layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 5, 17, 10], "circle-color": "#0b7285", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
     map.addLayer({ id: "c94-lb", type: "symbol", source: "c94", minzoom: 14.5, layout: { visibility: "none", "text-field": ["get", "short"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#0b4a56", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
     updateC94Ui();
-    map.on("click", "c94-pt", (e) => { if (!claimClick(e)) return; if (e.features && e.features[0]) popupC94(e.features[0].properties, e.lngLat); });
+    onLayerClick("c94-pt", (e) => { if (!claimClick(e)) return; if (e.features && e.features[0]) popupC94(e.features[0].properties, e.lngLat); });
     map.on("mouseenter", "c94-pt", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "c94-pt", () => { map.getCanvas().style.cursor = ""; });
     updateC94();
@@ -864,7 +936,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         if (g && iv) feats.push({ type: "Feature", geometry: g, properties: { t: pickName(iv[2]), k: stNames.indexOf(st) } });
       }
     }
-    src.setData({ type: "FeatureCollection", features: feats });
+    setOverlayData(src, { type: "FeatureCollection", features: feats });
   }
   // the road-name labels of the basemap lie under the old plan; they can be lifted above it (below the object dots)
   const ROAD_LABELS = ["highway-name-path", "highway-name-minor", "highway-name-major"];
@@ -892,7 +964,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     map.addLayer({ id: "stl-pt", type: "symbol", source: "stlabels", filter: ["==", ["geometry-type"], "Point"],
                    layout: { "text-field": ["get", "t"], "text-font": ["Noto Sans Bold"], "text-size": 15, "text-anchor": "center", "text-allow-overlap": true, "text-ignore-placement": true }, paint });
     for (const id of ["stl-line", "stl-pt"]) {                    // a click on the name of a street opens the card of the street
-      map.on("click", id, (e) => { if (!claimClick(e)) return; const f = e.features && e.features[0]; if (f && stNames[f.properties.k]) showStreetCard(stNames[f.properties.k]); });
+      onLayerClick(id, (e) => { if (!claimClick(e)) return; const f = e.features && e.features[0]; if (f && stNames[f.properties.k]) showStreetCard(stNames[f.properties.k]); });
       map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
     }
@@ -2313,7 +2385,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   const NEAR_PX = 14;
   function nearCandidates(pt) {
     const box = [[pt.x - NEAR_PX, pt.y - NEAR_PX], [pt.x + NEAR_PX, pt.y + NEAR_PX]], out = [], seen = new Set();
-    const q = (layer) => (map.getLayer(layer) && map.getLayoutProperty(layer, "visibility") !== "none") ? map.queryRenderedFeatures(box, { layers: [layer] }) : [];
+    const q = (layer) => (map.getLayer(layer) && map.getLayoutProperty(layer, "visibility") !== "none") ? visibleFeatures(pt, box, [layer]) : [];
     const add = (key, label, open) => { if (key && label && !seen.has(key)) { seen.add(key); out.push({ key, label, open }); } };
     for (const f of [...q("mon"), ...q("mon-ico")]) { const p = f.properties; let nm = p.name || ""; try { if (window.GeoTr) nm = window.GeoTr.nameInfo(p.name, lang, p.wp).text || nm; } catch (er) {} add(String(p.id), nm, (ll) => popup(p, ll)); }
     for (const f of q("rel-pt")) { const r = religious.find((x) => x.id === f.properties.id); if (r) add("rl:" + r.id, relTitle(r), (ll) => popupRel(r, ll)); }
@@ -2426,6 +2498,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const pop = new maplibregl.Popup({ maxWidth, focusAfterOpen: false }).setLngLat(lngLat).setDOMContent(el).addTo(map);
     const bs = makeBackSearchBtn(() => pop.remove());
     if (bs) el.insertBefore(bs, el.firstChild);
+    pop.getElement().style.zIndex = "3"; // keep the card above both canvases and the divider
     addCatalogLinks(pop, el);
     addNearby(pop, el, lngLat);
     openPop = pop;
@@ -2698,6 +2771,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   map.on("styledata", hideModernBasemap);
   map.on("load", async () => {
     mapLoaded = true;
+    baseSources = new Set(Object.keys(map.getStyle().sources));
     hideModernBasemap();
     if (baseOffline && !document.getElementById("basenote")) {
       const n = document.createElement("div");
@@ -2737,7 +2811,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       setMonuments(m);
       searchIndex = null;
       const src = map.getSource("mon");
-      if (src) src.setData(monuments);
+      if (src) setOverlayData(src, monuments);
       update();
       if (!$("search").hidden) renderSearch();
       const oid = new URLSearchParams(location.search).get("o");
@@ -2765,9 +2839,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
                    paint: { "fill-color": "#7db0ea", "fill-opacity": 0.85, "fill-outline-color": "#3b78bd" } });
     const POINT_LAYERS = ["mon", "mon-ico", "rel-pt", "sci-pt", "edu-pt", "mus-pt", "c94-pt", "lost-dot", "settle-dot", "mod-pt", "mon-pt", "plq-pt", "places-pt", "battle-pt", "mt-pt"];
     for (const id of ["res-cover", "lake54-fill"]) {
-      map.on("click", id, (e) => {
+      onLayerClick(id, (e) => {
         const exact = POINT_LAYERS.filter((lid) => map.getLayer(lid));
-        if (exact.length && map.queryRenderedFeatures(e.point, { layers: exact }).length) return;
+        if (exact.length && visibleFeatures(e.point, e.point, exact).length) return;
         if (!claimClick(e)) return;
         if (e.features && e.features[0]) waterPopup(e.features[0].properties, e.lngLat);
       });
@@ -2804,10 +2878,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       map.on("click", (e) => {
         if (e.originalEvent && e.originalEvent._ttHit) return;
         const near = (r) => [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
-        const hits = map.queryRenderedFeatures(near(5), { layers: ["tr-line", "tr-pt", "tr-funic", "tr-cable"].filter((id) => map.getLayer(id)) });
+        const hits = visibleFeatures(e.point, near(5), ["tr-line", "tr-pt", "tr-funic", "tr-cable"].filter((id) => map.getLayer(id)));
         if (!hits.length) return;
         const exact = POINT_LAYERS.filter((id) => map.getLayer(id));
-        if (exact.length && map.queryRenderedFeatures(e.point, { layers: exact }).length) return;      // a point object right under the click has its own card
+        if (exact.length && visibleFeatures(e.point, e.point, exact).length) return;      // a point object right under the click has its own card
         if (!claimClick(e)) return;
         const rank = (f) => { const i = TR_PRIO.indexOf(f.properties.kind); return i < 0 ? 99 : i; };
         hits.sort((x, y) => rank(x) - rank(y));
@@ -2858,7 +2932,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     map.addLayer({ id: "settle-label", type: "symbol", source: "settle",
                    layout: { "text-field": ["get", "name_" + lang], "text-font": ["Noto Sans Regular"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
                    paint: { "text-color": "#222222", "text-halo-color": "#ffffffdd", "text-halo-width": 1.4 } });
-    map.on("click", "settle-dot", (e) => { if (!claimClick(e)) return; if (e.features && e.features[0]) settlePopup(e.features[0].properties, e.lngLat); });
+    onLayerClick("settle-dot", (e) => { if (!claimClick(e)) return; if (e.features && e.features[0]) settlePopup(e.features[0].properties, e.lngLat); });
     map.on("mouseenter", "settle-dot", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "settle-dot", () => { map.getCanvas().style.cursor = ""; });
     let lost = { type: "FeatureCollection", features: [] };
@@ -2870,7 +2944,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     map.addLayer({ id: "lost-dot", type: "symbol", source: "lost",
                    layout: { "icon-image": "lost-stand", "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.85, 15, 1.15, 18, 1.4], "icon-allow-overlap": true },
                    paint: { "icon-opacity": 0.9 } });
-    map.on("click", "lost-dot", (e) => { if (!claimClick(e)) return; if (e.features && e.features[0]) lostPopup(e.features[0].properties, e.lngLat); });
+    onLayerClick("lost-dot", (e) => { if (!claimClick(e)) return; if (e.features && e.features[0]) lostPopup(e.features[0].properties, e.lngLat); });
     map.on("mouseenter", "lost-dot", () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", "lost-dot", () => { map.getCanvas().style.cursor = ""; });
     map.addSource("urban", { type: "geojson", data: urban });
@@ -2942,10 +3016,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
         return;
       }
       const own = ["mod-pt", "places-pt", "mon-pt", "plq-pt", "edu-pt", "sci-pt", "mus-pt", "rel-pt", "battle-pt", "mt-pt"].filter((id) => map.getLayer(id) && map.getLayoutProperty(id, "visibility") === "visible");
-      if (own.length && map.queryRenderedFeatures(e.point, { layers: own }).length) return;      // a point of a layer that is switched on (modernism, local names, monuments, plaques) under the click has its own card (two cards at one place are not opened)
+      if (own.length && visibleFeatures(e.point, e.point, own).length) return;      // a point of a layer that is switched on (modernism, local names, monuments, plaques) under the click has its own card (two cards at one place are not opened)
       if (!claimClick(e)) return;
       const box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
-      const raw = map.queryRenderedFeatures(box, { layers: ["mon", "mon-ico"].filter((id) => map.getLayer(id)) });
+      const raw = visibleFeatures(e.point, box, ["mon", "mon-ico"].filter((id) => map.getLayer(id)));
       const seen = new Set(), hits = [];
       for (const f of (raw.length ? raw : (e.features || []))) {
         const pr = f.properties;
@@ -2974,7 +3048,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       renderMonPick();
     };
     for (const lid of ["mon", "mon-ico"]) {
-      map.on("click", lid, onMonClick);
+      onLayerClick(lid, onMonClick);
       map.on("mouseenter", lid, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", lid, () => { map.getCanvas().style.cursor = ""; });
     }
@@ -3728,7 +3802,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       paint: { "icon-opacity": 1 } });
     map.addLayer({ id: "sci-lb", type: "symbol", source: "sci", minzoom: 14.5, layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true },
       paint: { "text-color": ["match", ["get", "kind"], "science", "#0b3d91", "comm", "#a63603", "#495057"], "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", "sci-pt", (e) => {
+    onLayerClick("sci-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], c = f && science.find((x) => x.id === f.properties.id);
       if (c) popupSci(c, e.lngLat);
@@ -3759,7 +3833,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       syncLegend("showSci", "sciLegend");
     }
     const src = map && map.getSource && map.getSource("sci");
-    if (src) src.setData({ type: "FeatureCollection", features: sciFeats() });
+    if (src) setOverlayData(src, { type: "FeatureCollection", features: sciFeats() });
   }
   function popupSci(c, lngLat) {
     reopenPopup = () => popupSci(c, lngLat);
@@ -3814,7 +3888,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       paint: { "icon-opacity": ["case", ["==", ["get", "undated"], true], 0.5, 1] } });
     map.addLayer({ id: "edu-lb", type: "symbol", source: "edu", minzoom: 15, layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true },
       paint: { "text-color": "#5f3dc4", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", "edu-pt", (e) => {
+    onLayerClick("edu-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], c = f && education.find((x) => x.id === f.properties.id);
       if (c) popupEdu(c, e.lngLat);
@@ -3841,7 +3915,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       syncLegend("showEdu", "eduLegend");
     }
     const src = map && map.getSource && map.getSource("edu");
-    if (src) src.setData({ type: "FeatureCollection", features: eduFeats() });
+    if (src) setOverlayData(src, { type: "FeatureCollection", features: eduFeats() });
   }
   function popupEdu(c, lngLat) {
     reopenPopup = () => popupEdu(c, lngLat);
@@ -4040,7 +4114,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       paint: { "icon-opacity": ["case", ["==", ["get", "undated"], true], 0.5, 1] } });
     map.addLayer({ id: "mus-lb", type: "symbol", source: "mus", minzoom: 14, layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true },
       paint: { "text-color": "#0b7285", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", "mus-pt", (e) => {
+    onLayerClick("mus-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], c = f && museums.find((x) => x.id === f.properties.id);
       if (c) popupMus(c, e.lngLat);
@@ -4069,7 +4143,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       syncLegend("showMus", "musLegend");
     }
     const src = map && map.getSource && map.getSource("mus");
-    if (src) src.setData({ type: "FeatureCollection", features: musFeats() });
+    if (src) setOverlayData(src, { type: "FeatureCollection", features: musFeats() });
   }
   const battleMapFeats = () => histEvents.map((ev, idx) => ({ ev, idx })).filter(({ ev }) => (ev.cat === "battle" || ev.cat === "invasion") && ev.place)
     .map(({ ev, idx }) => ({
@@ -4107,7 +4181,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     map.addLayer({ id: "battle-lb", type: "symbol", source: "battle-map", minzoom: 13.5,
       layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true },
       paint: { "text-color": "#a61e4d", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", "battle-pt", (e) => {
+    onLayerClick("battle-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], ev = f && histEvents[f.properties.idx];
       if (ev) showHistEvent(ev);
@@ -4127,7 +4201,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function updateBattleMapUi() {
     const src = map && map.getSource && map.getSource("battle-map");
-    if (src) src.setData({ type: "FeatureCollection", features: battleMapFeats() });
+    if (src) setOverlayData(src, { type: "FeatureCollection", features: battleMapFeats() });
   }
   function popupMus(c, lngLat) {
     reopenPopup = () => popupMus(c, lngLat);
@@ -4236,7 +4310,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     map.addLayer({ id: "mt-lb", type: "symbol", source: "mtskheta", minzoom: 13,
       layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true },
       paint: { "text-color": "#9a3412", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", "mt-pt", (e) => {
+    onLayerClick("mt-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], c = f && mtskhetaById && mtskhetaById.get(f.properties.id);
       if (c) popupMtskheta(c, e.lngLat);
@@ -4255,7 +4329,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const flt = ["<=", ["get", "from"], year];
     map.setFilter("mt-pt", flt); map.setFilter("mt-lb", flt);
     const src = map.getSource("mtskheta");
-    if (src && mtskhetaById) src.setData({ type: "FeatureCollection", features: mtFeats() });
+    if (src && mtskhetaById) setOverlayData(src, { type: "FeatureCollection", features: mtFeats() });
   }
   function popupMtskheta(c, lngLat) {
     reopenPopup = () => popupMtskheta(c, lngLat);
@@ -4312,7 +4386,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       "icon-allow-overlap": true } });
     map.addLayer({ id: "places-lb", type: "symbol", source: "places", minzoom: 13, layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true },
       paint: { "text-color": "#7a1f45", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", "places-pt", (e) => {
+    onLayerClick("places-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], c = f && places.items.find((x) => x.id === f.properties.id);
       if (c) popupPlace(c, e.lngLat);
@@ -4349,7 +4423,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       syncLegend("showPlaces", "placesLegend");
     }
     const src = map && map.getSource && map.getSource("places");
-    if (src && places) src.setData({ type: "FeatureCollection", features: placeFeats() });
+    if (src && places) setOverlayData(src, { type: "FeatureCollection", features: placeFeats() });
   }
   // the folk (slang) names of a place or of a building (c.f): the name in the languages that exist, what it means (own text of the answer with quotes), the pages
   const hostLabel = (u, l) => { const h = new URL(u).hostname; return /wikipedia[.]org$/.test(h) ? "Wikipedia (" + (l || h.split(".")[0]) + ")" : h.replace(/^www[.]/, ""); };
@@ -4464,10 +4538,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       "icon-allow-overlap": true },
       paint: { "icon-opacity": ["case", ["get", "undated"], 0.55, 1] } });
     map.addLayer({ id: key + "-lb", type: "symbol", source: key + "s", minzoom: 16, filter: mpYearFilter(key), layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#212529", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
-    map.on("click", key + "-pt", (e) => {
+    onLayerClick(key + "-pt", (e) => {
       if (!claimClick(e)) return;
       const box = [[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]];
-      const raw = map.queryRenderedFeatures(box, { layers: [key + "-pt"] });
+      const raw = visibleFeatures(e.point, box, [key + "-pt"]);
       const seen = new Set(), hits = [];
       for (const f of (raw.length ? raw : (e.features || []))) {
         const id = f.properties && f.properties.id;
@@ -4498,9 +4572,9 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       }
     });
     if (clustered) {
-      map.on("click", key + "-cl", (e) => {
-        const f = map.queryRenderedFeatures(e.point, { layers: [key + "-cl"] })[0];
-        map.getSource(key + "s").getClusterExpansionZoom(f.properties.cluster_id).then((z) => map.easeTo({ center: f.geometry.coordinates, zoom: z + 0.5 }));
+      onLayerClick(key + "-cl", (e) => {
+        const f = e.features[0];
+        mapAt(e.point).getSource(key + "s").getClusterExpansionZoom(f.properties.cluster_id).then((z) => map.easeTo({ center: f.geometry.coordinates, zoom: z + 0.5 }));
       });
     }
     for (const l of (clustered ? [key + "-pt", key + "-cl"] : [key + "-pt"])) { map.on("mouseenter", l, () => { map.getCanvas().style.cursor = "pointer"; }); map.on("mouseleave", l, () => { map.getCanvas().style.cursor = ""; }); }
@@ -4520,7 +4594,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       map.setFilter(key + "-pt", flt);
       map.setFilter(key + "-lb", flt);
       if (key === "mod") {
-        if (m.langSig !== lang) { m.langSig = lang; map.getSource(key + "s").setData({ type: "FeatureCollection", features: mpFeats(key, true) }); }
+        if (m.langSig !== lang) { m.langSig = lang; setOverlayData(map.getSource(key + "s"), { type: "FeatureCollection", features: mpFeats(key, true) }); }
       } else {
         const curSig = () => [year, m.sub ? $(m.sub).checked : "", lang].join("|");
         if (m.sig !== curSig()) {
@@ -4528,7 +4602,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
             const s = curSig();
             if (m.sig === s || !map.getSource(key + "s")) return;
             m.sig = s;
-            map.getSource(key + "s").setData({ type: "FeatureCollection", features: mpFeats(key) });
+            setOverlayData(map.getSource(key + "s"), { type: "FeatureCollection", features: mpFeats(key) });
           };
           if (sliding) m.timer = setTimeout(applyData, 160);
           else applyData();
@@ -4689,7 +4763,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function addReligious() {
     if (!religious.length || map.getSource("rel")) return;
     addReligiousLayers(map);
-    map.on("click", "rel-pt", (e) => {
+    onLayerClick("rel-pt", (e) => {
       if (!claimClick(e)) return;
       const f = e.features && e.features[0], r = f && religious.find((x) => x.id === f.properties.id);
       if (r) popupRel(r, e.lngLat);
@@ -4733,11 +4807,6 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (!map.getLayer("rel-pt")) return;
     const on = $("showRel").checked;
     setReligiousFilter(map, on);
-    if (swipeReady) {
-      const visible = on && $("showSwipe").checked;
-      if (visible && !map2.getSource("rel")) addReligiousLayers(map2);
-      if (map2.getLayer("rel-pt")) setReligiousFilter(map2, visible);
-    }
   }
   function setReligiousFilter(target, on) {
     const baseF = ["all", ["<=", ["get", "from"], year], [">", ["get", "to"], year]];
@@ -4753,8 +4822,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const src = map && map.getSource && map.getSource("rel");
     if (!src) return;
     const data = { type: "FeatureCollection", features: relFeats() };
-    src.setData(data);
-    if (swipeReady) map2.getSource("rel")?.setData(data);
+    setOverlayData(src, data);
   }
   function popupRel(r, lngLat) {
     reopenPopup = () => popupRel(r, lngLat);
