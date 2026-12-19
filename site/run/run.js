@@ -19,7 +19,7 @@
       intro: (r, n) => `Маршрут пробежки Tbilisi Running Club: <b>${num(r.length_km)} км</b>, высоты ${r.ele_min}–${r.ele_max} м, <b>${n}</b> достопримечательностей по порядку вдоль трассы. В список входят объекты не дальше 150 м от трассы; расстояние считается от точки объекта до линии трассы и не означает, что объект виден с неё. Описания взяты из вводных абзацев статей Википедии (ссылка и лицензия под каждым описанием); для объектов без статьи это короткие справки по данным реестра культурного наследия, с пометкой источника.`,
       km: (v) => `${num(v)} км от старта`, dist: (d) => `${d} м от трассы`, reg: (date, approximate = true) => `дата по реестру${approximate ? " ≈" : ":"} ${date}`, noDesc: "Описание пока не добавлено.", textFrom: "Текст:", textReg: "Источник: реестр культурного наследия Грузии (данные этого сайта) и другие данные сайта; указанные в карточке статьи Википедии.", textAd: "Текст: пересказ по статье", textTr: (f) => ({ ru: "Текст: перевод с русского,", en: "Текст: перевод с английского,", ka: "Текст: перевод с грузинского," })[f], wiki: "Википедия", onMap: "Показать на карте", sources: "Источники",
       factYear: "Время", factArch: "Автор проекта", factType: "Тип и стиль", factAddr: "Адрес", notes: "Примечание", start: "Старт и финиш",
-      credits: ["Карта: © участники OpenStreetMap, данные OpenFreeMap и OpenMapTiles. Геометрия трассы: трек маршрута «TRC City Run» (GPX клуба; сохранена только линия).", "Фото: Wikimedia Commons, автор и лицензия указаны на каждом снимке (ссылка ведёт на страницу файла). Тексты описаний: вводные абзацы статей Википедии (CC BY-SA 4.0), ссылка на статью под каждым описанием. Логотип: Tbilisi Running Club. Сайт любительский, некоммерческий и не является официальным."],
+      credits: ["Карта: © участники OpenStreetMap, данные OpenFreeMap и OpenMapTiles. Геометрия трассы: трек маршрута «TRC City Run» (GPX клуба; сохранена только линия).", "Фото: Wikimedia Commons, автор и лицензия указаны на каждом снимке (ссылка ведёт на страницу файла). В карточках даны ссылки на источники описаний и снимки из реестра. Фрагменты Википедии доступны по лицензии CC BY-SA 4.0. Логотип: Tbilisi Running Club. Сайт любительский, некоммерческий и не является официальным."],
       imgAlt: (n) => `Фото: ${n}`, license: "лицензия", ogLine: (r, n) => `что увидеть по пути · ${num(r.length_km)} км · ${n} объектов`,
     },
     en: {
@@ -28,7 +28,7 @@
       intro: (r, n) => `The route of a run of the Tbilisi Running Club: <b>${num(r.length_km)} km</b>, elevation ${r.ele_min}-${r.ele_max} m, <b>${n}</b> sights in order along the track. The list holds the objects within 150 m of the track; the distance is from the point of the object to the line of the track and does not mean that the object can be seen from it. The descriptions are taken from the introductions of the Wikipedia articles (the link and the licence are under each description); for an object without an article it is a short note from the data of the heritage register, with the source named.`,
       km: (v) => `${num(v)} km from the start`, dist: (d) => `${d} m from the track`, reg: (date, approximate = true) => `date in the register${approximate ? " ≈" : ":"} ${date}`, noDesc: "No description yet.", textFrom: "Text:", textReg: "Source: the heritage register of Georgia (data of this site) and other data of the site; the Wikipedia articles named in the card.", textAd: "Text: a retelling of the article", textTr: (f) => ({ ru: "Text: translated from Russian,", en: "Text: translated from English,", ka: "Text: translated from Georgian," })[f], wiki: "Wikipedia", onMap: "Show on the map", sources: "Sources",
       factYear: "Time", factArch: "Architect / author", factType: "Type and style", factAddr: "Address", notes: "Note", start: "Start and finish",
-      credits: ["Map: © OpenStreetMap contributors, data of OpenFreeMap and OpenMapTiles. Geometry of the track: the track of the \"TRC City Run\" route (the club's GPX; only the line is kept).", "Photos: Wikimedia Commons, the author and the licence are given on each photo (the link leads to the page of the file). Texts of the descriptions: the introductions of the Wikipedia articles (CC BY-SA 4.0), the link to the article is under each description. Logo: Tbilisi Running Club. This is a hobby, non-commercial site and it is not official."],
+      credits: ["Map: © OpenStreetMap contributors, data of OpenFreeMap and OpenMapTiles. Geometry of the track: the track of the \"TRC City Run\" route (the club's GPX; only the line is kept).", "Photos: Wikimedia Commons, the author and the licence are given on each photo (the link leads to the page of the file). Cards link to the sources of the descriptions and to registry photographs. Wikipedia excerpts are licensed under CC BY-SA 4.0. Logo: Tbilisi Running Club. This is a hobby, non-commercial site and it is not official."],
       imgAlt: (n) => `Photo: ${n}`, license: "licence", ogLine: (r, n) => `what to see on the way · ${num(r.length_km)} km · ${n} sights`,
     },
     ka: {
@@ -37,7 +37,7 @@
       intro: (r, n) => `Tbilisi Running Club-ის სირბილის მარშრუტი: <b>${num(r.length_km)} კმ</b>, სიმაღლე ${r.ele_min}–${r.ele_max} მ, <b>${n}</b> ღირსშესანიშნაობა ტრასის გასწვრივ თანმიმდევრობით. სიაში შედის ობიექტები ტრასიდან 150 მ-ის ფარგლებში; მანძილი ობიექტის წერტილიდან ტრასის ხაზამდეა და არ ნიშნავს, რომ ობიექტი ტრასიდან ჩანს. აღწერები აღებულია ვიკიპედიის სტატიების შესავლიდან (ბმული და ლიცენზია თითოეული აღწერის ქვეშაა); ობიექტისთვის, რომელსაც სტატია არა აქვს, ეს მოკლე ცნობაა კულტურული მემკვიდრეობის რეესტრის მონაცემებით, წყაროს მითითებით.`,
       km: (v) => `${num(v)} კმ სტარტიდან`, dist: (d) => `${d} მ ტრასიდან`, reg: (date, approximate = true) => `თარიღი რეესტრში${approximate ? " ≈" : ":"} ${date}`, noDesc: "აღწერა ჯერ არ არის დამატებული.", textFrom: "ტექსტი:", textReg: "წყარო: საქართველოს კულტურული მემკვიდრეობის რეესტრი (ამ საიტის მონაცემები) და საიტის სხვა მონაცემები; ბარათში მითითებული ვიკიპედიის სტატიები.", textAd: "ტექსტი: სტატიის გადმოცემა", textTr: (f) => ({ ru: "ტექსტი: თარგმნილია რუსულიდან,", en: "ტექსტი: თარგმნილია ინგლისურიდან,", ka: "ტექსტი: თარგმნილია ქართულიდან," })[f], wiki: "ვიკიპედია", onMap: "რუკაზე ჩვენება", sources: "წყაროები",
       factYear: "დრო", factArch: "პროექტის ავტორი", factType: "ტიპი და სტილი", factAddr: "მისამართი", notes: "შენიშვნა", start: "სტარტი და ფინიში",
-      credits: ["რუკა: © OpenStreetMap-ის მონაწილეები, OpenFreeMap-ისა და OpenMapTiles-ის მონაცემები. ტრასის გეომეტრია: მარშრუტის „TRC City Run“ ტრეკი (კლუბის GPX; შენახულია მხოლოდ ხაზი).", "ფოტოები: Wikimedia Commons, ავტორი და ლიცენზია მითითებულია თითოეულ ფოტოზე (ბმული ფაილის გვერდზე მიგიყვანთ). აღწერების ტექსტები: ვიკიპედიის სტატიების შესავალი (CC BY-SA 4.0), სტატიის ბმული თითოეული აღწერის ქვეშაა. ლოგო: Tbilisi Running Club. საიტი სამოყვარულო, არაკომერციულია და ოფიციალური არ არის."],
+      credits: ["რუკა: © OpenStreetMap-ის მონაწილეები, OpenFreeMap-ისა და OpenMapTiles-ის მონაცემები. ტრასის გეომეტრია: მარშრუტის „TRC City Run“ ტრეკი (კლუბის GPX; შენახულია მხოლოდ ხაზი).", "ფოტოები: Wikimedia Commons, ავტორი და ლიცენზია მითითებულია თითოეულ ფოტოზე (ბმული ფაილის გვერდზე მიგიყვანთ). ბარათებზე მითითებულია აღწერების წყაროები და რეესტრის ფოტოების ბმულები. ვიკიპედიიდან მოყვანილი ნაწყვეტები ვრცელდება CC BY-SA 4.0 ლიცენზიით. ლოგო: Tbilisi Running Club. საიტი სამოყვარულო, არაკომერციულია და ოფიციალური არ არის."],
       imgAlt: (n) => `ფოტო: ${n}`, license: "ლიცენზია", ogLine: (r, n) => `რა ჩანს გზაზე · ${num(r.length_km)} კმ · ${n} ღირსშესანიშნაობა`,
     },
   };
@@ -117,6 +117,12 @@
   }
   const clean = (s) => String(s || "").replace(/<[^>]+>/g, "").trim();
 
+  const routeLabels = {
+    ru: ["Фото из реестра", "Источник описания", "Архивный вид Абанотубани с церковью Сурб Саркис"],
+    en: ["Registry photograph", "Description source", "Historical view of Abanotubani with Surb Sarkis Church"],
+    ka: ["ფოტო რეესტრიდან", "აღწერის წყარო", "აბანოთუბნის ძველი ხედი სურბ სარქისის ეკლესიით"],
+  };
+
   function renderCards() {
     const L = t(), ol = $("cards");
     ol.textContent = "";
@@ -132,6 +138,11 @@
           img.src = p.thumb; img.alt = L.imgAlt(s.name[lang] || s.name.en); img.loading = "lazy"; img.decoding = "async";
           if (p.w && p.h) { img.width = p.w; img.height = p.h; }
           const cap = el("figcaption");
+          if (p.archive) {
+            img.alt = routeLabels[lang][2];
+            cap.classList.add("archive");
+            cap.appendChild(document.createTextNode(img.alt + " · "));
+          }
           cap.appendChild(link(p.page, "© " + clean(p.author || "Wikimedia Commons") + " · " + (p.license || "")));
           fig.appendChild(img); fig.appendChild(cap); ph.appendChild(fig);
         }
@@ -170,6 +181,7 @@
         cr.appendChild(document.createTextNode(", CC BY-SA 4.0"));
         body.appendChild(cr);
       }
+      if (d.detail?.[lang]) body.appendChild(el("p", "detail", d.detail[lang]));
       const f = d.facts || {};
       const facts = [[L.factYear, f.year], [L.factArch, f.architect], [L.factType, f.style_or_type], [L.factAddr, f.address]].filter((x) => x[1] && x[1] !== "null");
       if (facts.length) body.appendChild(el("div", "facts", facts.map((x) => x[0] + ": " + x[1]).join(" · ")));
@@ -180,6 +192,8 @@
       b.type = "button";
       b.addEventListener("click", () => select(s.n, { fly: true }));
       links.appendChild(b);
+      if (d.registryPhoto) links.appendChild(link(d.registryPhoto, routeLabels[lang][0]));
+      if (d.detailSource) links.appendChild(link(d.detailSource, routeLabels[lang][1]));
       body.appendChild(links);
       if (d.notes_public && d.notes_public[lang]) body.appendChild(el("div", "notes", L.notes + ": " + d.notes_public[lang]));
       if (d.sources && d.sources.length) {

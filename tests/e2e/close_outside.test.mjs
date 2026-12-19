@@ -81,3 +81,28 @@ await run("welcome window: tap in the corner", async (p) => {
   await p.waitForFunction(() => !document.getElementById("infoModal").hidden, null, { timeout: 15000 });
   await tap(p, 5, 5); return !(await vis(p, "#infoModal"));
 });
+
+test("phone Bazaleti sheet survives a pan and closes with its pin on a background tap", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+  try {
+    await ctx.route(u => !["127.0.0.1", "localhost"].includes(u.hostname), r => r.abort());
+    const page = await ctx.newPage();
+    await page.goto(server.url + "/?e2e=1&base=off&nostats=1&lang=ru#1913");
+    await waitReady(page);
+    await page.tap("#btnSearch");
+    await page.fill("#searchQ", "Базалети");
+    await page.locator("#searchRes li").filter({ hasText: /1626/ }).first().tap();
+    await page.waitForSelector("#infoModal.sheet:not([hidden])");
+    await page.waitForFunction(() => !window.TT_E2E.map.isMoving());
+    await page.locator("#imTitle").tap();
+    assert.ok(await vis(page, "#infoModal"));
+    await page.mouse.move(100, 180);
+    await page.mouse.down();
+    await page.mouse.move(170, 200, { steps: 8 });
+    await page.mouse.up();
+    assert.ok(await vis(page, "#infoModal"));
+    await page.touchscreen.tap(100, 180);
+    await page.waitForSelector("#infoModal[hidden]", { state: "attached", timeout: 3000 });
+    assert.equal(await page.locator(".evpinwrap").count(), 0);
+  } finally { await ctx.close(); }
+});

@@ -1239,6 +1239,12 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function closeInfo() { ++infoToken; reopenInfo = null; try { const u = new URL(location.href); if (/^st:/.test(u.searchParams.get("o") || "")) { u.searchParams.delete("o"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {} const was = !$("infoModal").hidden; $("infoModal").hidden = true; if (evMarker) { evMarker.remove(); evMarker = null; } if (was) { giveFocusBack(infoFocus); infoFocus = null; } }
   $("imClose").addEventListener("click", closeInfo);
+  // The event sheet lets map gestures through. MapLibre distinguishes a click from a pan.
+  map.on("click", (e) => {
+    const modal = $("infoModal");
+    if (modal.hidden || !modal.classList.contains("sheet") || e.originalEvent?.target !== map.getCanvas()) return;
+    if (window.matchMedia("(max-width:640px)").matches) closeInfo();
+  });
   // the window "About the project": how to use, notes, sources, literature, version, support (it used to be at the bottom of the panel City)
   let aboutFocus = null;
   function openAbout() {

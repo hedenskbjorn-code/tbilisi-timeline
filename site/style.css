@@ -242,8 +242,8 @@ body.panel-open #yearchip { display:none; }
 .vmnav { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:60px; padding:0; border:0; border-radius:8px; background:#000a; color:#fff; font-size:34px; line-height:1; cursor:pointer; }
 .vmnav:hover { background:#000d; }
 .vmnav[hidden] { display:none; }
-#vmPrev { left:6px; }
-#vmNext { right:6px; }
+#vmPrev, #pbPrev { left:6px; }
+#vmNext, #pbNext { right:6px; }
 @media (max-width:600px) { .vmnav { width:34px; height:52px; } }
 .viewbox a { color:var(--accent); }
 
@@ -625,7 +625,7 @@ body.sliding #evmarks button { pointer-events:none; }
 /* a photograph of a card on the whole screen */
 .ph a { cursor:zoom-in; }
 .pbox { flex-direction:column; background:#000d; padding:8px; gap:8px; }
-.pbox .pbwrap { max-width:100%; display:flex; align-items:center; justify-content:center; }
+.pbox .pbwrap { width:100%; display:flex; align-items:center; justify-content:center; }
 .pbox #pbImg { display:block; max-width:100%; max-height:calc(100vh - 120px); max-height:calc(100dvh - 120px); width:auto; height:auto; object-fit:contain; border-radius:4px; }
 .pbox #pbClose { position:absolute; top:10px; right:10px; z-index:2; }
 .pbox #pbCap { color:#fff; text-align:center; max-width:min(900px,100%); }

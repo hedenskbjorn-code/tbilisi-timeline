@@ -1,21 +1,15 @@
-"""Build site/data/run_details.json for the page of the route (site/run/): for every sight of data/run_trc2026.json the description (ru, en, ka), the facts, the Wikipedia titles,
-the sources and up to two photos.
-Input: data/run_descriptions.json (the descriptions written from the Wikipedia articles by research agents on 2026-11-19, and the Commons files they suggested); the photos that the
-register data of the site already holds (site/data/monuments.json -> photos.json, checked by hand earlier) come first, the suggested files are checked against the Commons API
-(free licence only: CC BY, CC BY-SA, CC0, public domain) and fill up to two photos per sight.
-Contact for Wikimedia only from the environment variable WIKIMEDIA_CONTACT (never stored here).
-Usage: python -X utf8 -P tools/legacy/build_run_details.py
+"""Build site/data/run_details.json offline from the route and curated descriptions.
+
+Photo selection and credits are stored with each stop in data/curated/run_supplement.json.
+An empty selection is intentional. Never fill it from a nearby building or an article image.
+Run python -P tools/legacy/build_run_details.py --dry-run to check for changes.
 """
-import html
+import argparse
+from pathlib import Path
 import json
 import os
 import re
-import urllib.parse
-import urllib.request
-
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-_contact = os.environ.get("WIKIMEDIA_CONTACT")
-UA = "tbilisi-timeline-hobby/0.1 (non-commercial hobby project; Wikimedia Commons API client%s)" % ("; contact: " + _contact if _contact else "")
+ROOT = Path(__file__).resolve().parents[2]
 OK_LICENSE = re.compile(r"^(CC[ -]BY([ -]SA)?([ -]\d(\.\d)?)?|CC0.*|CC[ -]BY-SA.*|Public domain.*|PD.*)$", re.I)
 MAX_PHOTOS = 2
 # (sight, language) pairs where the search found an article about ANOTHER object (checked by hand on 2026-11-19, names of the articles in tools/fetch_run_wikipedia.py output):
@@ -51,21 +45,6 @@ NOTES[16] = {"ru": "Остатки церкви: ул. Гришашвили, 18.
 NOTES[15] = {"ru": "Точка отмечает бани на улице Абано (запись реестра № 3669, начало XVIII века). Описание относится ко всему кварталу Абанотубани; отдельные бани квартала (Чрели-абано, Прохладная баня, бани Мейтари, бани царя Ростома) показаны отдельными остановками.",
              "en": "The point marks the baths on Abano Street (register entry no. 3669, early 18th century). The description is of the whole quarter of Abanotubani; separate baths of the quarter (Chreli Abano, the Cool Bath, the Meitar baths, King Rostom's bathhouse) are shown as separate stops.",
              "ka": "წერტილი აბანოს ქუჩის აბანოებს აღნიშნავს (რეესტრის ჩანაწერი № 3669, XVIII საუკუნის დასაწყისი). აღწერა მთელ აბანოთუბანს ეხება; უბნის ცალკეული აბანოები (ჭრელი აბანო, გრილი აბანო, მეითარის აბანოები, როსტომ მეფის აბანო) ცალკე გაჩერებადაა ნაჩვენები."}
-# Use only register-assigned photos where the associated article covers a wider area.
-NO_ARTICLE_PHOTOS = {1, 15}
-# The verified Commons files for stops whose article or register offers other subjects.
-# An empty list leaves the card without a photo pending an identification.
-VERIFIED_PHOTOS = {
-    6506: ["File:AboChurch.jpg"],
-    3851: [],
-    3908: ["File:Sioni St., Tbilisi. Theological Academy and Sioni belltower.jpg"],
-    4441: ["File:Museum - National.jpg"],
-    4185: [],
-    4478: ["File:გრიბოედოვის ქუჩა 22.jpg"],
-    4893: ["File:Galaktioni Bridge.JPG"],
-    5203: ["File:Marjanishvili Str, Tbilisi, Georgia.JPG"],
-    2914: ["File:Tbilisi - 2026-10 - p48.jpg"],
-}
 OPERA_GARDEN = (41.701247, 44.795765)
 OPERA_GARDEN_NOTE = {
     "ru": "Точка маршрута находится в саду у театра оперы и балета имени Захария Палиашвили.",
@@ -147,31 +126,53 @@ def tidy(t):
     return t
 
 
-def commons(titles):
-    """imageinfo of Commons files: {title: {thumb, page, author, license, license_url, w, h}} for the files with a free licence"""
-    out = {}
-    for i in range(0, len(titles), 40):
-        chunk = titles[i:i + 40]
-        url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
-            "action": "query", "format": "json", "titles": "|".join(chunk), "prop": "imageinfo", "iiprop": "url|extmetadata|size|mime", "iiurlwidth": 500})
-        d = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60).read())
-        for pg in d["query"]["pages"].values():
-            ii = (pg.get("imageinfo") or [None])[0]
-            if not ii or not ii.get("mime", "").startswith("image/"):
-                continue
-            md = ii.get("extmetadata", {})
-            lic = (md.get("LicenseShortName") or {}).get("value", "")
-            if not OK_LICENSE.match(lic.strip()):
-                print("  not a free licence, skipped:", pg["title"], lic)
-                continue
-            author = html.unescape(re.sub(r"<[^>]+>", "", (md.get("Artist") or {}).get("value", ""))).strip() or "Wikimedia Commons"
-            out[pg["title"]] = {"thumb": ii.get("thumburl") or ii["url"], "page": ii["descriptionurl"], "author": author[:80], "license": lic.strip(),
-                                "license_url": (md.get("LicenseUrl") or {}).get("value", ""), "w": ii.get("thumbwidth"), "h": ii.get("thumbheight")}
-    return out
+def supplement(run, cards):
+    extra = jload("data", "curated", "run_supplement.json")
+    if set(extra) != set(cards) or len(cards) != len(run["sights"]):
+        raise ValueError("Route and supplement have different stops")
+    for stop in run["sights"]:
+        key = str(stop["n"])
+        row, card = extra[key], cards[key]
+        if row["point"] != [stop["lat"], stop["lon"]]:
+            raise ValueError(f"Check identity of stop {key}")
+        if not row["aq"] or not row["source"].startswith("https://") or not all(
+            row["texts"].get(lang) for lang in ("ru", "en", "ka")
+        ):
+            raise ValueError(f"Incomplete evidence for stop {key}")
+        card["detail"] = row["texts"]
+        card["detailSource"] = row["source"]
+        if "registryPhoto" in row:
+            card["registryPhoto"] = row["registryPhoto"]
+        photos = row["photos"]
+        if len(photos) > MAX_PHOTOS or len({p["page"] for p in photos}) != len(photos):
+            raise ValueError(f"Invalid selection at stop {key}")
+        for photo in photos:
+            # This existing file is licensed under the Commons Attribution template.
+            bridge = (photo["page"] == "https://commons.wikimedia.org/wiki/File:Galaktioni_Bridge.JPG"
+                      and photo["license"] == "Attribution")
+            if not (bridge or OK_LICENSE.fullmatch(photo["license"])) or not photo["author"]:
+                raise ValueError(f"Unverified licence at stop {key}")
+        if photos:
+            card["photos"] = photos
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
     run = jload("site", "data", "run_trc2026.json")
+    path = Path(ROOT, "site", "data", "run_details.json")
+    out = {"sights": build_base(run)}
+    supplement(run, out["sights"])
+    out["note"] = "Route cards with sourced details from data/curated/run_supplement.json. See individual sources and image credits."
+    encoded = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    changed = not path.exists() or path.read_bytes() != encoded
+    print("run_details.json changed:", int(changed))
+    if changed and not args.dry_run:
+        path.write_bytes(encoded)
+
+
+def build_base(run):
     desc = {d["n"]: d for d in jload("data", "run_descriptions.json")}
     for (n, lg), why in EXCLUDE.items():
         d = desc.get(n)
@@ -181,12 +182,7 @@ def main():
             d["photos"] = [ph for ph in d.get("photos", []) if ("the %s article" % lg) not in ph.get("why", "")]
             d["sources"] = [u for u in d.get("sources", []) if not u.startswith("https://%s.wikipedia.org/" % lg)]
     mon = jload("site", "data", "monuments.json")["features"]
-    photos = jload("site", "data", "photos.json")
     by = {(round(f["geometry"]["coordinates"][0], 6), round(f["geometry"]["coordinates"][1], 6)): f["properties"] for f in mon}
-    photo_overrides = {s["n"]: VERIFIED_PHOTOS[record] for s in run["sights"]
-                       if (record := ROUTE_REGISTER_RECORDS.get((s["lat"], s["lon"]))) in VERIFIED_PHOTOS}
-    wanted = [ph["file"] for n, d in desc.items() if n not in NO_ARTICLE_PHOTOS and n not in photo_overrides
-              for ph in d.get("photos", [])]
     for d in desc.values():                                                # clean the texts and add the translations (data/run_translations.json) where an article has no text in a language
         d["desc"] = {lg: tidy(tx) for lg, tx in d.get("desc", {}).items()}
     tr = jload("data", "run_translations.json")["translations"]
@@ -214,24 +210,11 @@ def main():
                 d["tr"] = dict(e["tr"])
             if e["kind"] == "adapted":
                 d["tr"] = {lg: e["from"] for lg in e["desc"]}
-    wanted = [(w if w.startswith("File:") else "File:" + w).replace("_", " ") for w in wanted]
-    info = commons(sorted(set(wanted))) if wanted else {}
     res = {}
     for s in run["sights"]:
         n = s["n"]
         d = desc.get(n, {})
-        pl = []
         p = by.get((s["lon"], s["lat"])) or {}
-        files = photo_overrides.get(n, (p.get("ph") or "").split("|"))
-        for key in (x for x in files if x):
-            e = photos.get(key) or photos.get("File:" + key)
-            if e and len(pl) < MAX_PHOTOS:
-                pl.append({k: e.get(k) for k in ("thumb", "page", "author", "license", "license_url", "w", "h")})
-        for ph in ([] if n in NO_ARTICLE_PHOTOS or n in photo_overrides else d.get("photos", [])):
-            f = (ph["file"] if ph["file"].startswith("File:") else "File:" + ph["file"]).replace("_", " ")          # the API of Commons returns the titles with spaces
-            e = info.get(f)
-            if e and len(pl) < MAX_PHOTOS and all(x["page"] != e["page"] for x in pl):
-                pl.append(e)
         facts = d.get("facts") or ({"address": p.get("address")} if p.get("address") and not d.get("desc") else None)       # no article: at least the address of the register
         point = (s["lat"], s["lon"])
         sources = d.get("sources")
@@ -239,12 +222,9 @@ def main():
             official = register_link(ROUTE_REGISTER_RECORDS[point])
             sources = list(dict.fromkeys([official, *(sources or [])]))
         note = OPERA_GARDEN_NOTE if point == OPERA_GARDEN else NOTES.get(n)
-        item = {"desc": d.get("desc"), "facts": facts, "wp": d.get("wp"), "sources": sources, "src_by_lang": d.get("src_by_lang"), "tr": d.get("tr"), "kind": d.get("kind"), "notes_public": note, "photos": pl}
+        item = {"desc": d.get("desc"), "facts": facts, "wp": d.get("wp"), "sources": sources, "src_by_lang": d.get("src_by_lang"), "tr": d.get("tr"), "kind": d.get("kind"), "notes_public": note}
         res[str(n)] = {k: v for k, v in item.items() if v}
-    out = {"note": "Built by tools/build_run_details.py on 2026-11-19 from data/run_descriptions.json (descriptions written from Wikipedia articles) and the photos of Wikimedia Commons (free licences).", "sights": res}
-    open(os.path.join(ROOT, "site", "data", "run_details.json"), "wb").write(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
-    print("sights:", len(res), "| with description:", sum(1 for v in res.values() if v.get("desc")), "| with photos:", sum(1 for v in res.values() if v.get("photos")),
-          "| photos:", sum(len(v.get("photos", [])) for v in res.values()))
+    return res
 
 
 if __name__ == "__main__":

@@ -1,5 +1,23 @@
 [
  {
+  "version": "1.11.6",
+  "date": "2026-12-19",
+  "items": [
+   {
+    "t": "fix",
+    "ru": "На странице забега добавлены подробности о 57 остановках, фотографии и ссылки на снимки из реестра.",
+    "en": "The running route now includes more detail on all 57 stops, new photographs and links to registry images.",
+    "ka": "სირბილის მარშრუტის გვერდზე 57-ვე გაჩერების აღწერა შეივსო. დაემატა ფოტოები და რეესტრის ფოტოების ბმულები."
+   },
+   {
+    "t": "fix",
+    "ru": "На телефоне стрелки листания фото расположены по краям экрана. Касание карты за пределами карточки события закрывает карточку и убирает метку.",
+    "en": "On phones, photo navigation arrows sit at opposite edges of the screen. Tapping the map outside an event card closes it and removes its pin.",
+    "ka": "გასწორდა შეცდომები."
+   }
+  ]
+ },
+ {
   "version": "1.11.5",
   "date": "2026-12-19",
   "items": [

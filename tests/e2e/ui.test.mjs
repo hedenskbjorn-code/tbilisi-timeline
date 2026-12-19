@@ -27,6 +27,7 @@ test("search: a religious building opens its card with photographs and the layer
   const pop = page.locator(".maplibregl-popup .pop");
   await pop.waitFor({ timeout: 15000 });
   assert.match(await pop.innerText(), /Great Synagogue/);
+  await pop.locator(".photos img").nth(1).waitFor({ state: "attached" });
   assert.equal(await pop.locator(".photos img").count(), 2);
   assert.match(await pop.locator(".phcred").innerText(), /Commons/);
   assert.deepEqual(realErrors(page), []);
@@ -432,4 +433,61 @@ test("unified catalog search: deduplicates multi-layer objects, shows address an
   await page.waitForSelector("#search:not([hidden])");
   assert.equal(await page.inputValue("#searchQ"), "Петриашвили 35");
   await page.ctx.close();
+});
+
+test("phone photo viewer keeps both arrows at opposite edges and steps in both directions", async () => {
+  const page = await openPage(browser, server.url + "/?e2e=1&base=off&nostats=1&lang=en#1913", { width: 390, height: 844 });
+  try {
+    // Use a fixed image size even when external photo requests are blocked.
+    await page.route("**/*", route => route.request().resourceType() === "image" && !route.request().url().startsWith(server.url)
+      ? route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="750" height="1000"/>' })
+      : route.fallback());
+    await waitReady(page);
+    await search(page, "Great Synagogue");
+    await page.locator("#searchRes li", { hasText: "⛪" }).first().click();
+    await page.locator(".photos img").first().click();
+    await page.waitForFunction(() => document.getElementById("pbImg").naturalWidth > 0, null, { timeout: 5000 });
+    const [prev, next] = await Promise.all(["#pbPrev", "#pbNext"].map(id => page.locator(id).boundingBox()));
+    assert.ok(prev.x + prev.width < 100 && next.x > 290, "arrows leave the center clear");
+    await page.click("#pbNext");
+    assert.match(await page.textContent("#pbCap"), /2 \/ 2/);
+    await page.click("#pbPrev");
+    assert.match(await page.textContent("#pbCap"), /1 \/ 2/);
+  } finally { await page.ctx.close(); }
+});
+
+test("run route shows the sourced detail and photo credit for each stop in all languages", async () => {
+  const data = JSON.parse(fs.readFileSync(new URL("../../data/curated/run_supplement.json", import.meta.url), "utf8"));
+  for (const [lang, width] of [["ru", 360], ["ka", 390], ["en", 1280]]) {
+    const page = await openPage(browser, server.url + "/run/?lang=" + lang + "&nostats=1", { width });
+    await page.locator("#s57 h2").waitFor();
+    const cards = await page.locator("#cards .card").evaluateAll(nodes => nodes.map(node => ({
+      number: node.id.slice(1),
+      text: node.querySelector(".detail")?.textContent,
+      links: [...node.querySelectorAll(".links a")].map(a => a.href),
+      images: [...node.querySelectorAll("figure")].map(figure => ({
+        src: figure.querySelector("img").src,
+        credit: figure.querySelector("a").textContent,
+        url: figure.querySelector("a").href,
+        archive: !!figure.querySelector(".archive"),
+      })),
+    })));
+    assert.equal(cards.length, 57);
+    for (const { number, text, links, images } of cards) {
+      const row = data[number];
+      assert.ok(text && text === row.texts[lang], lang + " stop " + number);
+      assert.ok(links.includes(row.source), row.source);
+      if (row.registryPhoto) assert.ok(links.includes(row.registryPhoto));
+      assert.equal(images.length, row.photos.length);
+      for (const photo of row.photos) {
+        const image = images.find(i => i.src === photo.thumb);
+        assert.equal(image.url, photo.page);
+        assert.ok(image.credit.includes(photo.author) && image.credit.includes(photo.license));
+        assert.equal(image.archive, !!photo.archive);
+      }
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(page.errors.filter(x => x.startsWith("pageerror:")), []);
+    await page.ctx.close();
+  }
 });
