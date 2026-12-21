@@ -87,6 +87,13 @@
       "why": "Depicts the Georgian National Academy of Sciences, not the Academy of Arts at 22 Griboedov St",
       "by": "gemini, from painters audit",
       "date": "2026-12-14"
+    },
+    {
+      "id": "OSM_n11932319870",
+      "file": "File:Meskhi20141911-1.jpg",
+      "why": "Commons file (category 'Mikheil Meskhi Stadium') depicts the 2014 statue by Gogi Shkhvatsabaia at Mikheil Meskhi Stadium (KAW_199, lat 41.72502), 5.3 km away from OSM_n11932319870 (1980 monument by O. Kalandarishvili, lat 41.711072)",
+      "by": "gemini, from 2026-12-20 audit",
+      "date": "2026-12-21"
     }
   ]
 }
