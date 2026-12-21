@@ -104,6 +104,18 @@ CREATE VIRTUAL TABLE claim_fts USING fts5(
   lang UNINDEXED,
   tokenize='unicode61'
 );
+-- claim_fts follows claim automatically (rowid = claim.id); loaders must not write claim_fts by hand.
+CREATE TRIGGER claim_fts_ai AFTER INSERT ON claim WHEN NEW.value IS NOT NULL AND NEW.value != '' BEGIN
+  INSERT INTO claim_fts(rowid, value, entity_id, claim_type, lang) VALUES (NEW.id, NEW.value, NEW.entity_id, NEW.claim_type, COALESCE(NEW.lang, ''));
+END;
+CREATE TRIGGER claim_fts_au AFTER UPDATE ON claim BEGIN
+  DELETE FROM claim_fts WHERE rowid = OLD.id;
+  INSERT INTO claim_fts(rowid, value, entity_id, claim_type, lang)
+    SELECT NEW.id, NEW.value, NEW.entity_id, NEW.claim_type, COALESCE(NEW.lang, '') WHERE NEW.value IS NOT NULL AND NEW.value != '';
+END;
+CREATE TRIGGER claim_fts_ad AFTER DELETE ON claim BEGIN
+  DELETE FROM claim_fts WHERE rowid = OLD.id;
+END;
 
 CREATE TABLE relation (
   id INTEGER PRIMARY KEY,

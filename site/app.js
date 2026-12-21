@@ -303,7 +303,31 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }
     map.setPaintProperty("topo", "raster-opacity", topoOpacity());
   }
-  $("topoSel").addEventListener("input", () => { update(); });
+  function fillPlanSelectors() {
+    const sel = $("topoSel");
+    if (!sel || sel.dataset.plansBuilt === "1") return;
+    const tb = territoryPlans(plans);
+    if (!tb.length) return;
+    const grp = document.createElement("optgroup");
+    grp.label = t().swPlanWord || "Plans";
+    for (const p of tb) {
+      const o = document.createElement("option");
+      o.value = "p:" + p.year;
+      o.textContent = p.year + (p.accuracy_m ? " (\u00B1" + Math.round(p.accuracy_m) + " " + t().swM + ")" : "");
+      grp.appendChild(o);
+    }
+    sel.appendChild(grp);
+    sel.dataset.plansBuilt = "1";
+  }
+  $("topoSel").addEventListener("input", () => {
+    const v = $("topoSel").value;
+    if (v.startsWith("p:")) {
+      year = +v.slice(2);
+      $("topoSel").value = "plan";
+      if ($("showPlan") && !$("showPlan").checked) $("showPlan").checked = true;
+    }
+    update();
+  });
 
   // ---- swipe comparison: a second, non-interactive map with today's basemap and the same thematic layers lies over the first one, clipped from the bar to the right edge
   let map2 = null, swipeReady = false, swipeFrac = 0.5;
@@ -384,13 +408,21 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     $("swl").hidden = $("swr").hidden = !on;
     if (!on) return;
     const w = $("map").clientWidth, x = Math.round(w * swipeFrac);
-    const pl = currentPlan(year);
+    const pl = currentPlan(year), tp = topoWanted();
     const tb = territoryPlans(plans);
+    const allPlans = tb.concat(plans.filter((p) => !tb.includes(p)));
+    const topoOpts = [["t2", t().topoPlanOpt], ["t10", "1:10 000 · 1952–2007"], ["t25", "1:25 000 · 1953–2004"], ["t50", "1:50 000 · 1973–1990"], ["t100", "1:100 000 · 1978–1990"]];
     $("swlTxt").textContent = "← " + t().swPlanWord;
     const sel = $("swPlan");
-    if (sel.options.length !== tb.length) { sel.textContent = ""; for (const p of tb) { const o = document.createElement("option"); o.value = String(p.year); o.textContent = String(p.year); sel.appendChild(o); } }
+    const wantLen = allPlans.length + topoOpts.length;
+    if (sel.options.length !== wantLen) {
+      sel.textContent = "";
+      for (const p of allPlans) { const o = document.createElement("option"); o.value = String(p.year); o.textContent = p.territory && p.territory !== "tbilisi" ? `${p.year} (${p.territory})` : String(p.year); sel.appendChild(o); }
+      for (const [k, label] of topoOpts) { const o = document.createElement("option"); o.value = "topo:" + k; o.textContent = label; sel.appendChild(o); }
+    }
     sel.setAttribute("aria-label", t().swPlanSel);
-    if (pl) sel.value = String(pl.year);
+    if (tp) sel.value = "topo:" + topoKey();
+    else if (pl) sel.value = String(pl.year);
     $("swAcc").textContent = pl && pl.accuracy_m ? "\u00B1" + Math.round(pl.accuracy_m) + " " + t().swM : "";
     $("swr").textContent = t().swRight + " \u2192";
     $("swipebar").setAttribute("aria-label", t().swBar); $("swipebar").setAttribute("aria-valuenow", String(Math.round(swipeFrac * 100)));
@@ -432,7 +464,13 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       ev.preventDefault();
       swipeFrac = Math.min(0.97, Math.max(0.03, f)); layoutSwipe(); syncUrl();
     });
-    $("swPlan").addEventListener("change", (e) => { year = +e.target.value; update(); });
+    $("swPlan").addEventListener("change", (e) => {
+      const v = String(e.target.value);
+      if (v.startsWith("topo:")) { $("topoSel").value = v.slice(5); if ($("showPlan") && !$("showPlan").checked) $("showPlan").checked = true; update(); syncFilterUi(); return; }
+      if (explicitTopo()) { $("topoSel").value = "auto"; syncFilterUi(); }
+      year = +v;
+      update();
+    });
     // the shared link: ?sw=0.5 opens the page with the bar on
     const sw = parseFloat(new URLSearchParams(location.search).get("sw"));
     if (isFinite(sw) && sw >= 0.03 && sw <= 0.97) { swipeFrac = sw; $("showSwipe").checked = true; }
@@ -2543,13 +2581,15 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (others.length) {
         const row = document.createElement("div");
         row.className = "catlinks nearby small";
-        row.appendChild(document.createTextNode(t().catAlso + ": "));
-        others.forEach((ref, i) => {
-          if (i) row.appendChild(document.createTextNode(" · "));
+        const lbl = document.createElement("span");
+        lbl.textContent = t().catAlso + ": ";
+        row.appendChild(lbl);
+        others.forEach((ref) => {
           const a = document.createElement("a");
+          a.className = "catlink-chip";
           a.href = "?o=" + encodeURIComponent(ref);
-          a.textContent = catRefLabel(ref);
-          a.addEventListener("click", (ev) => { ev.preventDefault(); pop.remove(); openLinked(ref); });
+          a.textContent = "\u2197 " + catRefLabel(ref);
+          a.addEventListener("click", (ev) => { ev.preventDefault(); pop.remove(); openLinked(ref, true); });
           row.appendChild(a);
         });
         el.appendChild(row);
@@ -2587,13 +2627,38 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   function showPopup(maxWidth, lngLat, el) {
     ++stCardSeq;
     if (openPop) openPop.remove();
+    if (!el.querySelector(".pop-grab")) {
+      const grab = document.createElement("div");
+      grab.className = "pop-grab";
+      grab.setAttribute("aria-hidden", "true");
+      el.insertBefore(grab, el.firstChild);
+    }
     const pop = new maplibregl.Popup({ maxWidth, focusAfterOpen: false }).setLngLat(lngLat).setDOMContent(el).addTo(map);
     const bs = makeBackSearchBtn(() => pop.remove());
-    if (bs) el.insertBefore(bs, el.firstChild);
+    if (bs) el.insertBefore(bs, el.querySelector(".pop-grab")?.nextSibling || el.firstChild);
     pop.getElement().style.zIndex = "3"; // keep the card above both canvases and the divider
     addCatalogLinks(pop, el);
     addNearby(pop, el, lngLat);
     openPop = pop;
+    const contentEl = pop.getElement().querySelector(".maplibregl-popup-content");
+    if (contentEl && innerWidth <= 640) {
+      let sy = 0, dy = 0, dragging = false;
+      contentEl.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || (contentEl.scrollTop > 2 && !e.target.closest(".pop-grab"))) return;
+        sy = e.touches[0].clientY; dy = 0; dragging = true;
+      }, { passive: true });
+      contentEl.addEventListener("touchmove", (e) => {
+        if (!dragging || e.touches.length !== 1) return;
+        dy = e.touches[0].clientY - sy;
+        if (dy > 0) contentEl.style.transform = `translateY(${Math.min(dy, 140)}px)`;
+      }, { passive: true });
+      contentEl.addEventListener("touchend", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (dy > 65) { pop.remove(); haptic(); }
+        else contentEl.style.transform = "";
+      });
+    }
     if (el.dataset && el.dataset.obj && !/^\d+$/.test(el.dataset.obj)) setObjParam(el.dataset.obj, pop);      // ?o=<kind>:<id> while the card is open (the register sets its own plain number)
     pop.on("close", () => { if (openPop === pop) { openPop = null; reopenPopup = null; } });
     const fit = () => {
@@ -2903,9 +2968,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (monR.status === "rejected") console.error("monuments", monR.reason && monR.reason.message);
     const pl = plR.status === "fulfilled" ? plR.value : [], mon = monR.status === "fulfilled" ? monR.value : { type: "FeatureCollection", features: [] };
     plans = pl;
+    fillPlanSelectors();
     // one automatic second try for a file that failed after the retries of getJSON: the plans come back through buildTicks/update (their layers are made on demand, never twice), the 1894 objects through the source
     const retryLater = (file, apply) => setTimeout(() => getJSON(file, 2).then(apply).catch((e) => console.error("retry", file, e && e.message)), 8000);
-    if (plR.status === "rejected") retryLater("data/plans.json", (p) => { plans = p; buildTicks(); update(); });
+    if (plR.status === "rejected") retryLater("data/plans.json", (p) => { plans = p; fillPlanSelectors(); buildTicks(); update(); });
     try { areas = (await getJSON("data/city_area.json")).areas; } catch (e) { areas = []; }
     try { views = await getJSON("data/views.json"); } catch (e) { views = []; }
     try { if (window.GeoTr) window.GeoTr.setDict(await getJSON("data/names_i18n.json", 1)); } catch (e) { /* not produced yet: names stay Georgian */ }
@@ -3214,6 +3280,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     arch: { showPlan: false, showResid: true, showPublic: true, showDef: true, showOtherB: true, showRel: true, showSci: true, showEdu: false, showMus: true, showMon: true, showPlq: true, showMod: true, showLost: false, showGhost: false, showBnd: false, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
     lost: { showPlan: true, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: false, showPlq: false, showMod: false, showLost: true, showGhost: true, showBnd: true, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: false, showStLabels: false, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
     trans: { showPlan: false, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: false, showPlq: false, showMod: false, showLost: false, showGhost: false, showBnd: false, showAdmin: true, showDistricts: true, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: true, showTrTram: true, showTrRail: true, showTrRoad: true, showTrCable: true },
+    people: { showPlan: false, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: true, showPlq: true, showMod: false, showLost: false, showGhost: false, showBnd: false, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
   };
   function syncPresets() {
     const atDef = filtersAtDefault();
@@ -5054,11 +5121,28 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (!$("search").hidden && $("searchQ").value) renderSearch();
     }).catch(() => { miniLoading = null; });
   }
+  function searchCommands(toks) {
+    if (toks.length !== 1) return [];
+    const tk = toks[0], L = t();
+    if (tk.length < 2) return [];
+    const defs = [
+      { id: "swipe", kw: ["swipe", "сравн", "было", "стало", "შედარ"], icon: "\uD83E\uDE9F", label: L.hookSwipe, run: () => toggleSwipe() },
+      { id: "people", kw: ["people", "люд", "персон", "памятн", "доск", "ხალხ", "პერსონ"], icon: "\uD83E\uDDD1", label: L.presetPeople, run: () => applyPreset("people") },
+      { id: "lost", kw: ["lost", "утрач", "снес", "исчез", "დაკარგ"], icon: "\uD83D\uDC7B", label: L.presetLost, run: () => applyPreset("lost") },
+      { id: "hist", kw: ["hist", "истор", "ისტორ"], icon: "\uD83D\uDDFA", label: L.presetHist, run: () => applyPreset("hist") },
+      { id: "arch", kw: ["arch", "архит", "არქიტ"], icon: "\uD83C\uDFDB\uFE0F", label: L.presetArch, run: () => applyPreset("arch") },
+      { id: "trans", kw: ["trans", "трансп", "метро", "ტრანსპ"], icon: "\u24C2", label: L.presetTrans, run: () => applyPreset("trans") },
+      { id: "svet", kw: ["svetitskhoveli", "светицховели", "სვეტიცხოველი", "мцхета", "mtskheta"], icon: "\u26EA", label: "Svetitskhoveli", run: () => { if ($("showMon")) { $("showMon").checked = true; updateMP("mon"); } map.flyTo({ center: [44.72107, 41.84223], zoom: 18.5, duration: 1100 }); } },
+      { id: "mtat", kw: ["mtatsminda", "мтацминда", "მთაწმინდა"], icon: "\uD83D\uDDFF", label: "Mtatsminda Pantheon", run: () => { if ($("showMon")) { $("showMon").checked = true; updateMP("mon"); } map.flyTo({ center: [44.7888, 41.6959], zoom: 17.5, duration: 1100 }); } },
+    ];
+    return defs.filter((d) => d.kw.some((k) => k.startsWith(tk) || tk === k)).map((d) => ({ kind: "cmd", id: d.id, icon: d.icon, label: d.label, run: d.run }));
+  }
   function runSearch(q) {
     const toks = normQ(q).split(" ").filter(Boolean);
     const rows = [];
     if (!toks.length) return rows;
     if (/^\d{3,4}$/.test(toks[0]) && toks.length === 1 && +toks[0] >= MIN && +toks[0] <= MAX) rows.push({ kind: "y", year: +toks[0] });
+    for (const c of searchCommands(toks)) rows.push(c);
     if (miniSearch) {
       const hits = miniSearch.search(q, { combineWith: "AND", boost: { n: 3, ex: 1.5 }, prefix: true, fuzzy: (term) => (term.length >= 5 ? 0.2 : false) });
       for (const h of hits.slice(0, 40)) rows.push({ kind: "msx", doc: h });
@@ -5106,12 +5190,33 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     const prevKey = (q === searchQLast && searchSel >= 0) ? searchKeys[searchSel] : null;
     searchRows = runSearch(q); searchQLast = q; searchKeys = [];
     searchSel = searchRows.length ? 0 : -1;
-    if (!normQ(q)) return;
+    if (!normQ(q)) {
+      const li = document.createElement("li");
+      li.className = "sn story-hooks";
+      const hooks = [
+        { label: "\uD83E\uDDED " + L.hookNear, run: () => { if ($("nearBtn")) $("nearBtn").click(); } },
+        { label: "\uD83D\uDDFA " + L.hook1913, run: () => { year = 1913; if (typeof planMode !== "undefined") { planMode = "1913"; } update(); map.flyTo({ center: [44.8015, 41.6934], zoom: 14.8, duration: 1000 }); } },
+        { label: "\uD83D\uDC7B " + L.hookLost, run: () => { applyPreset("lost"); year = 1920; update(); } },
+        { label: "\uD83E\uDDD1 " + L.hookPeople, run: () => { applyPreset("people"); map.flyTo({ center: [44.796, 41.697], zoom: 14.5, duration: 1000 }); } },
+        { label: "\uD83E\uDE9F " + L.hookSwipe, run: () => { if (!swOn) toggleSwipe(); } },
+      ];
+      for (const h of hooks) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip mini story-chip";
+        b.textContent = h.label;
+        b.addEventListener("click", () => { closeSearch(); h.run(); });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+      return;
+    }
     if (!searchRows.length) { const li = document.createElement("li"); li.className = "sn"; li.textContent = L.searchNone; ul.appendChild(li); return; }
     searchRows.forEach((r, i) => {
       const li = document.createElement("li"), a = document.createElement("div"), b = document.createElement("div");
       b.className = "st";
-      if (r.kind === "y") { a.textContent = "\u23F1 " + L.searchYear + " " + r.year; }
+      if (r.kind === "cmd") { a.textContent = r.icon + " " + r.label; b.textContent = L.cmdLabel; }
+      else if (r.kind === "y") { a.textContent = "\u23F1 " + L.searchYear + " " + r.year; }
       else if (r.kind === "u") { a.textContent = "\uD83D\uDC51 " + rText(r.u.name); b.textContent = [rText(r.u.title) || rText(rulersData.groups[r.u.grp || r.u.kind]), Math.floor(r.u.from) + "–" + Math.floor(r.u.to)].filter(Boolean).join(" · "); }
       else if (r.kind === "s") { a.textContent = (r.c.kind === "science" ? "\uD83D\uDD2C " : "\uD83C\uDFAD ") + (r.c.name[lang] || r.c.name.en); b.textContent = [L.sciKinds[r.c.kind], r.c.founded ? L.sciFounded + " " + r.c.founded : r.c.from].filter(Boolean).join(" \u00B7 "); }
       else if (r.kind === "d") { a.textContent = "\uD83C\uDFEB " + (r.c.name[lang] || r.c.name.en); b.textContent = [L.eduKinds[r.c.kind], r.c.undated ? L.relUndated : (r.c.built || r.c.from)].filter(Boolean).join(" \u00B7 "); }
@@ -5198,10 +5303,11 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     ensureMiniSearch();
     if (!places) ensurePlaces();                                   // the local names join the search as soon as their file is loaded
     $("searchQ").focus(); $("searchQ").select();
-    if ($("searchQ").value) renderSearch();
+    renderSearch();
   }
   function pickSearch(row) {
     closeSearch();
+    if (row.kind === "cmd") { row.run(); return; }
     if (row.kind === "y") { year = row.year; update(); return; }
     const ref = rowKey(row);
     if (!ref) return;
@@ -5219,7 +5325,22 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     if (e.target.closest && e.target.closest("#search, #btnSearch")) return;
     closeSearch();
   }, true);
+  function haptic() {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+    if (navigator.vibrate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      try { navigator.vibrate(8); } catch {}
+    }
+  }
+  document.addEventListener("click", (e) => {
+    if (e.isTrusted && e.target.closest(".chip, .slink, .story-chip, .catlink-chip")) haptic();
+  }, { passive: true });
   document.addEventListener("keydown", (e) => {
+    if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || ""))) {
+      e.preventDefault();
+      if ($("search").hidden) openSearch();
+      else { $("searchQ").focus(); $("searchQ").select(); }
+      return;
+    }
     if (e.key !== "Escape" || $("search").hidden || !$("moreMenu").hidden || document.querySelector(".modal:not([hidden])")) return;
     e.preventDefault(); closeSearch(); $("btnSearch").focus();
   });

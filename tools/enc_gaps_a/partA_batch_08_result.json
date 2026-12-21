@@ -1,0 +1,210 @@
+[
+  {
+    "id": "E0491",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0496",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0497",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0499",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "ფალიაშვილის II შესახვევი",
+        "site": "undated",
+        "article": "бывший II переулок З. Палиашвили; в 2001 получила имя Д. Мирцхулава (год окончания 2001 уточнён по PDF стр. 120, в OCR пропущен; год начала не указан)",
+        "quote": "ყოფ. %. ფალიაშვილის II შესახვევი. ქუჩას დ. მირცხულავას სახელი ეწ ეწოდა"
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0500",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0502",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "გაგარინის ქუჩა",
+        "site": "undated",
+        "article": "бывшая улица И. Гагарина; с 1981 носит имя К. Морети (год начала не указан, год окончания 1981)",
+        "quote": "ყოფ. ი. გაგარინის ქუჩა. 1981-იდან კ. მორეტის სახელი ჰქვია."
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0503",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0504",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0505",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0511",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "კოჯრის შესახვევი",
+        "site": "undated",
+        "article": "бывший переулок ул. Коджори (Коджорский переулок); в 1996 получила имя Р. Мусхелишвили (год начала не указан, год окончания 1996)",
+        "quote": "კოჯრის ქუ- #ის ყოფ. შესახვევი. ქუჩას რ. მუსხელიშყჟილის სახელი დაერქეა 1996,"
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0513",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0514",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0515",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0516",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0520",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1925,
+        "to": 1996,
+        "kind": "exact",
+        "ka": "ლენინაშენის ქუჩა",
+        "ru": "улица Ленинашени",
+        "en": "Leninasheni Street",
+        "quote": "1925 ლენინაშენის ქუჩა დაერქვა."
+      }
+    ],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0523",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0524",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0527",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0531",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0532",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1903,
+        "to": 1923,
+        "kind": "plan",
+        "ka": "სინოდის ქუჩა",
+        "ru": "Синодская улица",
+        "en": "Synod Street",
+        "quote": "თბილისის გამგეობის მიერ 1903 წ. შედგენილ ქუჩების სიაში შეტანილია როგორც სინოდის ქუჩა."
+      }
+    ],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "მილიციის ქუჩა, შემდეგ ნაკაშიძის ქუჩა",
+        "site": "1940–2003",
+        "article": "по статье (PDF стр. 129 / кн. 131): с 1940-х — ул. Милиции, затем ул. Н. Накашидзе, а с 1996 по 2003 снова ул. И. Накашидзе (в OCR инициал Н. искажён в «6.», а год 1996 — в «1096-»)",
+        "quote": "40-იანი წლებიდან – მილიციის. შემდეგ – 6. ნაკაშიძის. 1096-იდან ისეე ი. ნაკაშიძის ქუჩა ერქვა."
+      }
+    ],
+    "unsure": []
+  }
+]

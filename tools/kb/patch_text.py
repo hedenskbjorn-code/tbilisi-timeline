@@ -129,14 +129,7 @@ def main():
                             "UPDATE claim SET value = ?, verified_by = ?, verified_at = ? WHERE id = ?",
                             (nv, args.verified_by, now_iso, cr["id"]),
                         )
-                        con.execute(
-                            "DELETE FROM claim_fts WHERE entity_id = ? AND claim_type = ? AND lang = ? AND value = ?",
-                            (cur_eid, cr["claim_type"], lg, cr["value"]),
-                        )
-                        con.execute(
-                            "INSERT INTO claim_fts(value, entity_id, claim_type, lang) VALUES (?,?,?,?)",
-                            (nv, cur_eid, cr["claim_type"], lg),
-                        )
+                        # claim_fts follows the UPDATE through the claim_fts_au trigger
 
             # Update entity.raw_json (or parent tour raw_json for tour_stop)
             target_eid = cur_eid

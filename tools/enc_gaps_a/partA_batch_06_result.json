@@ -1,0 +1,53 @@
+[
+  {"id": "E0337", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0340", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0342", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0343", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0344", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0346", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0347", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {
+    "id": "E0349",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "„ბ“ ქუჩა",
+        "site": "без года",
+        "article": "бывшая улица «Б» получила название улицы Илори в 1970-е годы (год возникновения не указан; по PDF с. 90 — XX в., 70-е гг.)",
+        "quote": "ყოფ. „ბ“ ქუჩას 0. ქ. დაერქვა XX ს. 70-იან წლებში."
+      }
+    ],
+    "unsure": []
+  },
+  {"id": "E0350", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0354", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0356", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0359", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0360", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0363", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0364", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0424", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0430", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {"id": "E0432", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []},
+  {
+    "id": "E0433",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1930,
+        "to": 1940,
+        "kind": "dec",
+        "ka": "ახტალის II ქუჩა",
+        "ru": "2-я улица Ахталы",
+        "en": "Akhtala II Street",
+        "quote": "წარმოიქმნა XX ს. 30-იან წლებში. ადრე – ახტალის IL ქუჩა, 40-იანი წლებიდან ბერძენაულის ქუჩა ერქვა"
+      }
+    ],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {"id": "E0434", "status": "none", "intervals": [], "undated": [], "conflict": [], "unsure": []}
+]

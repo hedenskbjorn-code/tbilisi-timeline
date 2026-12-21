@@ -198,11 +198,7 @@ class KBBuilder:
                 json.dumps(meta, ensure_ascii=False, separators=(",", ":")) if meta is not None else None,
             ),
         )
-        if index_fts and val_str:
-            self.c.execute(
-                "INSERT INTO claim_fts(value, entity_id, claim_type, lang) VALUES (?,?,?,?)",
-                (val_str, entity_id, claim_type, lang or ""),
-            )
+        # claim_fts is filled by the claim_fts_* triggers (schema.sql); `index_fts` is kept for compatibility
 
     def add_lang_claims(self, entity_id, claim_type, d, **kw):
         if not isinstance(d, dict):

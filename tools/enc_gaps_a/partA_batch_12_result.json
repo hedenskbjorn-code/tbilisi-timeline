@@ -1,0 +1,198 @@
+[
+  {
+    "id": "E0718",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0724",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0729",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0731",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0740",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0741",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0742",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0743",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0748",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1900,
+        "to": 1938,
+        "kind": "origin",
+        "ka": "ძმობის ქუჩა",
+        "ru": "улица Дзмобис",
+        "en": "Dzmoba Street",
+        "quote": "ქუჩა წარმოიქმნა XX ს. დასაწყისში. თავდაპირველად. ძმობის ქუჩა ერქვა. სახელი დაერქვა სხვადასხვა ეროვნების მუშა– თა ერთობის აღსანიშნავად. 1938 ეწოდა ვ. გრიზოდუბოვას"
+      }
+    ],
+    "undated": [
+      {
+        "ka": "მორის შესახვევი (მონაკვეთი)",
+        "ru": "переулок Морис (участок)",
+        "en": "Moris Lane (section)",
+        "quote": "თბილისის 1934 წ. გეგმაზე ქუჩის მონაკვეთი, მიხეილ მესხის II შესახვევიდან გურამ ასათიანის I შესახვევამდე, დატანილია როგორც მორის შესახვევი."
+      }
+    ],
+    "conflict": [],
+    "unsure": [
+      {
+        "quote": "თბილისის 1934 წ. გეგმაზე ქუჩის მონაკვეთი, მიხეილ მესხის II შესახვევიდან გურამ ასათიანის I შესახვევამდე, დატანილია როგორც მორის შესახვევი.",
+        "why": "На плане 1934 г. участок улицы (от II пер. Михаила Месхи до I пер. Гурама Асатиани) обозначен как «მორის შესახვევი», но год его присоединения к улице не указан (и интервал с 1934 г. пересекался бы с 1900–1938 гг. «ძმობის ქუჩა»); также неясно происхождение и точный перевод названия «მორის» (внесено в undated)."
+      }
+    ]
+  },
+  {
+    "id": "E0754",
+    "status": "ok",
+    "intervals": [],
+    "undated": [
+      {
+        "ka": "ახალი მოლოკნების ქუჩა",
+        "ru": "Новая Молоканская улица",
+        "en": "Akhali Moloknebi Street",
+        "quote": "თავდაპირველად ახალი მოლოკნე- ბის ქუჩა ერქვა."
+      }
+    ],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0755",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0757",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0759",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0760",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0771",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0779",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0781",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0782",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0785",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0794",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "ბელიაკოვის ქუჩა",
+        "site": "без года",
+        "article": "с 1940-х годов (год возврата имени К. Чохели не указан: «40-იან წლებში – ა. ბელიაკოვის. შემდეგ ისევ კ. ჩოხელის სახელი ეწოდა.»)",
+        "quote": "40-იან წლებში – ა. ბელიაკოვის. შემდეგ ისევ კ. ჩოხელის სახელი ეწოდა."
+      }
+    ],
+    "unsure": []
+  }
+]

@@ -37,9 +37,36 @@ def m_2_2(con):
     )
 
 
+def m_2_3(con):
+    """claim_fts is kept in step with claim by triggers (rowid = claim.id); rebuild the index once."""
+    for t in ("claim_fts_ai", "claim_fts_au", "claim_fts_ad"):
+        con.execute(f"DROP TRIGGER IF EXISTS {t}")
+    con.execute("DELETE FROM claim_fts")
+    con.execute(
+        "INSERT INTO claim_fts(rowid, value, entity_id, claim_type, lang) "
+        "SELECT id, value, entity_id, claim_type, COALESCE(lang, '') FROM claim WHERE value IS NOT NULL AND value != ''"
+    )
+    con.executescript(TRIGGERS_2_3)
+
+
+TRIGGERS_2_3 = """
+CREATE TRIGGER claim_fts_ai AFTER INSERT ON claim WHEN NEW.value IS NOT NULL AND NEW.value != '' BEGIN
+  INSERT INTO claim_fts(rowid, value, entity_id, claim_type, lang) VALUES (NEW.id, NEW.value, NEW.entity_id, NEW.claim_type, COALESCE(NEW.lang, ''));
+END;
+CREATE TRIGGER claim_fts_au AFTER UPDATE ON claim BEGIN
+  DELETE FROM claim_fts WHERE rowid = OLD.id;
+  INSERT INTO claim_fts(rowid, value, entity_id, claim_type, lang)
+    SELECT NEW.id, NEW.value, NEW.entity_id, NEW.claim_type, COALESCE(NEW.lang, '') WHERE NEW.value IS NOT NULL AND NEW.value != '';
+END;
+CREATE TRIGGER claim_fts_ad AFTER DELETE ON claim BEGIN
+  DELETE FROM claim_fts WHERE rowid = OLD.id;
+END;
+"""
+
 MIGRATIONS = [
     ("2.1", "visibility (public|private) on entity and claim", m_2_1),
     ("2.2", "entity.raw_json/raw_path and layer_skeleton (lossless layer roundtrip)", m_2_2),
+    ("2.3", "claim_fts rebuilt and kept in sync with claim by triggers", m_2_3),
 ]
 
 

@@ -53,7 +53,6 @@ class Loader:
         self.streets = {}  # normalized ka name -> [entity ids]
 
     def prepare(self):
-        self.c.execute("DELETE FROM claim_fts WHERE entity_id LIKE 'TB/enc_%'")
         self.c.execute("DELETE FROM entity WHERE entity_type IN ('enc_record','enc_index')")  # cascades claims/relations
         self.c.execute(
             "INSERT OR IGNORE INTO source(key, kind, title, lang) VALUES (?,?,?,?)",
@@ -88,10 +87,6 @@ class Loader:
             (eid, ctype, lang, str(value), yf, yt, yk or "exact", group, self.source_id,
              str(page) if page not in (None, "") else None, quote, status,
              json.dumps(meta, ensure_ascii=False, separators=(",", ":")) if meta else None),
-        )
-        self.c.execute(
-            "INSERT INTO claim_fts(value, entity_id, claim_type, lang) VALUES (?,?,?,?)",
-            (str(value), eid, ctype, lang or ""),
         )
         self.n_claim += 1
 

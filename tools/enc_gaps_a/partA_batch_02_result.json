@@ -1,0 +1,200 @@
+[
+  {
+    "id": "E0049",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0050",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "გაგარინის IV შესახვევი",
+        "site": "без года",
+        "article": "1968–2006 (в OCR: 1968-იდან – ი. გაგარინის IV შესახვევი; на стр. 19 PDF далее: «2006 ს. არშბას სახელი ეწოდა.»)",
+        "quote": "1968-იდან – ი. გაგარინის IV შესახვევი."
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0055",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0057",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1900,
+        "to": 1923,
+        "kind": "origin",
+        "ka": "ვლადიმერის II შესახვევი",
+        "ru": "2-й Владимирский переулок",
+        "en": "Vladimiri II Lane",
+        "quote": "წარ- მოიქმნა XX ს. L ნახევარში. 1923-მდე ვლადიმერის IL შესახვევი. ერქვა."
+      }
+    ],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0060",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0065",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "ახალციხის შესახვევი",
+        "site": "без года",
+        "article": "1903–1930 (по списку 1903 г. — ახალციხის შესახვევი; в OCR обрезано на «XX», на стр. 23 PDF далее: «XX ს. 30-იან წლებში ქუჩა გახდა.»)",
+        "quote": "თბილისის გამგეობის მიერ 1903 წ. შედ- გენილ ქუჩების სიაში შეტანილია როგორც ახალციხის შესახვევი. XX"
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0066",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0067",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0069",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0078",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0087",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "მუხრანის მოედანი",
+        "site": "без года",
+        "article": "до 1945 года (в OCR оборвано на «ყოფ. მუხრანის»; на стр. 26 PDF полностью: «ყოფ. მუხრანის მოედანი. 1945 ნ. ბ. უწოდეს.»)",
+        "quote": "ქუჩებს შორის. ყოფ. მუხრანის"
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0089",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0090",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0091",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "ძმები გარიშვილების ქუჩა",
+        "site": "без года",
+        "article": "1971–1996 (в OCR: «1971 – ძმები გარიშვილების.»; на стр. 27 PDF далее: «1996 ა. ბარამიძის სახელი ეწოდა.»)",
+        "quote": "1971 – ძმები გარიშვილების."
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0092",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0093",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0096",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0098",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0100",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0101",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  }
+]

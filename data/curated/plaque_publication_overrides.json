@@ -1454,10 +1454,6 @@
       "fields": {
         "dw": {
           "expected": "2bf55f259687bc08ccf58c92fd15014421a07af00239851760d60a430e230b48"
-        },
-        "w": {
-          "expected": "469112edc46f9319a32d93e8e7242b9f64d1e6ad30df8b3385039b48be8b8337",
-          "value": {}
         }
       }
     },
@@ -2592,10 +2588,6 @@
       "fields": {
         "dw": {
           "expected": "2bf55f259687bc08ccf58c92fd15014421a07af00239851760d60a430e230b48"
-        },
-        "w": {
-          "expected": "b2be8b1e1a2f56b8c8fed62a22cce872bd6a6833d803b0a64e99cc2bb716ff19",
-          "value": {}
         }
       }
     },
@@ -2756,10 +2748,6 @@
       "fields": {
         "dw": {
           "expected": "2bf55f259687bc08ccf58c92fd15014421a07af00239851760d60a430e230b48"
-        },
-        "w": {
-          "expected": "469112edc46f9319a32d93e8e7242b9f64d1e6ad30df8b3385039b48be8b8337",
-          "value": {}
         }
       }
     },
@@ -3731,10 +3719,6 @@
       "fields": {
         "dw": {
           "expected": "2bf55f259687bc08ccf58c92fd15014421a07af00239851760d60a430e230b48"
-        },
-        "w": {
-          "expected": "1be557c13ea96524851512310a88a320335caca5c9b022ffe689b59aad14a0d5",
-          "value": {}
         }
       }
     },
@@ -5402,10 +5386,6 @@
       "fields": {
         "dw": {
           "expected": "2bf55f259687bc08ccf58c92fd15014421a07af00239851760d60a430e230b48"
-        },
-        "w": {
-          "expected": "c3e4e95213a7c0f0f8716753b52a4c233624e74a82d76efdf5a089c97d325d53",
-          "value": {}
         }
       }
     },

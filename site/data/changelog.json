@@ -1,5 +1,23 @@
 [
  {
+  "version": "1.13.0",
+  "date": "2026-12-21",
+  "items": [
+   {
+    "t": "new",
+    "ru": "Обновлён интерфейс (UI/UX 2026): матовое стекло, тактильный отклик, быстрые сценарии и команды в поиске (Ctrl+K / /), перекрёстные чипы связей в карточках, выдвижная мобильная шторка, единый нижний док времени, фильтр «Персоналии и биографии» и исторические планы в селекторе карт.",
+    "en": "Refreshed UI/UX 2026: liquid glass panels, tactile feedback, Story Hooks and Command Palette in search (Ctrl+K / /), clickable cross-link chips in cards, draggable mobile bottom sheet, unified bottom time dock, 'People & biographies' preset, and historic plans in the basemap selector.",
+    "ka": "განახლდა ინტერფეისი (UI/UX 2026): მქრქალი მინის ეფექტი, ტაქტილური უკუკავშირი, სწრაფი სცენარები და ბრძანებები ძიებაში (Ctrl+K / /), ბარათებში ჯვარედინი კავშირის ჩიპები, მობილური ქვედა პანელი, დროის ერთიანი ქვედა დოკი, ფილტრი „პიროვნებები და ბიოგრაფიები“ და ისტორიული გეგმები რუკების სელექტორში."
+   },
+   {
+    "t": "fix",
+    "ru": "Добавлены 146 отметок о захоронениях, 3 доски на ул. Цинамдзгвришвили, 18 биографий досок, 20 захоронений усыпальницы Багратиони и собора в Светицховели (12 с фото), 16 геопривязок событий, фото «Играющих дэвов» и 4 фото Commons; уточнены координаты могилы Грибоедова и скульптуры у метро «Церетели», локализованы имена скульпторов, дополнены карточки 4 некрополей и синхронизирована дата Марики Бараташвили.",
+    "en": "Added 146 burial notes, 3 plaques on Tsinamdzghvrishvili St, 18 plaque biographies, 20 royal and cathedral tombs in Svetitskhoveli (12 with photos), 16 event coordinates, a photo of Playing Devs and 4 Commons photos; corrected Griboyedov's grave and Tsereteli Metro sculpture coordinates, localized sculptor names, enriched 4 cemetery cards, and synced Marika Baratashvili's birth date.",
+    "ka": "დაემატა დაკრძალვის 146 აღნიშვნა, 3 დაფა წინამძღვრიშვილის ქუჩაზე, დაფების 18 ბიოგრაფია, სვეტიცხოვლის სამეფო საძვალის 20 საფლავი (12 ფოტოთი), მოვლენების 16 კოორდინატი, „მოთამაშე დევების“ და Commons-ის 4 ფოტო; დაზუსტდა გრიბოედოვის საფლავისა და მეტრო „წერეთლის“ სკულპტურის კოორდინატები, ითარგმნა მოქანდაკეთა სახელები, შეივსო 4 სასაფლაოს ბარათი და დაზუსტდა მარიკა ბარათაშვილის დაბადების თარიღი."
+   }
+  ]
+ },
+ {
   "version": "1.12.1",
   "date": "2026-12-21",
   "items": [

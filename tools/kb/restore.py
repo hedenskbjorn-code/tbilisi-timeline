@@ -1,9 +1,8 @@
 """Rebuild a knowledge.sqlite from the text dump made by dump.py.
 
 Refuses to overwrite an existing file. Rebuilds the derived virtual tables:
-entity_geo (entities with lat+lon) and claim_fts (claims with a non-empty value).
-Note: the original importer skips FTS for a couple of claims, so claim_fts may hold
-a few more rows than the original; claim itself is restored exactly.
+entity_geo (entities with lat+lon); claim_fts is filled by the triggers from schema.sql
+as the claims are inserted (claims with a non-empty value).
 
 Usage:
     python -P tools/kb/restore.py --out PATH [--dump DIR] [--verify]
@@ -48,10 +47,7 @@ def restore(dump_dir, out_path, verify=True):
         "INSERT INTO entity_geo SELECT rowid_, lon, lon, lat, lat FROM entity "
         "WHERE lat IS NOT NULL AND lon IS NOT NULL"
     )
-    con.execute(
-        "INSERT INTO claim_fts(value, entity_id, claim_type, lang) "
-        "SELECT value, entity_id, claim_type, COALESCE(lang,'') FROM claim WHERE value != ''"
-    )
+    # claim_fts is filled by the claim_fts_* triggers while the claims are inserted above
     con.commit()
     bad = con.execute("PRAGMA foreign_key_check").fetchall()
     con.close()

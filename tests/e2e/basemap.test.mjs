@@ -27,7 +27,8 @@ test("the controls: one checkbox, one slider, one list of sources; the old boxes
   assert.equal(await page.locator("#showPlan").count(), 1);
   assert.equal(await page.locator("#op").count(), 1);
   const opts = await page.locator("#topoSel option").evaluateAll((o) => o.map((x) => x.value));
-  assert.deepEqual(opts, ["auto", "plan", "t2", "t10", "t25", "t50", "t100"]);
+  assert.deepEqual(opts.slice(0, 7), ["auto", "plan", "t2", "t10", "t25", "t50", "t100"]);
+  assert.ok(opts.slice(7).some((v) => v === "p:1913"), "historical plans listed in #topoSel");
   assert.equal(await page.locator("#topoSel").inputValue(), "auto");
   assert.match(await page.locator("#showPlan").evaluate((e) => e.closest("label").textContent), /Old map of the chosen year/);
 });

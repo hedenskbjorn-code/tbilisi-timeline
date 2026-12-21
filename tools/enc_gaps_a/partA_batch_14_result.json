@@ -1,0 +1,49 @@
+[
+  {
+    "id": "E0893",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0898",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0899",
+    "status": "ok",
+    "intervals": [],
+    "undated": [
+      {
+        "ka": "მოღნინის II შესახვევი",
+        "ru": "2-й переулок Могнини",
+        "en": "Moghnini II Lane",
+        "quote": "ადრე მოღნინის II შესახვევი ერქვა."
+      }
+    ],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0901",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0902",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  }
+]

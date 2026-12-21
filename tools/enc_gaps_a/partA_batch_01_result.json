@@ -1,0 +1,223 @@
+[
+  {
+    "id": "E0003",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0004",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [
+      {
+        "ka": "ვასილ ბარნოვის ქუჩა",
+        "site": "без года",
+        "article": "до 1992 (участку улицы Васила Барнова в 1992 году присвоено имя И. Абашидзе; год начала не указан)",
+        "quote": "ვასილ პარნოვის ქუჩის მონაკვეთს ი. აპაშიძის სახელი ეწოდა 1992"
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0005",
+    "status": "ok",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": [
+      {
+        "quote": "1900 წ. გეგმაზე – როგორც. მელიქოვის (მელიქიშვილის) ქუჩა.",
+        "why": "На сайте для 1900–1923 указано только «მელიქოვის ქუჩა», тогда как в статье приведён параллельный вариант в скобках: «მელიქოვის (მელიქიშვილის) ქუჩა»."
+      }
+    ]
+  },
+  {
+    "id": "E0010",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0015",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1930,
+        "to": 1963,
+        "kind": "origin",
+        "ka": "გასწვრივი ქუჩა",
+        "ru": "Продольная улица",
+        "en": "Gastsvrivi Street",
+        "quote": "წარმოიქმნა XX ს. 30-იან წლებში. 1963-მდე გასწვრივი ქუჩა ერქვა"
+      }
+    ],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0016",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0017",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0018",
+    "status": "ok",
+    "intervals": [
+      {
+        "from": 1828,
+        "to": 1876,
+        "kind": "exact",
+        "ka": "კახეთის მოედანი",
+        "ru": "Кахетинская площадь",
+        "en": "Kakheti Square",
+        "quote": "1828-იდან იხსენიება როგორც კახეთის მოედანი, თბილისის % 1. “გეგმაზე დატანილია ავლაბრის მოედნის სახელწოდებით",
+        "ocr_year": {
+          "%": "1876"
+        }
+      },
+      {
+        "from": 1876,
+        "to": 1926,
+        "kind": "plan",
+        "ka": "ავლაბრის მოედანი",
+        "ru": "Авлабарская площадь",
+        "en": "Avlabari Square",
+        "quote": "თბილისის % 1. “გეგმაზე დატანილია ავლაბრის მოედნის სახელწოდებით (აქ „ავლაბრის ბაზარი', გაუქმდა 1191!). თბილისის ქუჩების 1926. შა \"ცნობარში შეტანილია როგორც კახეთის მოედანი",
+        "ocr_year": {
+          "%": "1876"
+        }
+      }
+    ],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0020",
+    "status": "ok",
+    "intervals": [],
+    "undated": [
+      {
+        "ka": "ორბელიანის ქუჩა",
+        "ru": "улица Орбелиани",
+        "en": "Orbeliani Street",
+        "quote": "ადრე იგი ორბელიანის ქუჩის ნაწილს წარმოადგენდა."
+      }
+    ],
+    "conflict": [
+      {
+        "ka": "პრესის ქუჩა",
+        "site": "1922–1965",
+        "article": "1922–1958 (в 1958 улице Прессы, а в 1965 обеим улицам присвоено имя Гиорги Атонели)",
+        "quote": "1922 მადათოვის ქუჩას კ. ვოლოდარსკის სახელი ეწოდა. დიდი ვანქისას – პრესისა. 1958 პრესის ქუჩას, 1965 კი ორივე ქუჩას გიორგი ათონელის სახელი მიეკუთვნა."
+      }
+    ],
+    "unsure": []
+  },
+  {
+    "id": "E0023",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0024",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0026",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0027",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0028",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0029",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0032",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0038",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0045",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0046",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  },
+  {
+    "id": "E0048",
+    "status": "none",
+    "intervals": [],
+    "undated": [],
+    "conflict": [],
+    "unsure": []
+  }
+]

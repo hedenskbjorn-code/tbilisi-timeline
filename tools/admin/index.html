@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>tbilisi-timeline · Локальная админка</title>
+  <link rel="stylesheet" href="/site/vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/site/vendor/maplibre-gl.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">tbilisi-timeline <span class="badge">admin · 127.0.0.1</span></div>
+    <nav class="tabs" id="main-tabs">
+      <button class="tab active" data-tab="objects">Объекты</button>
+      <button class="tab" data-tab="photos">Фото и photo_guard</button>
+      <button class="tab" data-tab="streets">Старые нейминги</button>
+      <button class="tab" data-tab="events">События</button>
+      <button class="tab" data-tab="release">Сборка и релиз</button>
+    </nav>
+    <div id="toast" class="toast"></div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: OBJECTS -->
+    <section class="panel active" id="tab-objects">
+      <div class="split">
+        <div class="sidebar">
+          <div class="controls">
+            <input id="obj-q" type="search" placeholder="Поиск по ID или названию (ru/en/ka)…">
+            <div class="row">
+              <select id="obj-layer">
+                <option value="">Все слои</option>
+                <option value="places">places (места/районы)</option>
+                <option value="monuments">monuments (памятники)</option>
+                <option value="sculptures">sculptures (скульптуры)</option>
+                <option value="plaques">plaques (доски)</option>
+                <option value="religious">religious (храмы)</option>
+              </select>
+              <select id="obj-gap">
+                <option value="">Все записи</option>
+                <option value="no_photo">Без фото</option>
+                <option value="no_desc">Без описания</option>
+                <option value="missing_lang">Не все 3 языка</option>
+              </select>
+            </div>
+            <div class="row">
+              <button id="obj-search-btn" class="primary">Найти</button>
+              <button id="obj-new-btn">+ Новый объект</button>
+            </div>
+          </div>
+          <div id="obj-list" class="list"></div>
+        </div>
+        <div class="editor" id="obj-editor">
+          <div class="muted">Выберите объект слева или нажмите «+ Новый объект».</div>
+        </div>
+        <div class="mapbox">
+          <div id="map-objects" class="map"></div>
+          <div class="map-hint">Клик или перетаскивание пина обновляет координаты</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PHOTOS & GUARD -->
+    <section class="panel" id="tab-photos">
+      <div class="split-2">
+        <div class="card">
+          <h3>Добавить фото с Wikimedia Commons</h3>
+          <div class="row">
+            <input id="cm-file" type="text" placeholder="URL Commons или File:Example.jpg">
+            <button id="cm-fetch" class="primary">Загрузить метаданные</button>
+          </div>
+          <div id="cm-preview" class="muted"></div>
+          <hr>
+          <h4>Привязать к объекту</h4>
+          <div class="row">
+            <select id="cm-layer">
+              <option value="monuments">monuments</option>
+              <option value="religious">religious</option>
+              <option value="sculptures">sculptures</option>
+              <option value="plaques">plaques</option>
+            </select>
+            <input id="cm-obj-id" type="text" placeholder="ID объекта">
+            <button id="cm-attach" class="ok" disabled>Привязать фото</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="row space">
+            <h3>Правила photo_guard.json</h3>
+            <button id="pg-apply">Применить apply_photo_guard.py</button>
+          </div>
+          <div class="row">
+            <select id="pg-action">
+              <option value="approve">Одобрить (approved)</option>
+              <option value="block">Заблокировать (blocklist)</option>
+            </select>
+            <input id="pg-id" type="text" placeholder="ID объекта (напр. OSM_w595516357)">
+            <input id="pg-file" type="text" placeholder="File:...">
+          </div>
+          <div class="row">
+            <input id="pg-note" type="text" placeholder="Основание (описание Commons, координаты, причина)">
+            <button id="pg-save" class="primary">Записать правило</button>
+          </div>
+          <div id="pg-lists" class="scroll-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STREETS -->
+    <section class="panel" id="tab-streets">
+      <div class="split-2">
+        <div class="sidebar">
+          <div class="controls">
+            <input id="st-q" type="search" placeholder="Поиск улицы (нынешнее или старое название)…">
+            <div class="row">
+              <button id="st-search-btn" class="primary">Найти</button>
+              <button id="st-new-btn">+ Новая улица</button>
+            </div>
+          </div>
+          <div id="st-list" class="list"></div>
+        </div>
+        <div class="editor" id="st-editor">
+          <div class="muted">Выберите улицу слева.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EVENTS -->
+    <section class="panel" id="tab-events">
+      <div class="split">
+        <div class="sidebar">
+          <div class="controls">
+            <input id="ev-q" type="search" placeholder="Поиск по году или тексту…">
+            <div class="row">
+              <select id="ev-cat">
+                <option value="">Все категории</option>
+                <option value="battle">battle</option>
+                <option value="invasion">invasion</option>
+                <option value="build">build</option>
+                <option value="oldest">oldest</option>
+                <option value="culture">culture</option>
+                <option value="city">city</option>
+                <option value="politics">politics</option>
+              </select>
+              <button id="ev-search-btn" class="primary">Найти</button>
+              <button id="ev-new-btn">+ Событие</button>
+            </div>
+          </div>
+          <div id="ev-list" class="list"></div>
+        </div>
+        <div class="editor" id="ev-editor">
+          <div class="muted">Выберите событие слева или создайте новое.</div>
+        </div>
+        <div class="mapbox">
+          <div id="map-events" class="map"></div>
+          <div class="map-hint">Клик по карте задаёт координаты place (lat/lng)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: RELEASE & BUILD -->
+    <section class="panel" id="tab-release">
+      <div class="split-2">
+        <div class="card">
+          <h3>Сборка и проверки</h3>
+          <div class="btn-grid">
+            <button data-run="apply_places">apply_places_edits.py</button>
+            <button data-run="apply_photo_guard">apply_photo_guard.py</button>
+            <button data-run="build_all" class="primary">build_all.py --apply</button>
+            <button data-run="db_build">db_build.py (обновить индекс)</button>
+            <button data-run="check_data" class="ok">node tests/check_data.mjs</button>
+            <button data-run="npm_test">npm test</button>
+            <button data-run="perf_diff">perf_diff.py (вес gzip)</button>
+            <button data-run="test_affected">test_affected.py --run</button>
+            <button data-run="check_new_photos">check_new_photos.py --online</button>
+          </div>
+          <h4>Вывод команды</h4>
+          <pre id="run-log" class="log">Готов к запуску…</pre>
+        </div>
+        <div class="card">
+          <h3>Новая версия в changelog.json</h3>
+          <div class="row">
+            <input id="cl-ver" type="text" placeholder="Версия X.Y.Z (напр. 1.9.14)">
+            <input id="cl-date" type="text" placeholder="YYYY-MM-DD">
+          </div>
+          <div id="cl-items"></div>
+          <div class="row">
+            <button id="cl-add-item">+ Пункт</button>
+            <button id="cl-save" class="primary">Сохранить changelog + build_version.py</button>
+          </div>
+          <hr>
+          <div class="row space">
+            <h3>Откат правок сессии</h3>
+            <button id="restore-btn" class="danger">Восстановить из архива</button>
+          </div>
+          <div id="backup-list" class="muted"></div>
+          <hr>
+          <h3>Статистика индекса (SQLite)</h3>
+          <div id="stats-table" class="scroll-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
