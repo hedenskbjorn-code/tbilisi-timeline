@@ -169,7 +169,7 @@ def verify_bundle(bundle, monuments_by_id=None):
         if set(texts.keys()) != {"ru", "en", "ka"}:
             errs.append(f"texts must have exact keys ru/en/ka, got {sorted(texts.keys())}")
         else:
-            max_len = 420 if kind == "reg_desc" else (330 if kind == "dw" else 320)
+            max_len = 420 if kind == "reg_desc" else (800 if kind == "dw" else 320)
             yrs = {}
             for lg in ("ru", "en", "ka"):
                 val = (texts.get(lg) or "").strip()

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ethnographic Museum of Tbilisi: walking excursion</title>
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="description" content="Relief-aware walking excursion through the Giorgi Chitaia Open Air Museum of Ethnography in Tbilisi: gentle lower-terrace loop and top-down route from Svan Tower to the main gate along real park trails, with elevations, GPX and sources.">
+<link rel="canonical" href="https://hedenskbjorn-code.github.io/tbilisi-timeline/ethno/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tbilisi through time">
+<meta property="og:title" content="Ethnographic Museum of Tbilisi: walking excursion">
+<meta property="og:description" content="Two relief-aware walking routes across the Giorgi Chitaia Open Air Museum of Ethnography with authentic relocated houses, towers, marani and archaeological monuments.">
+<meta property="og:url" content="https://hedenskbjorn-code.github.io/tbilisi-timeline/ethno/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:locale:alternate" content="ka_GE">
+<meta name="twitter:card" content="summary">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://thumb.wikimedia.org https://upload.wikimedia.org https://commons.wikimedia.org; font-src 'self' data: https://tiles.openfreemap.org; connect-src 'self' https://tiles.openfreemap.org https://cloudflareinsights.com; worker-src blob:; child-src blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="stylesheet" href="../vendor/maplibre-gl.css">
+<link rel="stylesheet" href="ethno.css">
+<link rel="stylesheet" href="../routes/stop_details.css">
+</head>
+<body>
+<header id="top">
+  <a id="home" href="../">&larr; <span id="homeTxt"></span></a>
+  <h1 id="title"></h1>
+  <div class="spacer"></div>
+  <select id="pagesSel" class="chip"></select>
+  <button id="share" class="chip" type="button"></button>
+  <a id="report" class="chip" href="../?report=ethno" style="text-decoration:none;display:inline-flex;align-items:center"></a>
+  <select id="lang" class="chip" aria-label="Language"><option value="ka">ქართული</option><option value="en">English</option><option value="ru">Русский</option></select>
+</header>
+<main>
+  <section id="list">
+    <div id="tabs" role="tablist"></div>
+    <div id="intro"></div>
+    <div id="tools">
+      <button id="locate" class="chip" type="button"></button>
+      <button id="gpx" class="chip" type="button"></button>
+    </div>
+    <div id="elevBox" hidden></div>
+    <details id="glossary"><summary id="glossSum"></summary><dl id="glossList"></dl></details>
+    <div id="where" role="status" aria-live="polite" hidden></div>
+    <ol id="cards"></ol>
+    <footer id="credits"></footer>
+  </section>
+  <div id="map" role="application"></div>
+  <div id="loading" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="loadingTxt"></span></div>
+</main>
+<script src="../vendor/maplibre-gl.js"></script>
+<script src="../routes/stop_details.js"></script>
+<script src="ethno.js"></script>
+<!-- Cloudflare Web Analytics: loaded by ../stats.js (?nostats=1 switches it off in this browser) --><script defer src="../stats.js"></script>
+</body>
+</html>

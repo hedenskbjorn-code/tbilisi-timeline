@@ -274,10 +274,10 @@ function renderObjectEditor(layer, obj, isNew) {
         el("label", {}, [`Название (${l.toUpperCase()})`, el("input", { type: "text", value: o.n[l] || "", oninput: (e) => { o.n[l] = e.target.value; checkScripts(o.n.ru, o.n.en, o.n.ka); } })])
       )),
       el("div", { class: "grid-3" }, ["ru", "en", "ka"].map((l) => {
-        const cnt = el("span", { class: "muted", text: `${(o.d[l] || "").length}/330` });
+        const cnt = el("span", { class: "muted", text: `${(o.d[l] || "").length}/800` });
         return el("label", {}, [
           el("span", {}, [`Описание (${l.toUpperCase()}) · `, cnt]),
-          el("textarea", { oninput: (e) => { o.d[l] = e.target.value; cnt.textContent = `${e.target.value.length}/330`; } }, [o.d[l] || ""]),
+          el("textarea", { oninput: (e) => { o.d[l] = e.target.value; cnt.textContent = `${e.target.value.length}/800`; } }, [o.d[l] || ""]),
         ]);
       })),
       scriptWarn

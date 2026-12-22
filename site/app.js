@@ -775,7 +775,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (sel) {
         sel.textContent = "";
         sel.setAttribute("aria-label", t().ariaPages); sel.title = t().ariaPages;
-        for (const [v, k] of [["./", "navMap"], ["entrances/", "navEntr"], ["run/", "navRun"], ["museums/", "navMus"], ["mtskheta/", "navMtskheta"], ["lost/", "navLost"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t()[k]; sel.appendChild(o); }
+        for (const [v, k] of [["./", "navMap"], ["entrances/", "navEntr"], ["run/", "navRun"], ["museums/", "navMus"], ["mtskheta/", "navMtskheta"], ["ethno/", "navEthno"], ["lost/", "navLost"]]) { const o = document.createElement("option"); o.value = v; o.textContent = t()[k]; sel.appendChild(o); }
         sel.value = "./";
       } }
     $("speed").setAttribute("aria-label", t().ariaSpeed);

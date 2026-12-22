@@ -14,9 +14,9 @@
     ru: {
       report: "Сообщить об ошибке",
       title: "Мцхета и Светицховели: экскурсия", home: "К карте с таймлайном", ariaPages: "Разделы сайта",
-      navMap: "Карта во времени", navEntr: "Парадные Тбилиси", navRun: "Маршрут TRC City Run", navMus: "Музеи Тбилиси", navMtskheta: "Экскурсия по Мцхете", navLost: "Утраченный Тбилиси",
+      navMap: "Карта во времени", navEntr: "Парадные Тбилиси", navRun: "Маршрут TRC City Run", navMus: "Музеи Тбилиси", navMtskheta: "Экскурсия по Мцхете", navEthno: "Этнографический музей", navLost: "Утраченный Тбилиси",
       share: "Скопировать ссылку", copied: "Ссылка скопирована", loading: "Загрузка карты…",
-      intro: (p) => `Экскурсионный маршрут «${p.title.ru}»: <b>${p.stops.length} объектов</b>, около <b>${num(p.route.length_km)} км</b>, примерно <b>${p.route.walk_min} мин</b> ходьбы без учёта осмотра. Старт: ${p.start.name.ru}.`,
+      intro: (p) => `Экскурсионный маршрут «${p.title.ru}»: <b>${p.stops.length} объектов</b>, около <b>${num(p.route.length_km)} км</b>, примерно <b>${p.route.walk_min} мин</b> ходьбы без учёта осмотра.${p.route.elev_min != null ? ` Высоты: <b>${p.route.elev_min}–${p.route.elev_max} м</b> (набор <b>+${p.route.ascent_m} м</b>, спуск <b>-${p.route.descent_m} м</b>).` : ""} Старт: ${p.start.name.ru}.`,
       tab: (t, n) => `${t} (${n})`, imgAlt: (n) => `Фото: ${n}`, locate: "Где я: ближайший объект", gpx: "Скачать GPX",
       busy: "Определяю положение…", denied: "Не удалось определить положение (разрешите доступ к геолокации в браузере).", nogeo: "Браузер не умеет определять положение.",
       nearest: (n, addr, d) => `Ближайший не отмеченный объект: № ${n}, ${addr}, примерно ${d} м по прямой. Положение остаётся в вашем браузере и никуда не отправляется.`,
@@ -38,9 +38,9 @@
     en: {
       report: "Report a problem",
       title: "Mtskheta & Svetitskhoveli: excursion", home: "To the timeline map", ariaPages: "Site sections",
-      navMap: "Timeline map", navEntr: "Entrance Halls of Tbilisi", navRun: "TRC City Run route", navMus: "Museums of Tbilisi", navMtskheta: "Mtskheta Excursion", navLost: "Lost Tbilisi",
+      navMap: "Timeline map", navEntr: "Entrance Halls of Tbilisi", navRun: "TRC City Run route", navMus: "Museums of Tbilisi", navMtskheta: "Mtskheta Excursion", navEthno: "Ethnographic Museum", navLost: "Lost Tbilisi",
       share: "Copy link", copied: "Link copied", loading: "Loading the map…",
-      intro: (p) => `Excursion route "${p.title.en}": <b>${p.stops.length} landmarks</b>, about <b>${num(p.route.length_km)} km</b>, roughly <b>${p.route.walk_min} min</b> of walking excluding visits. Starts at ${p.start.name.en}.`,
+      intro: (p) => `Excursion route "${p.title.en}": <b>${p.stops.length} landmarks</b>, about <b>${num(p.route.length_km)} km</b>, roughly <b>${p.route.walk_min} min</b> of walking excluding visits.${p.route.elev_min != null ? ` Elevation: <b>${p.route.elev_min}–${p.route.elev_max} m</b> (ascent <b>+${p.route.ascent_m} m</b>, descent <b>-${p.route.descent_m} m</b>).` : ""} Starts at ${p.start.name.en}.`,
       tab: (t, n) => `${t} (${n})`, imgAlt: (n) => `Photo: ${n}`, locate: "Where am I: nearest site", gpx: "Download GPX",
       busy: "Finding the position…", denied: "The position could not be found (allow location access in the browser).", nogeo: "The browser cannot find the position.",
       nearest: (n, addr, d) => `The nearest unvisited site: no. ${n}, ${addr}, about ${d} m in a straight line. Your position stays in your browser and is sent nowhere.`,
@@ -62,9 +62,9 @@
     ka: {
       report: "შეცდომის შეტყობინება",
       title: "მცხეთა და სვეტიცხოველი: ექსკურსია", home: "ისტორიულ რუკაზე", ariaPages: "საიტის განყოფილებები",
-      navMap: "რუკა დროში", navEntr: "თბილისური სადარბაზოები", navRun: "TRC City Run-ის მარშრუტი", navMus: "თბილისის მუზეუმები", navMtskheta: "ექსკურსია მცხეთაში", navLost: "დაკარგული თბილისი",
+      navMap: "რუკა დროში", navEntr: "თბილისური სადარბაზოები", navRun: "TRC City Run-ის მარშრუტი", navMus: "თბილისის მუზეუმები", navMtskheta: "ექსკურსია მცხეთაში", navEthno: "ეთნოგრაფიული მუზეუმი", navLost: "დაკარგული თბილისი",
       share: "ბმულის კოპირება", copied: "ბმული დაკოპირდა", loading: "რუკა იტვირთება…",
-      intro: (p) => `საექსკურსიო მარშრუტი „${p.title.ka}“: <b>${p.stops.length} ძეგლი</b>, დაახლოებით <b>${num(p.route.length_km)} კმ</b>, სიარულით <b>${p.route.walk_min} წთ</b>. სტარტი: ${p.start.name.ka}.`,
+      intro: (p) => `საექსკურსიო მარშრუტი „${p.title.ka}“: <b>${p.stops.length} ძეგლი</b>, დაახლოებით <b>${num(p.route.length_km)} კმ</b>, სიარულით <b>${p.route.walk_min} წთ</b>.${p.route.elev_min != null ? ` სიმაღლეები: <b>${p.route.elev_min}–${p.route.elev_max} მ</b> (აღმართი <b>+${p.route.ascent_m} მ</b>, დაღმართი <b>-${p.route.descent_m} მ</b>).` : ""} სტარტი: ${p.start.name.ka}.`,
       tab: (t, n) => `${t} (${n})`, imgAlt: (n) => `ფოტო: ${n}`, locate: "სად ვარ: უახლოესი ძეგლი", gpx: "GPX-ის ჩამოტვირთვა",
       busy: "მდებარეობა დგინდება…", denied: "მდებარეობის დადგენა ვერ მოხერხდა (ბრაუზერში მდებარეობაზე წვდომა დაუშვით).", nogeo: "ბრაუზერს მდებარეობის დადგენა არ შეუძლია.",
       nearest: (n, addr, d) => `უახლოესი მოუნიშნავი ძეგლი: № ${n}, ${addr}, სწორი ხაზით დაახლოებით ${d} მ. თქვენი მდებარეობა ბრაუზერში რჩება და არსად იგზავნება.`,
@@ -193,7 +193,7 @@
     if (sel) {
       sel.setAttribute("aria-label", L.ariaPages);
       sel.textContent = "";
-      for (const [v, k] of [["../", "navMap"], ["../entrances/", "navEntr"], ["../run/", "navRun"], ["../museums/", "navMus"], ["../mtskheta/", "navMtskheta"], ["../lost/", "navLost"]]) {
+      for (const [v, k] of [["../", "navMap"], ["../entrances/", "navEntr"], ["../run/", "navRun"], ["../museums/", "navMus"], ["../mtskheta/", "navMtskheta"], ["../ethno/", "navEthno"], ["../lost/", "navLost"]]) {
         const o = document.createElement("option"); o.value = v; o.textContent = L[k]; sel.appendChild(o);
       }
       sel.value = "../mtskheta/";
@@ -211,10 +211,71 @@
       box.textContent = "";
       box.appendChild(el("h2", "it", L.title));
       const p = el("span"); p.innerHTML = L.intro(part); box.appendChild(p);
+      renderElev();
       renderCards();
     }
     const cr = $("credits"); cr.textContent = "";
     for (const p of L.credits) cr.appendChild(el("p", "", p));
+  }
+
+  function renderElev() {
+    const box = $("elevBox");
+    if (!box || !part || !part.stops || !part.stops.some((s) => s.elev_m != null)) {
+      if (box) box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.textContent = "";
+    const stops = part.stops;
+    const minE = part.route.elev_min ?? Math.min(...stops.map((s) => s.elev_m));
+    const maxE = part.route.elev_max ?? Math.max(...stops.map((s) => s.elev_m));
+    const span = Math.max(10, maxE - minE);
+    const unit = lang === "en" ? "m" : (lang === "ka" ? "მ" : "м");
+    const hd = el("div", "elev-hd");
+    hd.appendChild(el("span", "", `${minE}–${maxE} ${unit}`));
+    hd.appendChild(el("span", "", `+${part.route.ascent_m} / -${part.route.descent_m} ${unit}`));
+    box.appendChild(hd);
+
+    const W = 400, H = 64, PX = 10, PY = 8;
+    let cum = 0;
+    const dists = stops.map((s, i) => (cum += i === 0 ? 0 : (s.leg_m || 50)));
+    const maxD = Math.max(1, dists[dists.length - 1]);
+    const pts = stops.map((s, i) => {
+      const x = PX + ((dists[i] / maxD) * (W - 2 * PX));
+      const y = PY + (1 - (s.elev_m - minE) / span) * (H - 2 * PY);
+      return { s, x: +x.toFixed(1), y: +y.toFixed(1) };
+    });
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const polyPts = pts.map((p) => `${p.x},${p.y}`).join(" ");
+    const area = document.createElementNS(ns, "polygon");
+    area.setAttribute("points", `${pts[0].x},${H - PY} ${polyPts} ${pts[pts.length - 1].x},${H - PY}`);
+    area.setAttribute("fill", "var(--accent)");
+    area.setAttribute("fill-opacity", "0.14");
+    svg.appendChild(area);
+    const line = document.createElementNS(ns, "polyline");
+    line.setAttribute("points", polyPts);
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "var(--accent)");
+    line.setAttribute("stroke-width", "2.2");
+    line.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(line);
+    for (const pt of pts) {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y);
+      c.setAttribute("r", pt.s.n === active ? "5.2" : "3.5");
+      c.setAttribute("fill", pt.s.n === active ? "#1c7ed6" : "var(--accent)");
+      c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", "1.5");
+      c.dataset.stop = String(pt.s.n);
+      const tt = document.createElementNS(ns, "title");
+      tt.textContent = `#${pt.s.n} ${L3(pt.s.name)} (${pt.s.elev_m} ${unit})`;
+      c.appendChild(tt);
+      c.addEventListener("click", () => select(pt.s.n, { fly: true, scroll: true }));
+      svg.appendChild(c);
+    }
+    box.appendChild(svg);
   }
 
   function select(n, opt) {
@@ -222,6 +283,11 @@
     active = n;
     for (const k of Object.keys(markers)) markers[k].getElement().classList.toggle("active", +k === n);
     document.querySelectorAll(".card").forEach((c) => c.classList.toggle("active", c.id === "s" + n));
+    document.querySelectorAll("#elevBox circle").forEach((c) => {
+      const on = +c.dataset.stop === n;
+      c.setAttribute("r", on ? "5.2" : "3.5");
+      c.setAttribute("fill", on ? "#1c7ed6" : "var(--accent)");
+    });
     const s = part.stops.find((x) => x.n === n);
     if (!s) return;
     if (opt.fly && map) map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), 16.5), duration: 800 });

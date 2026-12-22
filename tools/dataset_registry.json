@@ -16,6 +16,7 @@
     "lost.json": {"sqlite_layer": null, "exclusion_reason": "lost buildings GeoJSON; valid id=0 is preserved in ID checks", "id_check": "geojson_feature_id", "allow_zero_id": true, "ph_in_photos": true},
     "lost_tours.json": {"sqlite_layer": null, "exclusion_reason": "walking routes for lost buildings", "id_check": null},
     "mtskheta_tour.json": {"sqlite_layer": null, "exclusion_reason": "Mtskheta & Armazi walking routes; checked by schema, leg_m, route distance and photos", "id_check": "tour_parts_stops", "ph_in_photos": true},
+    "ethno_tour.json": {"sqlite_layer": null, "exclusion_reason": "Ethnographic Museum relief-aware walking routes; checked by schema, leg_m, route distance and photos", "id_check": "tour_parts_stops", "ph_in_photos": true},
     "museum_tours.json": {"sqlite_layer": null, "exclusion_reason": "museum walking routes; checked by route distance and photos", "id_check": "tour_parts_stops", "ph_in_photos": true},
     "history_events.json": {"sqlite_layer": null, "exclusion_reason": "timeline events; checked by schema, duplicates, battle count and bibliography", "id_check": null},
     "rulers.json": {"sqlite_layer": null, "exclusion_reason": "states and rulers timeline; checked by schema and MIN sync", "id_check": null},

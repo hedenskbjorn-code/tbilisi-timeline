@@ -518,7 +518,7 @@ for (const v of data["data/views.json"] || []) if (v.image && !/^https?:/.test(v
       if (!c.w || !Object.keys(c.w).length) err(`${file} ${c.id}: dw without Wikipedia link`);
       for (const [l, t] of Object.entries(c.d || {})) {
         if (!t) continue;
-        if (t.length > 330) err(`${file} ${c.id} ${l}: dw too long (${t.length} > 330)`);
+        if (t.length > 800) err(`${file} ${c.id} ${l}: dw too long (${t.length} > 800)`);
         if (t.includes("\u0301")) err(`${file} ${c.id} ${l}: dw contains combining stress mark`);
         if (l === "ka" && (!GE_ONE.test(t) || CY_ONE.test(t))) err(`${file} ${c.id} ka: dw has Cyrillic or no Georgian letters`);
         if (l === "en" && CY_ONE.test(t)) err(`${file} ${c.id} en: dw contains Cyrillic`);

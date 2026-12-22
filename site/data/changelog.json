@@ -1,5 +1,41 @@
 [
  {
+  "version": "1.14.0",
+  "date": "2026-12-22",
+  "items": [
+   {
+    "t": "new",
+    "ru": "Новая страница-тур по Этнографическому музею (/ethno/): два маршрута по реальным тропам парка с учётом рельефа, SVG-профиль высот, описания интерьеров, глоссарий терминов и GPX.",
+    "en": "New Open-Air Ethnographic Museum tour page (/ethno/): two relief-aware park trail routes, interactive SVG elevation profile, interior descriptions, term glossary, and GPX export.",
+    "ka": "ეთნოგრაფიული მუზეუმის ახალი ტურის გვერდი (/ethno/): რელიეფზე გათვლილი ორი მარშრუტი პარკის ბილიკებზე, სიმაღლეების ინტერაქტიული SVG პროფილი, ინტერიერის აღწერები, ტერმინების ლექსიკონი და GPX."
+   },
+   {
+    "t": "new",
+    "ru": "Интерактивный SVG-профиль высот SRTM 30 м на странице Мцхеты (/mtskheta/), включая перепад высот для Армази и Джвари.",
+    "en": "Interactive SRTM 30m SVG elevation profile on the Mtskheta tour page (/mtskheta/), covering the Armazi and Jvari climbs.",
+    "ka": "SRTM 30 მ სიმაღლეების ინტერაქტიული SVG პროფილი მცხეთის გვერდზე (/mtskheta/), არმაზისა და ჯვრის აღმართების ჩათვლით."
+   },
+   {
+    "t": "new",
+    "ru": "Научные источники из томов II–V трудов Г. Читая и расширенный лимит описаний карточек до 800 символов.",
+    "en": "Scholarly citations from G. Chitaia's Collected Works (Vols. II–V) and expanded card description limit up to 800 characters.",
+    "ka": "გ. ჩიტაიას შრომების II–V ტომების სამეცნიერო წყაროები და ბარათების აღწერის 800 სიმბოლომდე გაზრდილი ლიმიტი."
+   },
+   {
+    "t": "fix",
+    "ru": "Обогащены карточки музеев (Еврейский музей, Этнографический музей, Музей Джанашиа), квартала Кала (цеха-амкары), Сабурталинского пантеона (+12 имён), Эшерского дольмена и объектов Мцхеты.",
+    "en": "Enriched cards for museums (Jewish Museum, Open-Air Museum, Janashia Museum), Kala (amkari guilds), Saburtalo Pantheon (+12 figures), Eshera dolmen, and Mtskheta landmarks.",
+    "ka": "შევსებულია მუზეუმების (ებრაელთა მუზეუმი, ეთნოგრაფიული მუზეუმი, ჯანაშიას მუზეუმი), კალას (ამქრები), საბურთალოს პანთეონის (+12 სახელი), ეშერის დოლმენისა და მცხეთის ბარათები."
+   },
+   {
+    "t": "fix",
+    "ru": "Добавлены проверенные фото экспонатов музея, переводы и исправления дат, а также привязаны библиографические ссылки и дословные цитаты.",
+    "en": "Added verified museum exhibit photos, translations, date fixes, and linked bibliographic references with verbatim quotes.",
+    "ka": "დამატებულია მუზეუმის ექსპონატების შემოწმებული ფოტოები, თარგმანები, თარიღების შესწორებები და ბიბლიოგრაფიული ბმულები სიტყვასიტყვითი ციტატებით."
+   }
+  ]
+ },
+ {
   "version": "1.13.0",
   "date": "2026-12-21",
   "items": [

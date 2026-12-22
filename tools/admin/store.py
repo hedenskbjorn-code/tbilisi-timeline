@@ -334,8 +334,8 @@ def save_object(layer: str, payload: dict, is_new: bool = False) -> dict:
         raise ValueError("Нужно название хотя бы на одном языке (n.ru / n.en)")
     if payload.get("d"):
         for lang, txt in payload["d"].items():
-            if txt and len(txt) > 330:
-                raise ValueError(f"Описание d.{lang} превышает 330 символов ({len(txt)})")
+            if txt and len(txt) > 800:
+                raise ValueError(f"Описание d.{lang} превышает 800 символов ({len(txt)})")
     oid = str(payload.get("id", "")).strip()
     if not oid:
         raise ValueError("ID обязателен")

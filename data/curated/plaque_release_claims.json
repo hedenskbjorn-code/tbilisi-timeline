@@ -903,7 +903,7 @@
     {
       "plaque": "node12046400802",
       "lang": "ka",
-      "value": "კონსტანტინე დავითის ძე ერისთავი (დ. 3 თებერვალი, [ ძვ. სტ. 22 იანვარი], 1889, სალომინაო — გ. 12 მარტი, 1975, თბილისი) — ქართველი ქირურგი, პროფესორი, საქართველოს მეცნიერებათა აკადემიის აკადემიკოსი (1950), სოციალისტური შრომის გმირი, იყო საქართველოს ქირურგიული საზოგადოების... დაკრძალულია დიდუბის პანთეონში.",
+      "value": "კონსტანტინე დავითის ძე ერისთავი (დ. 3 თებერვალი, [ ძვ. სტ. 22 იანვარი], 1889, სალომინაო — გ. 12 მარტი, 1975, თბილისი) — ქართველი ქირურგი, პროფესორი, საქართველოს მეცნიერებათა აკადემიის აკადემიკოსი (1950), სოციალისტური შრომის გმირი. დაკრძალულია დიდუბის პანთეონში.",
       "source": "pp_books_pantheons_tbilisi__Panteoni_Tbilisi_2026",
       "page": "didube",
       "quote": "კონსტანტინე ერისთავი, 1889—1975 (Эристави, Константин Давидо- вич)",
@@ -1513,13 +1513,13 @@
       "claim_id": 74098
     },
     {
+      "claim_id": 73607,
       "plaque": "node12193291530",
       "lang": "en",
-      "value": "Titsian Tabidze (Georgian: ტიციან ტაბიძე, simply referred to as Titsiani; Georgian: ტიციანი) (21 March [O.S. 9 March] 1890 – 16 December 1937), was a Georgian poet and one of the leaders of the Georgian symbolist movement. Buried at Mtatsminda Pantheon.",
+      "value": "Titsian Tabidze (Georgian: ტიციან ტაბიძე, simply referred to as Titsiani; Georgian: ტიციანი) (2 April [O.S. 21 March] 1895 – 16 December 1937), was a Georgian poet and one of the leaders of the Georgian symbolist movement. Buried at Mtatsminda Pantheon.",
       "source": "pp_books_pantheons_tbilisi__Panteoni_Tbilisi_2026",
       "page": "mtatsminda",
-      "quote": "ტიციან ტაბიძე, 1895—1937 (Табидзе, Тициан Юстинович)",
-      "claim_id": 73607
+      "quote": "ტიციან ტაბიძე, 1895—1937 (Табидзе, Тициан Юстинович)"
     },
     {
       "plaque": "node12193291530",
@@ -1540,13 +1540,13 @@
       "claim_id": 73606
     },
     {
+      "claim_id": 73610,
       "plaque": "node12193291533",
       "lang": "en",
-      "value": "Titsian Tabidze (Georgian: ტიციან ტაბიძე, simply referred to as Titsiani; Georgian: ტიციანი) (21 March [O.S. 9 March] 1890 – 16 December 1937), was a Georgian poet and one of the leaders of the Georgian symbolist movement. Buried at Mtatsminda Pantheon.",
+      "value": "Titsian Tabidze (Georgian: ტიციან ტაბიძე, simply referred to as Titsiani; Georgian: ტიციანი) (2 April [O.S. 21 March] 1895 – 16 December 1937), was a Georgian poet and one of the leaders of the Georgian symbolist movement. Buried at Mtatsminda Pantheon.",
       "source": "pp_books_pantheons_tbilisi__Panteoni_Tbilisi_2026",
       "page": "mtatsminda",
-      "quote": "ტიციან ტაბიძე, 1895—1937 (Табидзе, Тициан Юстинович)",
-      "claim_id": 73610
+      "quote": "ტიციან ტაბიძე, 1895—1937 (Табидзе, Тициан Юстинович)"
     },
     {
       "plaque": "node12193291533",
@@ -4994,6 +4994,24 @@
       "page": "didube",
       "quote": "რაფიელ აგლაძე, 1911—1989 (Агладзе, Рафаэль Ильич)",
       "claim_id": 73636
+    },
+    {
+      "claim_id": 24123,
+      "plaque": "node11034826181",
+      "lang": "en",
+      "value": "Alexander Nikolayevich Javakhishvili (Georgian: ალექსანდრე ნიკოლოზის ძე ჯავახიშვილი; born 17 August 1875, in Gori, Georgia – died January 22, 1973, Tbilisi, Georgia) was a Soviet and Georgian geographer and anthropologist.",
+      "source": "https://en.wikipedia.org/wiki/Alexander_Javakhishvili",
+      "page": "1",
+      "quote": "Alexander Nikolayevich Javakhishvili (August 17, 1875 - January 22, 1973) was a prominent Soviet and Georgian geographer and anthropologist"
+    },
+    {
+      "claim_id": 26287,
+      "plaque": "node12789480935",
+      "lang": "ka",
+      "value": "დავით ევგენის ძე რონდელი (ნამდვილი გვარი ცაგარეიშვილი) (დ. 11 აპრილი, 1904, ქუთაისი — გ. 12 მარტი, 1976, თბილისი) — ქართველი კინორეჟისორი.",
+      "source": "https://ka.wikipedia.org/wiki/დავით_რონდელი",
+      "page": "1",
+      "quote": "დავით ევგენის ძე რონდელი (დ. 11 აპრილი, 1904, ქუთაისი — გ. 12 მარტი, 1976, თბილისი)"
     }
   ]
 }

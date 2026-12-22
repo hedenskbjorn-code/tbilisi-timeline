@@ -1052,18 +1052,6 @@
         }
       }
     },
-    "node12046400802": {
-      "fields": {
-        "d": {
-          "expected": "0691139f076cb56dce909d7d3991210841b12b50bfb69ef6e5e59bccf8b0e2ef",
-          "value": {
-            "ru": "Константин Давидович Эристави (груз. კონსტანტინე დავითის ძე ერისთავი; 22 февраля 1889, Саломинао — 12 марта 1975, Тбилиси) — советский грузинский хирург, доктор медицинских наук, профессор, академик АН Грузинской ССР, заслуженный деятель науки Грузинской ССР.",
-            "ka": "კონსტანტინე დავითის ძე ერისთავი (დ. 3 თებერვალი, [ ძვ. სტ. 22 იანვარი], 1889, სალომინაო — გ. 12 მარტი, 1975, თბილისი) — ქართველი ქირურგი, პროფესორი, საქართველოს მეცნიერებათა აკადემიის აკადემიკოსი (1950), სოციალისტური შრომის გმირი, იყო საქართველოს ქირურგიული საზოგადოების...",
-            "en": "Konstantine Eristavi (3 February [O.S. 22 January] / 22 February 1889, Salominao – 12 March 1975, Tbilisi) was a Georgian Soviet surgeon, Doctor of Medical Sciences, professor, Academician of the Georgian SSR Academy of Sciences (1950), Honored Scientist of the Georgian SSR, and Hero of Socialist Labor."
-          }
-        }
-      }
-    },
     "node12046400806": {
       "fields": {
         "d": {

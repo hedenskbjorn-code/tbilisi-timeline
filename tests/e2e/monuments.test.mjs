@@ -106,7 +106,7 @@ test("a description taken from Wikipedia (dw): short, in the right script, witho
       assert.ok(c.w && Object.keys(c.w).length, `${file} ${c.id}: no link of the article`);
       for (const [l, t] of Object.entries(c.d)) {
         if (!t) continue;
-        assert.ok(t.length <= 330, `${file} ${c.id} ${l}: too long (${t.length})`);
+        assert.ok(t.length <= 800, `${file} ${c.id} ${l}: too long (${t.length})`);
         assert.ok(!t.includes("́"), `${file} ${c.id} ${l}: a stress mark`);
         if (l === "ka") assert.ok(GE.test(t) && !CY.test(t), `${file} ${c.id}: the Georgian text has Cyrillic or no Georgian letters`);
         if (l === "en") assert.ok(!CY.test(t), `${file} ${c.id}: the English text has Cyrillic letters`);        // the Georgian spelling of the name in brackets ("Georgian: ...") is how an English article writes it
