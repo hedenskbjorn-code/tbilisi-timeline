@@ -24,6 +24,14 @@
       "sha256": "eed9c0d714499fc9fdb5c9e1def1987b7697e12d3bd2cea4003dc0ad03d71367",
       "bytes": 119079
     },
+    "data/curated/passports_rewritten.json": {
+      "sha256": "2ddf9fba707106f39efac6c69a62cb72f15bac8e9d81ca26b01cea2faee2ea1e",
+      "bytes": 6983151
+    },
+    "data/curated/register_passport_translations.json": {
+      "sha256": "c686bfe7c7f15fa14893ce9a108e2b0af9c576ebd193ef66c08a8bef7e916ed9",
+      "bytes": 538079
+    },
     "data/curated/tbilisi_monuments_full.csv": {
       "sha256": "699043e16f4bc6786b3c8c8afc07970da92812070ea27931d501c1fbb6b1b8bb",
       "bytes": 181413

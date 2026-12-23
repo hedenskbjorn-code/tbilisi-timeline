@@ -1,5 +1,35 @@
 [
  {
+  "version": "1.15.0",
+  "date": "2026-12-22",
+  "items": [
+   {
+    "t": "new",
+    "ru": "Очеловечены 2570 паспортов госреестра (исходные технические тексты сохранены под спойлером), первичные источники отделены от «Дополнительной информации» (Википедии), а в карточках правителей появились «Ключевые события правления».",
+    "en": "Rewrote 2,570 heritage register passports into readable prose (original technical texts kept collapsible), separated primary sources from 'Further reading' (Wikipedia), and added 'Key events during rule' links to ruler cards.",
+    "ka": "გადაიწერა 2570 ძეგლის პასპორტი (ორიგინალი ტექნიკური ტექსტი შენახულია ჩამოსაშლელ ბლოკში), პირველწყაროები გამოეყო «დამატებით ინფორმაციას» (ვიკიპედია), ხოლო მმართველთა ბარათებს დაემატა «მმართველობის მთავარი მოვლენები»."
+   },
+   {
+    "t": "fix",
+    "ru": "Художественно и научно обновлены все 24 карточки экскурсии по Мцхете (/mtskheta/) с опорой на А. Апакидзе и Г. Читая, а также переписаны 9 сухих карточек в /museums/, /lost/ и /ethno/.",
+    "en": "Upgraded all 24 Mtskheta excursion cards (/mtskheta/) with A. Apakidze and G. Chitaia scholarship, and rewrote 9 dry/stub cards across /museums/, /lost/, and /ethno/.",
+    "ka": "მხატვრულად და მეცნიერულად განახლდა მცხეთის ექსკურსიის ყველა 24 ბარათი (/mtskheta/) ა. აფაქიძისა და გ. ჩიტაიას შრომებზე დაყრდნობით, ასევე გადაიწერა 9 მშრალი ბარათი /museums/, /lost/ და /ethno/ გვერდებზე."
+   },
+   {
+    "t": "fix",
+    "ru": "Добавлены покровители тбилисских цехов-амкаров (Иаван и Тобел для кузнецов, св. Георгий Хахмати, Ноев ковчег, пророк Илия) в Калу и /ethno/, а также ещё 9 имён в Сабурталинский пантеон.",
+    "en": "Added Tbilisi amkari guild patrons (Iavan and Tobel for smiths, St. George of Khakhmati, Noah's Ark, Prophet Elijah) to Kala and /ethno/, plus 9 more verified figures to Saburtalo Pantheon.",
+    "ka": "კალასა და /ethno/ ბარათებში დაემატა თბილისური ამქრების მფარველები (მჭედლების — იავანი და თობელი, ხახმატის წმ. გიორგი, ნოეს კიდობანი, ილია წინასწარმეტყველი) და საბურთალოს პანთეონს +9 სახელი."
+   },
+   {
+    "t": "fix",
+    "ru": "Заменены 36 главных вики-источников на подтверждённые книги, добавлена 51 книжная ссылка в rulers.json, расширена библиография (+12 трудов), уточнён дисклеймер и исправлен быстрый сценарий «Рядом со мной».",
+    "en": "Replaced 36 primary Wikipedia sources with verified books, added 51 book citations to rulers.json, expanded bibliography (+12 core works), refined welcome disclaimer, and fixed the 'Near me' story hook.",
+    "ka": "ვიკიპედიის 36 მთავარი წყარო შეიცვალა წიგნებით, rulers.json-ს დაემატა 51 წიგნის წყარო, გაფართოვდა ბიბლიოგრაფია (+12 ნაშრომი), დაზუსტდა დისქლეიმერი და გასწორდა «ჩემთან ახლოს» სცენარი."
+   }
+  ]
+ },
+ {
   "version": "1.14.0",
   "date": "2026-12-22",
   "items": [

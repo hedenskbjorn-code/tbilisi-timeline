@@ -449,6 +449,48 @@
       "basis": "Visually verified Commons photo (Kakhi Kuloshvili, CC BY-SA 4.0) showing the Svanetian defensive stone tower on the upper ridge of the Ethnographic Museum.",
       "by": "antigravity",
       "date": "2026-12-22"
+    },
+    {
+      "id": "reg16006",
+      "file": "File:2024-07-20 Entrance to Nona Gaprindashvili Chess Palace.jpg",
+      "basis": "Visually verified Commons photo showing the entrance canopy and decorative screen of Tbilisi Chess Palace (Kostava 37a).",
+      "by": "antigravity",
+      "date": "2026-12-22"
+    },
+    {
+      "id": "reg4490",
+      "file": "File:რუსთაველის გამზირი 15.jpg",
+      "basis": "Visually verified Commons photo showing Rustaveli Ave 15 (Renaissance/Baroque facade with Pasha Bank ground floor).",
+      "by": "antigravity",
+      "date": "2026-12-22"
+    },
+    {
+      "id": "reg4547",
+      "file": "File:რუსთაველის გამზირი 40.jpg",
+      "basis": "Visually verified Commons photo showing Rustaveli Ave 40 (4-story mansard roof and rusticated stone facade).",
+      "by": "antigravity",
+      "date": "2026-12-22"
+    },
+    {
+      "id": "reg3005",
+      "file": "File:St. Peter & Paul cathedral, Tbilisi (A).jpg",
+      "basis": "Visually verified Commons photo showing Saints Peter and Paul Catholic Church (Javakhishvili 55).",
+      "by": "antigravity",
+      "date": "2026-12-22"
+    },
+    {
+      "id": "reg4746",
+      "file": "File:გრიბოედოვის ქ. 23.jpg",
+      "basis": "Visually verified Commons photo showing Griboedov St 23 with visible house number 23.",
+      "by": "antigravity",
+      "date": "2026-12-22"
+    },
+    {
+      "id": "OSM_n11777095058",
+      "file": "File:Mirza Shafi Vazeh bust in Tbilisi.jpg",
+      "basis": "Commons file title and Botanical Garden Muslim cemetery coordinates match Mirza Shafi Vazeh bust (OSM_n11777095058).",
+      "by": "antigravity",
+      "date": "2026-12-22"
     }
   ],
   "blocklist": [
@@ -500,6 +542,20 @@
       "why": "Commons file (category 'Mikheil Meskhi Stadium') depicts the 2014 statue by Gogi Shkhvatsabaia at Mikheil Meskhi Stadium (KAW_199, lat 41.72502), 5.3 km away from OSM_n11932319870 (1980 monument by O. Kalandarishvili, lat 41.711072)",
       "by": "gemini, from 2026-12-20 audit",
       "date": "2026-12-21"
+    },
+    {
+      "id": "OSM_n11777095059",
+      "file": "File:Mirza Shafi Vazeh bust in Tbilisi.jpg",
+      "why": "Commons filename explicitly identifies Mirza Shafi Vazeh bust in Tbilisi (OSM_n11777095058), not Mirza Fatali Akhundov (OSM_n11777095059)",
+      "by": "antigravity",
+      "date": "2026-12-22"
+    },
+    {
+      "id": "KAW_201",
+      "file": "File:Boris Paichadze Dinamo Arena, Samtredia - Qarabağ.jpg",
+      "why": "Depicts a football match inside Dinamo Arena stadium, not the 2015 bronze statue of Boris Paichadze by Iv. Tsiskadze",
+      "by": "antigravity",
+      "date": "2026-12-22"
     }
   ]
 }

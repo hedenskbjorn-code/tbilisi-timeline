@@ -71,6 +71,24 @@ def build_state() -> tuple[dict, dict[Path, str]]:
 
     new_index = ASSET_TAG_RE.sub(_sub_asset, INDEX_PATH.read_text(encoding="utf-8"))
     files_map["index.html"] = sha8(new_index.encode("utf-8"))
+
+    subpage_files: dict[Path, str] = {}
+    for sub_idx in sorted(SITE.glob("*/index.html")):
+        def _sub_page_asset(m: re.Match, base_dir: Path = sub_idx.parent) -> str:
+            prefix, url, suffix = m.group(1), m.group(2), m.group(3)
+            if url.startswith(("http://", "https://", "//")):
+                return m.group(0)
+            target = (base_dir / url).resolve()
+            if not target.is_file():
+                return m.group(0)
+            try:
+                rel = target.relative_to(SITE.resolve()).as_posix()
+            except ValueError:
+                return m.group(0)
+            h = sha8(norm_bytes(target))
+            files_map.setdefault(rel, h)
+            return f"{prefix}{url}?v={h}{suffix}"
+        subpage_files[sub_idx] = ASSET_TAG_RE.sub(_sub_page_asset, sub_idx.read_text(encoding="utf-8"))
     sw_src = SW_PATH.read_text(encoding="utf-8")
     shell_match = SHELL_RE.search(sw_src)
     if not shell_match:
@@ -105,6 +123,7 @@ def build_state() -> tuple[dict, dict[Path, str]]:
         INDEX_PATH: new_index,
         SW_PATH: new_sw,
         MANIFEST_PATH: json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n",
+        **subpage_files,
     }
     return manifest, files
 

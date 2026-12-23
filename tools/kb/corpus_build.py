@@ -31,10 +31,10 @@ CHUNK = 3000
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS doc (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, path TEXT, lang TEXT,
-  title TEXT, url TEXT, source_key_prefix TEXT, sha256 TEXT, n_pages INTEGER, built_at TEXT);
+  title TEXT, url TEXT, source_key_prefix TEXT, sha256 TEXT, n_pages INTEGER, built_at TEXT, family INTEGER);
 CREATE TABLE IF NOT EXISTS page (
   id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL REFERENCES doc(id) ON DELETE CASCADE,
-  page INTEGER, text_raw TEXT NOT NULL, text_norm TEXT);          -- text_norm NULL = same as text_raw
+  page INTEGER, text_raw TEXT NOT NULL, text_norm TEXT, q REAL);          -- text_norm NULL = same as text_raw
 CREATE INDEX IF NOT EXISTS idx_page_doc ON page(doc_id, page);
 CREATE TABLE IF NOT EXISTS lead (                                   -- local-model leads: NOT verified
   id INTEGER PRIMARY KEY, page_id INTEGER REFERENCES page(id) ON DELETE CASCADE, run TEXT, kind TEXT,
@@ -77,10 +77,14 @@ def chunks(text, size=CHUNK):
     return [c for c in out if c.strip()]
 
 
+SEEN_DOCS: set[str] = set()
+
+
 def put(db, name, kind, path, pages, title=None, url=None, prefix=None, leads=None):
     """pages = [(page_no, text)]; replaced only if the content hash changed."""
     pages = [(n, t) for n, t in pages if t and t.strip()]
     if not pages: return "empty"
+    SEEN_DOCS.add(name)
     h = hashlib.sha256()
     for n, t in pages: h.update(f"{n}\x00{t}\x01".encode("utf-8", "replace"))
     sha = h.hexdigest()
@@ -233,6 +237,17 @@ def do_gt(db, stats):
         stats[r] = stats.get(r, 0) + 1
 
 
+def prune_missing(db, seen: set[str]) -> int:
+    """Remove docs (and their FTS entries) that are no longer present on disk."""
+    stale = [r[0] for r in db.execute("select id, name from doc") if r[1] not in seen]
+    for did in stale:
+        pids = [r[0] for r in db.execute("select id from page where doc_id=?", (did,))]
+        for pid in pids:
+            db.execute("delete from page_fts where rowid=?", (pid,))
+        db.execute("delete from doc where id=?", (did,))
+    return len(stale)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rebuild", action="store_true"); ap.add_argument("--only", default="ocr,web,reports,leads,gt")
     a = ap.parse_args(); only = set(a.only.split(","))
@@ -241,10 +256,16 @@ def main():
         print("--rebuild: deleting", DB); os.remove(DB)
     db = sqlite3.connect(DB); db.execute("pragma foreign_keys=on"); db.execute("pragma journal_mode=wal")
     db.executescript(SCHEMA)
+    SEEN_DOCS.clear()
     t0 = time.time()
     for name, fn in (("ocr", do_ocr), ("web", do_web), ("reports", do_reports), ("leads", do_leads), ("gt", do_gt)):
         if name in only:
             st = {}; fn(db, st); db.commit(); print(f"{name:8s} {st}  ({time.time()-t0:.0f}s)")
+    if only == {"ocr", "web", "reports", "leads", "gt"} and SEEN_DOCS:
+        pruned = prune_missing(db, SEEN_DOCS)
+        if pruned:
+            db.commit()
+            print(f"pruned   {{'removed': {pruned}}}")
     db.execute("insert into page_fts(page_fts) values('optimize')"); db.commit()
     print("\nkind     docs  pages    MB(text)")
     for k, nd, npg, mb in db.execute("select d.kind,count(distinct d.id),count(p.id),round(sum(length(p.text_raw))/1048576.0,1) from doc d join page p on p.doc_id=d.id group by 1 order by 4 desc"): print(f"{k:8s} {nd:5d} {npg:6d} {mb:8.1f}")

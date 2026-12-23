@@ -69,12 +69,6 @@
    "events": 11
   },
   {
-   "id": "allcaucasus",
-   "ref": "Весь Кавказъ. Сборник (Тифлис), Административный отдел; год 1903 взят из прежних ссылок проекта, на прочитанных страницах он не указан.",
-   "links": [],
-   "events": 8
-  },
-  {
    "id": "dubrovin",
    "ref": "Н. Ф. Дубровин. История войны и владычества русских на Кавказе. Т. II–IV. 1886.",
    "links": [
@@ -91,6 +85,12 @@
      "u": "https://archive.org/details/dubrovinnfistorijavojnyivladychestvaru62"
     }
    ],
+   "events": 9
+  },
+  {
+   "id": "allcaucasus",
+   "ref": "Весь Кавказъ. Сборник (Тифлис), Административный отдел; год 1903 взят из прежних ссылок проекта, на прочитанных страницах он не указан.",
+   "links": [],
    "events": 8
   },
   {
@@ -176,6 +176,17 @@
    "events": 3
   },
   {
+   "id": "togoshvili",
+   "ref": "Тогошвили. Избранные труды по кавказоведению. Т. 1–2. 2014.",
+   "links": [
+    {
+     "t": "scan",
+     "u": "https://archive.org/details/izbrannye_trudy_po_kavkazovedeniiu_tom_1_2"
+    }
+   ],
+   "events": 3
+  },
+  {
    "id": "ben1999",
    "ref": "ა. ბენდიანიშვილი. საქართველოს ისტორია 1801–1921. თბილისი, 1999.",
    "links": [],
@@ -226,17 +237,6 @@
     {
      "t": "scan",
      "u": "https://archive.org/details/4-1998_202212"
-    }
-   ],
-   "events": 2
-  },
-  {
-   "id": "togoshvili",
-   "ref": "Тогошвили. Избранные труды по кавказоведению. Т. 1–2. 2014.",
-   "links": [
-    {
-     "t": "scan",
-     "u": "https://archive.org/details/izbrannye_trudy_po_kavkazovedeniiu_tom_1_2"
     }
    ],
    "events": 2
@@ -395,6 +395,108 @@
      "u": "https://dspace.nplg.gov.ge/bitstream/1234/178167/1/Disertacia.pdf"
     }
    ],
+   "events": 0
+  },
+  {
+   "id": "register_heritage",
+   "ref": "საქართველოს კულტურული მემკვიდრეობის უძრავი ძეგლების სახელმწიფო რეესტრი (Государственный реестр недвижимых памятников культурного наследия Грузии).",
+   "links": [
+    {
+     "t": "memkvidreoba.gov.ge",
+     "u": "https://memkvidreoba.gov.ge"
+    }
+   ],
+   "events": 0
+  },
+  {
+   "id": "streets_enc2008",
+   "ref": "თბილისი. ქუჩები, გამზირები, მოედნები: ენციკლოპედიური ცნობარი (Тбилиси: улицы, проспекты, площади). თბილისი: ქართული ენციკლოპედია, 2008.",
+   "links": [],
+   "events": 0
+  },
+  {
+   "id": "chitaia_tom2",
+   "ref": "გიორგი ჩიტაია. შრომები, ტომი II (Г. Читая. Труды, том II: этнография, цеха-амкары, Мцхета). თბილისი, 2000.",
+   "links": [
+    {
+     "t": "dspace.nplg",
+     "u": "https://dspace.nplg.gov.ge/handle/1234/289784"
+    }
+   ],
+   "events": 0
+  },
+  {
+   "id": "chitaia_tom3",
+   "ref": "გიორგი ჩიტაია. შრომები, ტომი III (Г. Читая. Труды, том III: этнография и история культуры). თბილისი, 2001.",
+   "links": [
+    {
+     "t": "dspace.nplg",
+     "u": "https://dspace.nplg.gov.ge/handle/1234/289785"
+    }
+   ],
+   "events": 0
+  },
+  {
+   "id": "chitaia_tom4",
+   "ref": "გიორგი ჩიტაია. შრომები, ტომი IV (Г. Читая. Труды, том IV: традиционные жилища и ремёсла). თბილისი, 2001.",
+   "links": [
+    {
+     "t": "dspace.nplg",
+     "u": "https://dspace.nplg.gov.ge/handle/1234/289788"
+    }
+   ],
+   "events": 0
+  },
+  {
+   "id": "chitaia_tom5",
+   "ref": "გიორგი ჩიტაია. შრომები, ტომი V (Г. Читая. Труды, том V: музей под открытым небом и этнография). თბილისი, 2001.",
+   "links": [
+    {
+     "t": "dspace.nplg",
+     "u": "https://dspace.nplg.gov.ge/handle/1234/289790"
+    }
+   ],
+   "events": 0
+  },
+  {
+   "id": "apakidze_cities_1963",
+   "ref": "ანდრია აფაქიძე. ძველი საქართველოს ქალაქები (А. Апакидзе. Города Древней Грузии: Мцхета, Армазцихе-Багинети). თბილისი, 1963.",
+   "links": [],
+   "events": 0
+  },
+  {
+   "id": "lost_heroes_mosaics_2014",
+   "ref": "Lost Heroes of Tbilisi. Soviet Period Mosaics (GeoAIR, 2014).",
+   "links": [
+    {
+     "t": "dspace.nplg",
+     "u": "https://dspace.nplg.gov.ge/handle/1234/69623"
+    }
+   ],
+   "events": 0
+  },
+  {
+   "id": "sharipov_pantheons_2026",
+   "ref": "Ю. В. Шарипов. Пантеоны Тбилиси. Издательские решения, 2026. 224 с. ISBN 978-5-0070-6573-3.",
+   "links": [],
+   "events": 0
+  },
+  {
+   "id": "didube1994",
+   "ref": "მამულიშვილთა სავანე (Дидубийский пантеон). თბილისი, 1994.",
+   "links": [],
+   "events": 0
+  },
+  {
+   "id": "necropolis1961",
+   "ref": "ქართველ მოღვაწეთა ნეკროპოლი, წიგნი I (Некрополь грузинских деятелей, кн. I). თბილისი, 1961.",
+   "links": [],
+   "events": 0
+  },
+  {
+   "id": "georgian_soviet_sculpture_1975",
+   "ref": "Грузинская советская скульптура. Тбилиси, 1975.",
+   "links": [],
    "events": 0
   }
  ],

@@ -4,7 +4,7 @@
   "use strict";
   const LANGS = ["ru", "en", "ka"];
   let lang = "en";
-  try { const s = localStorage.getItem("lostLang"); if (LANGS.includes(s)) lang = s; } catch (e) {}
+  try { const s = localStorage.getItem("lang") || localStorage.getItem("lostLang"); if (LANGS.includes(s)) lang = s; } catch (e) {}
   const q = new URLSearchParams(location.search).get("lang");
   if (LANGS.includes(q)) lang = q;
   const $ = (id) => document.getElementById(id);
@@ -14,7 +14,7 @@
     ru: {
       report: "Сообщить об ошибке",
       title: "Утраченный Тбилиси: пешеходные маршруты", home: "К карте с таймлайном", ariaPages: "Разделы сайта",
-      navMap: "Карта во времени", navEntr: "Парадные Тбилиси", navRun: "Маршрут TRC City Run", navMus: "Музеи Тбилиси", navMtskheta: "Экскурсия по Мцхете", navEthno: "Этнографический музей", navLost: "Утраченный Тбилиси",
+      navMap: "Карта во времени", navEntr: "Парадные Тбилиси", navRun: "Маршрут TRC City Run", navMus: "Музеи Тбилиси", navMtskheta: "Экскурсия по Мцхете", navEthno: "Этнографический музей", navGems: "Жемчужины архитектуры", navLost: "Утраченный Тбилиси",
       share: "Скопировать ссылку", copied: "Ссылка скопирована", loading: "Загрузка карты…",
       intro: (p) => `Пешеходный маршрут «${p.title.ru}»: <b>${p.stops.length} мест</b>, около <b>${num(p.route.length_km)} км</b>, примерно <b>${p.route.walk_min} мин</b> ходьбы. Старт у «${p.start.name.ru}».`,
       tab: (t, n) => `${t} (${n})`, locate: "Где я: ближайшая точка", gpx: "Скачать GPX",
@@ -33,7 +33,7 @@
     en: {
       report: "Report a problem",
       title: "Lost Tbilisi: walking routes", home: "To the timeline map", ariaPages: "Site sections",
-      navMap: "Timeline map", navEntr: "Entrance Halls of Tbilisi", navRun: "TRC City Run route", navMus: "Museums of Tbilisi", navMtskheta: "Mtskheta Excursion", navEthno: "Ethnographic Museum", navLost: "Lost Tbilisi",
+      navMap: "Timeline map", navEntr: "Entrance Halls of Tbilisi", navRun: "TRC City Run route", navMus: "Museums of Tbilisi", navMtskheta: "Mtskheta Excursion", navEthno: "Ethnographic Museum", navGems: "Architectural Gems", navLost: "Lost Tbilisi",
       share: "Copy link", copied: "Link copied", loading: "Loading the map…",
       intro: (p) => `A walking route "${p.title.en}": <b>${p.stops.length} sites</b>, about <b>${num(p.route.length_km)} km</b>, roughly <b>${p.route.walk_min} min</b> on foot. Starts at ${p.start.name.en}.`,
       tab: (t, n) => `${t} (${n})`, locate: "Where am I: nearest site", gpx: "Download GPX",
@@ -52,7 +52,7 @@
     ka: {
       report: "შეცდომის შეტყობინება",
       title: "დაკარგული თბილისი: ფეხით მარშრუტები", home: "ისტორიულ რუკაზე", ariaPages: "საიტის განყოფილებები",
-      navMap: "რუკა დროში", navEntr: "თბილისური სადარბაზოები", navRun: "TRC City Run-ის მარშრუტი", navMus: "თბილისის მუზეუმები", navMtskheta: "ექსკურსია მცხეთაში", navEthno: "ეთნოგრაფიული მუზეუმი", navLost: "დაკარგული თბილისი",
+      navMap: "რუკა დროში", navEntr: "თბილისური სადარბაზოები", navRun: "TRC City Run-ის მარშრუტი", navMus: "თბილისის მუზეუმები", navMtskheta: "ექსკურსია მცხეთაში", navEthno: "ეთნოგრაფიული მუზეუმი", navGems: "არქიტექტურის მარგალიტები", navLost: "დაკარგული თბილისი",
       share: "ბმულის კოპირება", copied: "ბმული დაკოპირდა", loading: "რუკა იტვირთება…",
       intro: (p) => `ფეხით მარშრუტი „${p.title.ka}“: <b>${p.stops.length} ადგილი</b>, დაახლოებით <b>${num(p.route.length_km)} კმ</b>, სიარულით <b>${p.route.walk_min} წთ</b>. სტარტი: ${p.start.name.ka}.`,
       tab: (t, n) => `${t} (${n})`, locate: "სად ვარ: უახლოესი წერტილი", gpx: "GPX-ის ჩამოტვირთვა",
@@ -75,11 +75,7 @@
   let done = new Set();
   try { JSON.parse(localStorage.getItem("lostDone") || "[]").forEach((id) => done.add(id)); } catch (e) {}
   const saveDone = () => { try { localStorage.setItem("lostDone", JSON.stringify([...done])); } catch (e) {} };
-  const BASE = "https://tiles.openfreemap.org/styles/liberty";
-  const BG_STYLE = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#ece9df" } }] };
-
-  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
-  function link(href, text) { const a = el("a", "", text); a.href = href; a.target = "_blank"; a.rel = "noopener"; return a; }
+  const { BASE, BG_STYLE, el, link } = window.TourUI;
   const L3 = (o) => (o && (o[lang] || o.en || o.ru || o.ka)) || "";
 
   function renderCards() {
@@ -305,7 +301,7 @@
 
   $("lang").addEventListener("change", (e) => {
     lang = e.target.value;
-    try { localStorage.setItem("lostLang", lang); } catch (err) {}
+    try { localStorage.setItem("lang", lang); } catch (err) {}
     try { const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (err) {}
     renderText();
     if (!data || !part) return;

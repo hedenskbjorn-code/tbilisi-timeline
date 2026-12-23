@@ -162,6 +162,7 @@ def golden(db):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--report"); ap.add_argument("--skip-families", action="store_true"); ap.add_argument("--skip-leads", action="store_true"); a = ap.parse_args()
     if not os.path.exists(CORPUS): sys.exit("no corpus: run corpus_build.py first")
+    if not os.path.exists(KB): sys.exit("no knowledge.sqlite: " + KB)
     db = sqlite3.connect(CORPUS); db.execute("pragma foreign_keys=on")
     kb = sqlite3.connect("file:" + KB.replace("\\", "/") + "?mode=ro", uri=True)
     line("# corpus_check"); integrity(db, kb)

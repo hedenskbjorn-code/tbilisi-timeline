@@ -112,8 +112,8 @@ test("the second search of the origin: Vashlijvari says it means the apple cross
   await page.keyboard.press("Escape");
 });
 
-test("every origin of a name has a quote of its source, 77 places have an origin or a dictionary meaning", async () => {
-  assert.equal(PL.items.filter((x) => x.e).length, 77);
+test("every origin of a name has a quote of its source, 92 places have an origin or a dictionary meaning", async () => {
+  assert.equal(PL.items.filter((x) => x.e).length, 92);
   for (const x of PL.items) if (x.e) assert.ok(x.s.eq && x.s.eq.q && (x.s.eq.u || x.s.eq.p), x.id);
 });
 

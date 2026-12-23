@@ -1,9 +1,9 @@
 // Shared reader for route stops. Load a register shard only when the visitor opens it.
 (() => {
   const labels = {
-    ru: ["Полное описание", "Закрыть", "Паспорт реестра", "Источники", "Загрузка…", "Паспорт не загрузился. Попробовать снова"],
-    en: ["Full description", "Close", "Register record", "Sources", "Loading…", "Could not load the record. Try again"],
-    ka: ["სრული აღწერა", "დახურვა", "ძეგლის პასპორტი", "წყაროები", "იტვირთება…", "პასპორტი ვერ ჩაიტვირთა. ხელახლა ცდა"],
+    ru: ["Полное описание", "Закрыть", "Паспорт реестра", "Источники", "Загрузка…", "Паспорт не загрузился. Попробовать снова", "Технический паспорт реестра"],
+    en: ["Full description", "Close", "Register record", "Sources", "Loading…", "Could not load the record. Try again", "Original register passport"],
+    ka: ["სრული აღწერა", "დახურვა", "ძეგლის პასპორტი", "წყაროები", "იტვირთება…", "პასპორტი ვერ ჩაიტვირთა. ხელახლა ცდა", "რეესტრის ტექნიკური პასპორტი"],
   };
   const shards = new Map();
   let catalog;
@@ -33,7 +33,7 @@
   }
 
   window.addStopDetails = (links, stop, lang, detail = stop, museum = false) => {
-    const L = labels[lang];
+    const L = labels[lang] || labels.en;
     const text = v => typeof v === "object" && v ? v[lang] || v.en || v.ka || v.ru : v;
     const button = add(links, "button", L[0]);
     button.type = "button";
@@ -69,17 +69,23 @@
       const slot = add(body, "div");
       const sources = [...(detail.sources || stop.src || []), ...(stop.wp && Array.isArray(stop.wp) ? stop.wp : [])];
       if (detail.detailSource) sources.push(detail.detailSource);
-      if (id) sources.push("https://memkvidreoba.gov.ge/immovable-monument/" + id);
+      if (id && !sources.some((x) => String(typeof x === "string" ? x : x.url || x.u || "").includes("memkvidreoba.gov.ge"))) sources.push("https://memkvidreoba.gov.ge/immovable-monument/" + id);
       const seen = new Set();
       for (const item of sources) {
-        const url = typeof item === "string" ? item : item.url || item.u;
-        if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+        const url = typeof item === "string" ? (/^https?:\/\//i.test(item) ? item : "") : (item.url || item.u || "");
+        const lbl = typeof item === "string" ? item : (text(item.label) || text(item));
+        const key = url || lbl;
+        if (!key || seen.has(key)) continue;
         if (!seen.size) add(body, "h3", L[3]);
-        seen.add(url);
-        const a = add(body, "a", text(item.label) || new URL(url).hostname + (item.l ? " (" + item.l + ")" : ""));
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        seen.add(key);
+        if (/^https?:\/\//i.test(url)) {
+          const a = add(body, "a", lbl || new URL(url).hostname + (item.l ? " (" + item.l + ")" : ""));
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        } else {
+          add(body, "div", lbl);
+        }
       }
       modal.showModal();
       if (!id && !museum) return;
@@ -98,6 +104,13 @@
           record.target = "_blank";
           record.rel = "noopener";
           add(slot, "p", content).className = "stop-passport";
+          const tech = p?.[{ru:"tr",en:"te",ka:"td"}[lang]] || p?.td;
+          if (tech && tech !== content) {
+            const det = add(slot, "details");
+            det.className = "stop-passport-tech";
+            add(det, "summary", L[6]);
+            add(det, "p", tech).className = "stop-passport-orig";
+          }
         } catch {
           slot.textContent = "";
           add(slot, "button", L[5]).onclick = render;

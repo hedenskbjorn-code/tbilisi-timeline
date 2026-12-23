@@ -41,6 +41,14 @@ jobs:
       - run: python3 -P tools/kb/plaque_release.py --ci
       - run: python3 -P tests/plaque_release_test.py
       - run: python3 -P tools/build_all.py --stage
+      - run: python3 -P tools/gen_manifest.py --check
+      - run: python3 -P tools/verify_enrichment.py --check-repo
+      - run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 -P tools/check_version_bump.py --base "origin/${{ github.base_ref }}"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            python3 -P tools/check_version_bump.py --base "${{ github.event.before }}"
+          fi
       - run: node tests/check_data.mjs
       - run: node --test tests/*.test.mjs
   # the tests of the browser (tests/e2e): sharded across 4 parallel runners so total CI time drops from ~10 min to ~3 min;

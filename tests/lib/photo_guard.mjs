@@ -15,12 +15,14 @@ export function guardViolations(items, guard) {
   const out = [];
   for (const it of items || []) {
     if (!it || !it.ph) continue;
-    const key = it.id + "\u0000" + it.ph;
-    if (g.blocked.has(key)) { out.push({ id: it.id, file: it.ph, rule: "blocklist" }); continue; }
-    if (g.approved.has(key)) continue;
-    if (it.phn) { out.push({ id: it.id, file: it.ph, rule: "near-only" }); continue; }
-    const hit = g.deny.find((r) => r.test(it.ph));
-    if (hit) out.push({ id: it.id, file: it.ph, rule: "deny-title", pattern: String(hit) });
+    for (const file of String(it.ph).split("|").map((x) => x.trim()).filter(Boolean)) {
+      const key = it.id + "\u0000" + file;
+      if (g.blocked.has(key)) { out.push({ id: it.id, file, rule: "blocklist" }); continue; }
+      if (g.approved.has(key)) continue;
+      if (it.phn) { out.push({ id: it.id, file, rule: "near-only" }); continue; }
+      const hit = g.deny.find((r) => r.test(file));
+      if (hit) out.push({ id: it.id, file, rule: "deny-title", pattern: String(hit) });
+    }
   }
   return out;
 }

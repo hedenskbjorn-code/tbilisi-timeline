@@ -7,14 +7,21 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GEO = os.path.join(ROOT, "data", "tbilisi_monuments.geojson")
-RAW_REG = os.path.join(ROOT, "data", "raw", "PS.ImmovableMonumentObjectP_23.11.2026.geojson")
+RAW_DIR = Path(ROOT) / "data" / "raw"
+def _reg_date_key(p: Path):
+    m = re.search(r"_(\d{2})\.(\d{2})\.(\d{4})\.geojson$", p.name)
+    return (int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else (0, 0, 0)
+RAW_REGS = sorted(RAW_DIR.glob("PS.ImmovableMonumentObjectP_*.geojson"), key=_reg_date_key)
+RAW_REG = str(RAW_REGS[-1]) if RAW_REGS else os.path.join(ROOT, "data", "raw", "PS.ImmovableMonumentObjectP_23.11.2026.geojson")
 TR_JSONL = os.path.join(ROOT, "work", "research", "results", "passports_full_tr.jsonl")
 OUT_DIR = os.path.join(ROOT, "site", "data", "passports")
 REVIEWED = Path(ROOT) / "data" / "curated" / "register_passport_translations.json"
+REWRITTEN = Path(ROOT) / "data" / "curated" / "passports_rewritten.json"
 SHARDS = 16
 
 
@@ -35,15 +42,16 @@ def load_translations():
     tr = {}
     if not os.path.exists(TR_JSONL):
         return tr
-    for line in open(TR_JSONL, encoding="utf-8"):
-        if not line.strip():
-            continue
-        try:
-            d = json.loads(line)
+    with open(TR_JSONL, encoding="utf-8") as fh:
+        for lineno, line in enumerate(fh, 1):
+            if not line.strip():
+                continue
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid JSON in {TR_JSONL}:{lineno}: {exc}") from exc
             if d.get("ok") and d.get("ru") and d.get("en"):
                 tr[str(d["id"])] = (d["ru"].strip(), d["en"].strip(), d.get("src_len"))
-        except Exception:
-            pass
     return tr
 
 
@@ -85,9 +93,10 @@ def apply_reviewed(ids, reviewed, check):
             buckets[path] = (existing, False)
         records, dirty = buckets[path]
         record = records[sid]
-        ru, en = reviewed_translation(reviewed[sid], record["d"])
-        if (record.get("r"), record.get("e")) != (ru, en):
-            record["r"], record["e"] = ru, en
+        ru, en = reviewed_translation(reviewed[sid], record.get("td") or record.get("d", ""))
+        rk, ek = ("tr", "te") if "td" in record else ("r", "e")
+        if (record.get(rk), record.get(ek)) != (ru, en):
+            record[rk], record[ek] = ru, en
             changed += 1
             buckets[path] = (records, True)
     if not check:
@@ -113,6 +122,7 @@ def main(argv=None):
     feats = json.load(open(GEO, encoding="utf-8"))["features"]
     raw_desc = load_raw_descriptions()
     tr = load_translations()
+    rewritten = json.loads(REWRITTEN.read_text(encoding="utf-8")) if REWRITTEN.is_file() else {}
     buckets = [{} for _ in range(SHARDS)]
     count = tr_count = 0
     for f in feats:
@@ -139,6 +149,20 @@ def main(argv=None):
             if (src_len is not None and src_len >= len(desc)) or (src_len is None and len(desc) == len(short_desc)):
                 rec["r"], rec["e"] = ru, en
                 tr_count += 1
+        if sid in rewritten:
+            rw = rewritten[sid]
+            if rec.get("d"):
+                rec["td"] = rec["d"]
+            if rec.get("r"):
+                rec["tr"] = rec["r"]
+            if rec.get("e"):
+                rec["te"] = rec["e"]
+            if rw.get("d"):
+                rec["d"] = rw["d"]
+            if rw.get("r"):
+                rec["r"] = rw["r"]
+            if rw.get("e"):
+                rec["e"] = rw["e"]
         if fn:
             rec["f"] = fn
         if cls:

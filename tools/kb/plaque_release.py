@@ -1,6 +1,7 @@
 """Build the public plaque layer and check selected descriptions against the local KB."""
 
 import argparse
+import gzip
 import json
 import sqlite3
 import subprocess
@@ -17,9 +18,12 @@ SELECTED = ROOT / "data/curated/plaque_release_claims.json"
 SITE = ROOT / "site/data/plaques.json"
 LANGUAGES = ("ru", "en", "ka")
 BASE_REVISION = "70c7cab96269db62dbe2a2c119fec6788ce2d924"
+BASE_SNAPSHOT = ROOT / "data/curated/plaque_base_70c7cab.json.gz"
 
 
 def published_base():
+    if BASE_SNAPSHOT.is_file():
+        return gzip.decompress(BASE_SNAPSHOT.read_bytes())
     result = subprocess.run(
         ["git", "show", f"{BASE_REVISION}:site/data/plaques.json"],
         cwd=ROOT, capture_output=True, check=False,

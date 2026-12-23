@@ -41,5 +41,14 @@ def rule_for(guard, obj_id, file, near=False):
 
 
 def violations(items, guard):
-    return [(it["id"], it["ph"], rule_for(guard, it["id"], it.get("ph", ""), bool(it.get("phn")))) for it in items
-            if it.get("ph") and rule_for(guard, it["id"], it["ph"], bool(it.get("phn")))]
+    out = []
+    for it in items:
+        ph = it.get("ph")
+        if not ph:
+            continue
+        near = bool(it.get("phn"))
+        for file in (x.strip() for x in str(ph).split("|") if x.strip()):
+            rule = rule_for(guard, it["id"], file, near)
+            if rule:
+                out.append((it["id"], file, rule))
+    return out

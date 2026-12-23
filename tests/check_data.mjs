@@ -73,7 +73,7 @@ for (const f of fs.readdirSync(SITE).filter((f) => f.endsWith(".js") && f !== "a
   const p = path.join(SITE, f);
   try { new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }); } catch (e) { err(`${rel(p)}: syntax error (${e.message})`); }
 }
-for (const f of ["run/run.js", "entrances/entrances.js", "museums/museums.js", "mtskheta/mtskheta.js", "lost/lost.js"]) {
+for (const f of ["run/run.js", "entrances/entrances.js", "museums/museums.js", "mtskheta/mtskheta.js", "ethno/ethno.js", "lost/lost.js", "routes/stop_details.js", "routes/tour_page.js"]) {
   const p = path.join(SITE, f);
   if (!fs.existsSync(p)) { err(`${f}: missing`); continue; }
   try { new vm.Script(fs.readFileSync(p, "utf8"), { filename: p }); } catch (e) { err(`${f}: syntax error (${e.message})`); }
@@ -111,7 +111,7 @@ const PARTIAL_TRIPLE_SKIP_FILES = new Set([
   "data/run_trc2026.json", "data/religious_osm.json",
 ]);
 const PARTIAL_TRIPLE_SKIP_KEYS = new Set(["w", "wp", "src_by_lang", "aq", "url", "src", "tr"]);
-const PARTIAL_TRIPLE_CAPS = { "data/places.json": 20, "data/sculptures.json": 114, "data/plaques.json": 290 };
+const PARTIAL_TRIPLE_CAPS = { "data/places.json": 0, "data/sculptures.json": 0, "data/plaques.json": 0 };
 const partialTripleCounts = {};
 function walkTriples(file, node, trail = "") {
   if (Array.isArray(node)) node.forEach((v, i) => walkTriples(file, v, `${trail}[${i}]`));
@@ -565,7 +565,7 @@ for (const v of data["data/views.json"] || []) if (v.image && !/^https?:/.test(v
     }
     return nearest;
   }
-  for (const file of ["data/mtskheta_tour.json", "data/museum_tours.json"]) {
+  for (const file of ["data/mtskheta_tour.json", "data/museum_tours.json", "data/ethno_tour.json"]) {
     const tour = data[file];
     if (!Array.isArray(tour?.parts) || !tour.parts.length) { err(`${file}: no parts`); continue; }
     for (const p of tour.parts) {
@@ -590,8 +590,15 @@ for (const v of data["data/views.json"] || []) if (v.image && !/^https?:/.test(v
           const directM = havKm([stops[idx - 1].lon, stops[idx - 1].lat], [s.lon, s.lat]) * 1000;
           if (directM > 50 && s.leg_m < directM * 0.8) err(`${w}: leg_m (${s.leg_m} m) < direct distance (${Math.round(directM)} m)`);
         }
-        for (const k of ["name", "address", "year", "desc"]) {
+        for (const k of ["name", "address", "desc"]) {
           for (const l of ["ru", "en", "ka"]) if (!String(s[k]?.[l] || "").trim()) err(`${w}: ${k}.${l} is missing`);
+        }
+        if (s.year && typeof s.year === "object") {
+          for (const l of ["ru", "en", "ka"]) if (!String(s.year[l] || "").trim()) err(`${w}: year.${l} is missing`);
+        } else if (!String(s.year ?? "").trim()) {
+          err(`${w}: year is missing`);
+        } else if (/[а-яёА-ЯЁ\u10A0-\u10FF]/.test(String(s.year))) {
+          err(`${w}: plain string year contains non-neutral script (${s.year})`);
         }
         for (const item of String(s.ph || "").split("|").map((x) => x.trim()).filter(Boolean)) {
           if (!(item in photos)) err(`${w}: photo "${item}" not found in photos.json`);
@@ -800,6 +807,13 @@ if (ev) {
       const want = sha8(path.join(SITE, "data", f));
       if (mf.f["data/" + f] !== want) err(`data/manifest.json: hash mismatch for data/${f} (run python -P tools/gen_manifest.py)`);
     }
+    const passDir = path.join(SITE, "data", "passports");
+    if (fs.existsSync(passDir)) {
+      for (const f of fs.readdirSync(passDir).filter((x) => x.endsWith(".json")).sort()) {
+        const want = sha8(path.join(passDir, f));
+        if (mf.f["data/passports/" + f] !== want) err(`data/manifest.json: hash mismatch for data/passports/${f} (run python -P tools/gen_manifest.py)`);
+      }
+    }
     const msJs = path.join(SITE, "vendor", "minisearch.js");
     if (fs.existsSync(msJs) && mf.f["vendor/minisearch.js"] !== sha8(msJs)) err("data/manifest.json: hash mismatch for vendor/minisearch.js (run python -P tools/gen_manifest.py)");
     const idxHtml = fs.readFileSync(path.join(SITE, "index.html"), "utf8");
@@ -906,13 +920,30 @@ if (ev) {
     "data/museums.json", "data/science.json", "data/education.json", "data/modernism.json",
     "data/places.json", "data/sculptures.json", "data/plaques.json",
     "data/entrances.json", "data/run_details.json", "data/views.json",
-    "data/lost_tours.json", "data/museum_tours.json", "data/mtskheta_tour.json", "data/lost.json", "data/history_events.json",
+    "data/lost_tours.json", "data/museum_tours.json", "data/mtskheta_tour.json", "data/ethno_tour.json", "data/lost.json", "data/history_events.json",
   ]) {
     const p = path.join(SITE, rel);
     if (!fs.existsSync(p)) continue;
     const raw = fs.readFileSync(p, "utf8");
     if (/vertexaisearch\.cloud\.google\.com/i.test(raw)) err(`${rel}: contains vertexaisearch redirect URL`);
     if (/[?&]utm_(?:source|medium|campaign|content)=/i.test(raw)) err(`${rel}: contains utm_ tracking parameter`);
+  }
+  const ppDir = path.join(SITE, "data", "passports");
+  if (fs.existsSync(ppDir)) {
+    for (const f of fs.readdirSync(ppDir).filter((n) => n.endsWith(".json"))) {
+      const sh = JSON.parse(fs.readFileSync(path.join(ppDir, f), "utf8"));
+      for (const [id, v] of Object.entries(sh)) {
+        for (const k of ["d", "td"]) {
+          if (v[k] && /[\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0E00-\u0E7F\u1200-\u137F\u4E00-\u9FFF]/.test(v[k])) err(`passports/${f} #${id}: foreign script leak in ${k}`);
+        }
+        for (const k of ["r", "tr"]) {
+          if (v[k] && /[\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0E00-\u0E7F\u1200-\u137F\u4E00-\u9FFF]/.test(v[k])) err(`passports/${f} #${id}: foreign script leak in ${k}`);
+        }
+        for (const k of ["e", "te"]) {
+          if (v[k] && /[\u0400-\u04FF\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0E00-\u0E7F\u10A0-\u10FF\u1200-\u137F\u4E00-\u9FFF]/.test(v[k])) err(`passports/${f} #${id}: foreign script leak in ${k}`);
+        }
+      }
+    }
   }
 
   // 2. Foreign script leaks on places.json a/e and catalog_links.json phases + chronology vs monuments.json
@@ -970,8 +1001,19 @@ if (ev) {
   if (!fs.existsSync(gp)) err("data/curated/photo_guard.json: missing (the guard of the photographs of objects)");
   else {
     const guard = compileGuard(JSON.parse(fs.readFileSync(gp, "utf8")));
-    for (const file of ["data/sculptures.json", "data/plaques.json"]) {
-      for (const v of guardViolations(data[file]?.items, guard)) {
+    for (const file of [
+      "data/sculptures.json", "data/plaques.json", "data/places.json",
+      "data/modernism.json", "data/education.json", "data/museums.json",
+      "data/science.json", "data/religious.json", "data/lost.json",
+      "data/ethno_tour.json", "data/mtskheta_tour.json",
+      "data/lost_tours.json", "data/museum_tours.json",
+    ]) {
+      const raw = data[file];
+      const items = Array.isArray(raw) ? raw
+        : raw?.items ? raw.items
+        : raw?.features ? raw.features.map((f) => ({ id: f.id ?? f.properties?.id, ...(f.properties || {}) }))
+        : (raw?.parts || []).flatMap((p) => p.stops || []);
+      for (const v of guardViolations(items, guard)) {
         err(`${file}: the photograph of ${v.id} is forbidden by the guard (${v.rule}): ${v.file} (see data/curated/photo_guard.json)`);
       }
     }

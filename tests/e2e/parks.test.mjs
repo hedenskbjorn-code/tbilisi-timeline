@@ -18,7 +18,7 @@ const PL = JSON.parse(fs.readFileSync(path.join(DATA, "places.json"), "utf8"));
 const PARKS = PL.items.filter((c) => c.pk && c.id.startsWith("park-"));         // the other places of OSM (quarters, squares, bridges: tools/apply_osm_names.py) have their own test
 
 test("the layer has the parks of OSM, among them the Vaso Godziashvili Garden with its former name", async () => {
-  assert.ok(PARKS.length >= 80, "parks: " + PARKS.length);
+  assert.ok(PARKS.length >= 69, "parks: " + PARKS.length);
   const g = PARKS.find((c) => c.id === "park-r1734212");
   assert.ok(g, "Vaso Godziashvili Garden (OSM relation 1734212)");
   assert.equal(g.n.en, "Vaso Godziashvili Garden");

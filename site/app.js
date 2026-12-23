@@ -2,6 +2,12 @@ import { getJSON, prefetchJSON, verUrl } from "./js/net.js?v=7e4c70e3";
 import { selectPlan, territoryPlans } from "./js/plans.js?v=2282229a";
 import { fitYear as navFitYear, fromYear as navFromYear, evKey, eventById as navEventById, objectRef, rowKey, keepIndex } from "./js/nav.js?v=879e8265";
 import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } from "./js/timeline.js?v=54a1da95";
+import { drawIconShape, makeMapIcon } from "./js/icons.js?v=c536c09c";
+import { attachSwipe, bigSrc } from "./js/swipe.js?v=4ae9cad3";
+import { MAX_PHOTOS, photoSrc, initPhotoBox } from "./js/photos.js?v=fa3d451d";
+import { createPassports } from "./js/passports.js?v=e3bd8a26";
+import { activePowerForYear as rulersForYear, rankRulerEvents } from "./js/rulers.js?v=6ef7ec8f";
+import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search.js?v=2bfa466f";
 (() => {
   "use strict";
   // The timeline starts in the 2nd century CE (Armaziskhevi / Mtskheta antiquities; Tbilisi fortress ~364); the long early period is
@@ -128,15 +134,20 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       ph.forEach(id => seen.add(id));
       if (ph.length) cardPhotos(block, { name: c.name, ph: ph.join("|") });
       if (!c.src.length && c.rid) line(L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid));
-      for (const u of c.src) if (!links.has(u)) {
-        links.add(u);
-        const a = document.createElement("a");
-        a.href = u;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = hostLabel(u, lang);
-        infoLine(block, L.sciSrc + ": ", "src").appendChild(a);
-      }
+      const moreLbl = L.moreInfo || "Further reading";
+      const renderSrc = (arr, lbl) => {
+        for (const u of arr) if (!links.has(u)) {
+          links.add(u);
+          const a = document.createElement("a");
+          a.href = u;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = hostLabel(u, lang);
+          infoLine(block, lbl + ": ", "src").appendChild(a);
+        }
+      };
+      renderSrc(c.src.filter((u) => u && u.indexOf("wikipedia.org") < 0), L.sciSrc);
+      renderSrc(c.src.filter((u) => u && u.indexOf("wikipedia.org") >= 0), moreLbl);
       if (block.childElementCount) el.appendChild(block);
     }
   }
@@ -1310,22 +1321,51 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (ev.note) infoLine(body, pickName(ev.note));
       if (ev.place) infoLine(body, "\uD83D\uDCCD " + (ev.place[lang] || ev.place.en));
       else infoLine(body, "\uD83D\uDCCD " + L.evNoPlace, "small");
-      if (ev.src.some((u) => /wikipedia/i.test(typeof u === "string" ? u : u.url || ""))) infoLine(body, L.evNote);
-      infoLine(body, L.evSrc + ":");
-      for (const u of ev.src) {
-        const d = document.createElement("div");
-        d.className = "small";
-        if (typeof u !== "string" && !u.url) {                  // a book without a link: the reference with the page, as plain text
-          d.textContent = u.label;
-          body.appendChild(d);
-          continue;
+      const isWikiU = (u) => /wikipedia\.org/i.test(typeof u === "string" ? u : u.url || "");
+      const primEv = ev.src.filter((u) => !isWikiU(u));
+      const wikiEv = ev.src.filter((u) => isWikiU(u));
+      if (wikiEv.length) infoLine(body, L.evNote);
+      const drawEvSrc = (arr, lbl) => {
+        if (!arr.length) return;
+        infoLine(body, lbl + ":");
+        const merged = [], byBook = new Map();
+        for (const u of arr) {
+          const m = typeof u !== "string" && !u.url && u.label ? /^(.*,\s*(?:PDF\s+)?(?:p\.|с\.|გვ\.)\s*)(\d+(?:\s*[–-]\s*\d+)?)$/.exec(u.label) : null;
+          if (m) {
+            const existing = byBook.get(m[1]);
+            if (existing) {
+              if (!existing.pages.includes(m[2])) existing.pages.push(m[2]);
+              continue;
+            }
+            const entry = { prefix: m[1], pages: [m[2]] };
+            byBook.set(m[1], entry);
+            merged.push(entry);
+          } else {
+            merged.push(u);
+          }
         }
-        const a = document.createElement("a");
-        const url = typeof u === "string" ? u : u.url;
-        a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = typeof u === "string" ? decodeURI(u) : u.label + " \u2014 " + decodeURI(url);
-        d.appendChild(a);
-        body.appendChild(d);
-      }
+        for (const u of merged) {
+          const d = document.createElement("div");
+          d.className = "small";
+          if (u.prefix) {
+            d.textContent = u.prefix + u.pages.join(", ");
+            body.appendChild(d);
+            continue;
+          }
+          if (typeof u !== "string" && !u.url) {                  // a book without a link: the reference with the page, as plain text
+            d.textContent = u.label;
+            body.appendChild(d);
+            continue;
+          }
+          const a = document.createElement("a");
+          const url = typeof u === "string" ? u : u.url;
+          a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = typeof u === "string" ? decodeURI(u) : u.label + " \u2014 " + decodeURI(url);
+          d.appendChild(a);
+          body.appendChild(d);
+        }
+      };
+      drawEvSrc(primEv, L.evSrc);
+      drawEvSrc(wikiEv, L.moreInfo || "Further reading");
     }, !!ev.place);
   }
 
@@ -1538,7 +1578,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   map.addControl({
     onAdd() {
       const box = document.createElement("div"); box.className = "maplibregl-ctrl maplibregl-ctrl-group";
-      nearBtn = document.createElement("button"); nearBtn.type = "button"; nearBtn.className = "nearctl"; nearBtn.appendChild(mkIco("walk"));
+      nearBtn = document.createElement("button"); nearBtn.type = "button"; nearBtn.id = "nearBtn"; nearBtn.className = "nearctl"; nearBtn.appendChild(mkIco("walk"));
       nearBtn.addEventListener("click", askNear); box.appendChild(nearBtn); updateLocTitles(); return box;
     },
     onRemove() {},
@@ -1649,76 +1689,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     el.appendChild(box);
   }
 
-  // the name of the source in the credit line: Commons for Wikimedia, Iverieli for the National Parliamentary Library, otherwise the host of the page
-  function photoSrc(f, full) {
-    const pg = String(f.page || "");
-    if (/commons\.wikimedia\.org/.test(pg)) return full ? "Wikimedia Commons" : "Commons";
-    if (/nplg\.gov\.ge/.test(pg)) return "Iverieli";
-    try { return new URL(pg).hostname.replace(/^www\./, ""); } catch (e) { return "?"; }
-  }
-  const MAX_PHOTOS = 4;                                                         // a card shows at most four photographs: the first large, the others small
-  // a click or tap on a photograph of a card opens it on the whole screen: the thumbnail at once, then the 1280 px version of Commons (if there is none, the thumbnail stays);
-  // arrows, a swipe and Esc as in the window of the views; a click with Ctrl or the middle button still opens the page of the file
-  let pbList = [], pbIdx = 0, pbAlt = "", pbFocus = null;
-  function bigSrc(f) {
-    const u = f.thumb || "";
-    return /wikimedia\.org\//.test(u) ? u.replace(/\/(\d+)px-([^/]+)$/, (m, w, n) => (+w < 1280 ? "/1280px-" + n : m)) : u;
-  }
-  function showPhoto() {
-    const f = pbList[pbIdx], img = $("pbImg"), big = bigSrc(f), L = t();
-    img.alt = pbAlt; img.src = f.thumb;
-    if (big !== f.thumb) { const im = new Image(); im.onload = () => { if (pbList[pbIdx] === f) img.src = big; }; im.src = big; }
-    const many = pbList.length > 1;
-    $("pbPrev").hidden = $("pbNext").hidden = !many;
-    $("pbPrev").setAttribute("aria-label", L.viewPrev); $("pbPrev").title = L.viewPrev;
-    $("pbNext").setAttribute("aria-label", L.viewNext); $("pbNext").title = L.viewNext;
-    $("photoModal").setAttribute("aria-label", pbAlt);
-    const l1 = document.createElement("div"), l2 = document.createElement("div");
-    l1.textContent = [pbAlt, many ? (pbIdx + 1) + " / " + pbList.length : ""].filter(Boolean).join(" · ");
-    l2.appendChild(document.createTextNode([f.author || "?", f.license || ""].filter(Boolean).join(" · ") + " · "));
-    const a = document.createElement("a");
-    a.href = f.page; a.target = "_blank"; a.rel = "noopener"; a.textContent = photoSrc(f, true);
-    l2.appendChild(a);
-    $("pbCap").replaceChildren(l1, l2);
-  }
-  function openPhotoBox(list, i, alt, from) {
-    if ($("photoModal").hidden) pbFocus = from || document.activeElement;
-    pbList = list; pbIdx = i; pbAlt = alt || "";
-    showPhoto();
-    $("photoModal").hidden = false;
-    $("pbClose").focus();
-  }
-  function closePhotoBox() {
-    if ($("photoModal").hidden) return;
-    $("photoModal").hidden = true; $("pbImg").removeAttribute("src");
-    if (pbFocus && pbFocus.isConnected) pbFocus.focus();
-    pbFocus = null;
-  }
-  function stepPhoto(d) { const n = pbList.length; if (n < 2) return; pbIdx = (pbIdx + d + n) % n; showPhoto(); }
-  function zoomable(a, items, i, alt) {
-    a.addEventListener("click", (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); openPhotoBox(items, i, alt, a); });
-  }
-  $("pbClose").addEventListener("click", closePhotoBox);
-  $("photoModal").addEventListener("click", (e) => { if (e.target === $("photoModal") || e.target === $("pbImg").parentNode) closePhotoBox(); });
-  $("pbPrev").addEventListener("click", () => stepPhoto(-1));
-  $("pbNext").addEventListener("click", () => stepPhoto(1));
-  document.addEventListener("keydown", (e) => {
-    if ($("photoModal").hidden) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePhotoBox(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); stepPhoto(-1); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); e.stopPropagation(); stepPhoto(1); }
-  }, true);
-  {
-    const w = $("pbImg").parentNode; let sw = null, swiped = false;
-    w.addEventListener("pointerdown", (e) => { swiped = false; sw = (e.pointerType === "touch" || e.pointerType === "pen") && e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
-    w.addEventListener("pointerup", (e) => {
-      if (!sw || sw.id !== e.pointerId) return;
-      const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { swiped = true; stepPhoto(dx < 0 ? 1 : -1); }
-    });
-    w.addEventListener("pointercancel", () => { sw = null; });
-    w.addEventListener("click", (e) => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
-  }
+  const { openPhotoBox, zoomable } = initPhotoBox({ $, t, attachSwipe, bigSrc });
 
   async function addPhotos(el, p) {
     if (!p.ph) return;
@@ -2034,19 +2005,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // a horizontal swipe turns the picture on a touch screen or with a pen (not with a mouse: dragging must not flip it).
   // The listener sits on the whole frame, so a swipe may start on the arrows too; a mostly vertical move is not a swipe;
   // the click that follows a swipe on an arrow is swallowed, otherwise the picture would turn twice.
-  const vmWrap = $("vmImg").parentNode;
-  let swipe = null, swiped = false;
-  vmWrap.addEventListener("pointerdown", (e) => {
-    swiped = false;
-    swipe = (e.pointerType === "touch" || e.pointerType === "pen") && e.isPrimary ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
-  });
-  vmWrap.addEventListener("pointerup", (e) => {
-    if (!swipe || swipe.id !== e.pointerId) return;
-    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { swiped = true; stepView(dx < 0 ? 1 : -1); }
-  });
-  vmWrap.addEventListener("pointercancel", () => { swipe = null; });
-  vmWrap.addEventListener("click", (e) => { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  attachSwipe($("vmImg").parentNode, stepView);
 
   // building density today (OSM footprints, 74 KB picture): off by default and drawn only from 2015, so it is fetched when it is first wanted,
   // not with the first screen; it goes in under the transport lines, where it always was
@@ -2702,72 +2661,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     } catch (e) {}
   }
 
-  let monDesc = null, monDescP = null;
-  const loadMonDesc = () => monDesc ? Promise.resolve(monDesc) : (monDescP || (monDescP = getJSON("data/monuments_desc.json").then((d) => (monDesc = d || {})).catch(() => { monDescP = null; return {}; })));
-  const passportCache = new Map();
-  // the terms of the register passport (function, classification, period) are Georgian; in ru / en they are shown through the dictionary data/passport_terms.json
-  // (the segments of the field: f and p split at ">>" and ";", c at ","); a term that the dictionary does not have is left out, the Georgian original is not shown in ru / en
-  let ppTerms = null, ppTermsP = null;
-  const loadPpTerms = () => ppTerms ? Promise.resolve(ppTerms) : (ppTermsP || (ppTermsP = getJSON("data/passport_terms.json", 1).then((d) => (ppTerms = d || {})).catch(() => { ppTermsP = null; return {}; })));
-  function ppTr(kind, raw, tab) {
-    const dict = tab && tab[kind], out = [];
-    if (!raw || !dict) return "";
-    const toks = String(raw).split(kind === "c" ? /\s*,\s*/ : /\s*(?:>>|;)\s*/).filter(Boolean);
-    for (let i = 0; i < toks.length; i++) {
-      let hit = null, k = 0;
-      for (let n = Math.min(3, toks.length - i); n >= 1 && !hit; n--) { const v = dict[toks.slice(i, i + n).join(", ")]; if (v) { hit = v; k = n; } }
-      if (hit) { if (!out.includes(hit)) out.push(hit); i += k - 1; }
-    }
-    return out.join(", ");
-  }
-  const loadPassport = (id) => {
-    const b = Number(id) % 16;
-    if (!Number.isFinite(b) || b < 0) return Promise.resolve(null);
-    let pr = passportCache.get(b);
-    if (!pr) {
-      pr = getJSON("data/passports/" + b + ".json", 1).catch(() => { passportCache.delete(b); return {}; });
-      passportCache.set(b, pr);
-    }
-    return pr.then((d) => (d && d[String(id)]) || null);
-  };
-
-  function appendPassport(body, id) {
-    const L = t();
-    const ppBox = document.createElement("div");
-    body.appendChild(ppBox);
-    loadPassport(id).then(async (pp) => {
-      if (!pp || !ppBox.isConnected) return;
-      const tab = lang === "ka" ? null : (await loadPpTerms())[lang === "ru" ? "r" : "e"];
-      if (!ppBox.isConnected) return;
-      const tr = (k) => lang === "ka" ? pp[k] : ppTr(k, pp[k], tab);
-      infoLine(ppBox, L.regPassport, "chg-h");
-      ppBox.className = "register-passport";
-      ppBox.dataset.rid = id;
-      const record = document.createElement("a");
-      record.href = "https://memkvidreoba.gov.ge/immovable-monument/" + id;
-      record.target = "_blank";
-      record.rel = "noopener";
-      record.textContent = " №" + id;
-      ppBox.firstElementChild.appendChild(record);
-      const meta = [];
-      if (tr("f")) meta.push(L.ppFn + ": " + (lang === "ka" ? pp.f.replace(/;+$/, "").replace(/;/g, ", ") : tr("f")));
-      if (tr("c")) meta.push(L.ppCls + ": " + tr("c"));
-      if (tr("p")) meta.push(L.ppPer + ": " + tr("p"));
-      if (meta.length) infoLine(ppBox, meta.join(" · "), "small");
-      const ppTxt = (lang === "ka" ? pp.d : (lang === "ru" ? pp.r : pp.e)) || pp.d;
-      if (ppTxt) infoLine(ppBox, ppTxt, "small");
-    });
-  }
-
-  function relatedPassport(el, ref, rid) {
-    const box = document.createElement("div");
-    el.appendChild(box);
-    if (rid) return appendPassport(box, rid);
-    ensureCatalog().then(cat => {
-      const match = /^cat:reg:([0-9]+)$/.exec(cat?.by_ref?.[ref]);
-      if (match && box.isConnected) appendPassport(box, Number(match[1]));
-    });
-  }
+  const { loadMonDesc, getMonDesc, appendPassport, relatedPassport } = createPassports({ getJSON, infoLine, ensureCatalog, getLang: () => lang, t });
 
   function popup(p, lngLat) {
     if (window.TT_closePanels) window.TT_closePanels();          // a phone: the card takes the place of the open panel
@@ -2810,14 +2704,15 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       const txt = rec && (rec[lang] || rec.en || rec.ru || rec.ka);
       if (txt && !descBox.hasChildNodes()) { const x = document.createElement("div"); x.className = "small"; x.textContent = txt; descBox.appendChild(x); }
     };
-    if (monDesc) fillMonDesc(monDesc);
-    else loadMonDesc().then(() => { if (descBox.isConnected) fillMonDesc(monDesc); });
+    const curDesc = getMonDesc();
+    if (curDesc) fillMonDesc(curDesc);
+    else loadMonDesc().then((d) => { if (descBox.isConnected) fillMonDesc(d); });
     addWiki(el, p);
     addPhotos(el, p);
     actions(el, () => openInfo((body) => {
       infoLine(body, L.est + ": " + `${p.ye} (${L.range} ${p.y0}–${p.y1}, ${L.prec}: ${L.precision[p.prec] || p.prec}; ${L.src[p.src] || p.src || "—"})`);
       if (p.reg != null && String(p.reg).trim() !== "" && String(p.reg) !== "-" && String(p.reg) !== "undefined") infoLine(body, L.reg + ": " + p.reg);          // 779 objects have no register number: no line instead of "undefined"
-      const rec = monDesc && monDesc[String(p.id)];
+      const rec = getMonDesc()?.[String(p.id)];
       if (rec && rec.q && lang === "ka") infoLine(body, "“" + rec.q + "”", "small");          // the quotation of the register is Georgian: it is not shown in ru / en
       infoLine(body, L.infoRegister);
       if (lang !== "ka" && nmInfo.src === "ai" && L.trNote) infoLine(body, L.trNote);
@@ -3580,24 +3475,59 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (!isState && it.title) infoLine(body, rText(it.title));
       if (it.bio && rText(it.bio)) {
         infoLine(body, rText(it.bio));
-        const bu = it.bio_src && (it.bio_src[lang] || it.bio_src.en || it.bio_src.ru);
+        var bu = it.bio_src && (it.bio_src[lang] || it.bio_src.en || it.bio_src.ru);
         if (bu) {
           const d = document.createElement("div"); d.className = "small";
-          d.appendChild(document.createTextNode(t().wiki + ": "));
+          d.appendChild(document.createTextNode((bu.indexOf("wikipedia.org") >= 0 ? t().wiki : L.evSrc) + ": "));
           const a = document.createElement("a"); a.href = bu; a.target = "_blank"; a.rel = "noopener";
-          a.textContent = decodeURI(bu).replace("https://", "");
+          a.textContent = decodeURI(bu).replace(/^https?:\/\//, "");
           d.appendChild(a); body.appendChild(d);
         }
       }
       if (it.note && rText(it.note)) infoLine(body, rText(it.note));
       if (it.approx) infoLine(body, "\u2248");
-      infoLine(body, L.evSrc + ":");
-      for (const u of it.src) {
-        const d = document.createElement("div"), a = document.createElement("a");
-        d.className = "small";
-        a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURI(u).replace("https://", "");
-        d.appendChild(a);
-        body.appendChild(d);
+      if (typeof histEvents !== "undefined" && histEvents.length) {
+        const pick = rankRulerEvents(histEvents, it, lang, rText);
+        if (pick.length) {
+          infoLine(body, (L.rulerEvents || "Key events during rule") + ":");
+          for (const ev of pick) {
+            const d = document.createElement("div"); d.className = "small";
+            const a = document.createElement("a"); a.href = "#";
+            const txt = (ev[lang] || ev.en || "").slice(0, 95);
+            a.textContent = ev.date + " \u00B7 " + txt + ((ev[lang] || ev.en || "").length > 95 ? "\u2026" : "");
+            a.addEventListener("click", (e) => {
+              e.preventDefault();
+              year = Math.max(MIN, Math.min(MAX, ev.year));
+              update();
+              showHistEvent(ev);
+            });
+            d.appendChild(a); body.appendChild(d);
+          }
+        }
+      }
+      const extraSrc = (it.src || []).filter((u) => u && u !== bu);
+      const primarySrc = extraSrc.filter((u) => u.indexOf("wikipedia.org") < 0);
+      const wikiSrc = extraSrc.filter((u) => u.indexOf("wikipedia.org") >= 0);
+      if (primarySrc.length) {
+        infoLine(body, L.evSrc + ":");
+        for (const u of primarySrc) {
+          const d = document.createElement("div"), a = document.createElement("a");
+          d.className = "small";
+          a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURI(u).replace(/^https?:\/\//, "");
+          d.appendChild(a);
+          body.appendChild(d);
+        }
+      }
+      if (wikiSrc.length) {
+        const moreLbl = L.moreInfo || "Further reading";
+        infoLine(body, moreLbl + ":");
+        for (const u of wikiSrc) {
+          const d = document.createElement("div"), a = document.createElement("a");
+          d.className = "small";
+          a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURI(u).replace(/^https?:\/\//, "");
+          d.appendChild(a);
+          body.appendChild(d);
+        }
       }
     });
   }
@@ -3640,21 +3570,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       return rulersData;
     }).catch((e) => { console.error("rulers", e && e.message); rulersLoading = null; return null; });
   }
-  function activePowerForYear() {
-    if (!rulersData) return null;
-    const within = (it) => it.from < year + 1 && it.to > year, mid = (s) => s.from <= year + 0.5 && s.to > year + 0.5;
-    const st = rulersData.states.find((s) => mid(s) && !s.lane) || rulersData.states.find(mid) || rulersData.states.find((s) => within(s) && !s.lane) || rulersData.states.find(within);
-    const ov = rulersData.states.filter((s) => within(s) && s.lane);
-    const nat = rulersData.rulers.filter((r) => within(r) && !CITY_GROUPS.has(r.grp))
-      .sort((a, b) => RGROUP_ORDER.indexOf(a.grp) - RGROUP_ORDER.indexOf(b.grp))
-      .filter((r, i, a) => a.findIndex((x) => x.name.en === r.name.en) === i)
-      .slice(0, 2);
-    const city = rulersData.rulers.filter((r) => within(r) && CITY_GROUPS.has(r.grp))
-      .sort((a, b) => (CITY_ORDER.indexOf(a.grp) - CITY_ORDER.indexOf(b.grp)) || (b.from - a.from))
-      .filter((r, i, a) => a.findIndex((x) => x.name.en === r.name.en) === i)
-      .slice(0, 2);
-    return { st, ov, nat, city };
-  }
+  const activePowerForYear = () => rulersForYear(rulersData, year, CITY_GROUPS, RGROUP_ORDER, CITY_ORDER);
   // compact power bar directly above bottom #timebar showing state, national ruler(s) and Tbilisi city head / mayor
   function updatePowerBar() {
     const pb = $("powerBar"), rcs = $("rcShow"), L = t();
@@ -4132,141 +4048,6 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   // museums and house-museums (data/museums.json); points that appear in the year of founding or building
   const MUS_COLOR = { museum: "#0b7285", house: "#e67700" };
   const REL_SHAPE = { orthodox: "ortho", russian: "ortho", catholic: "cath", armenian: "arm", lutheran: "cross", christian: "cross", jewish: "jew", muslim: "mus", yazidi: "yaz", zoroastrian: "zor" };
-  function drawIconShape(g, shape) {
-    if (shape === "ortho") {
-      g.beginPath();
-      g.moveTo(12, 3); g.lineTo(12, 21);
-      g.moveTo(9, 6); g.lineTo(15, 6);
-      g.moveTo(6.5, 10); g.lineTo(17.5, 10);
-      g.moveTo(9, 15.5); g.lineTo(15, 17.5);
-      g.stroke();
-    } else if (shape === "cath") {
-      g.beginPath(); g.moveTo(12, 3.5); g.lineTo(12, 20.5); g.moveTo(6.5, 9.5); g.lineTo(17.5, 9.5); g.stroke();
-    } else if (shape === "arm") {
-      g.beginPath();
-      g.moveTo(12, 3.5); g.lineTo(12, 20.5); g.moveTo(5, 12); g.lineTo(19, 12);
-      g.moveTo(10, 4.5); g.lineTo(14, 4.5); g.moveTo(10, 19.5); g.lineTo(14, 19.5);
-      g.moveTo(6, 10); g.lineTo(6, 14); g.moveTo(18, 10); g.lineTo(18, 14);
-      g.stroke();
-    } else if (shape === "cross") {
-      g.beginPath(); g.moveTo(12, 4.5); g.lineTo(12, 19.5); g.moveTo(6.5, 12); g.lineTo(17.5, 12); g.stroke();
-    } else if (shape === "jew") {
-      g.beginPath();
-      g.moveTo(12, 3.5); g.lineTo(19, 16); g.lineTo(5, 16); g.closePath();
-      g.moveTo(12, 20.5); g.lineTo(19, 8); g.lineTo(5, 8); g.closePath();
-      g.stroke();
-    } else if (shape === "mus") {
-      g.beginPath();
-      g.arc(11.5, 12, 7.2, 0.55, 5.73);
-      g.arc(14.5, 12, 5.6, 5.45, 0.83, true);
-      g.closePath();
-      g.fill(); g.stroke();
-      g.beginPath(); g.arc(17.8, 12, 1.5, 0, Math.PI * 2); g.fill();
-    } else if (shape === "yaz") {
-      g.beginPath(); g.arc(12, 12, 3.5, 0, Math.PI * 2); g.fill(); g.stroke();
-      g.beginPath();
-      for (let i = 0; i < 12; i++) {
-        const a = (i * Math.PI) / 6;
-        g.moveTo(12 + Math.cos(a) * 5.2, 12 + Math.sin(a) * 5.2);
-        g.lineTo(12 + Math.cos(a) * 8.8, 12 + Math.sin(a) * 8.8);
-      }
-      g.stroke();
-    } else if (shape === "zor") {
-      g.beginPath();
-      g.moveTo(12, 4); g.quadraticCurveTo(17, 9.5, 14.5, 14.5); g.lineTo(9.5, 14.5); g.quadraticCurveTo(7, 9.5, 12, 4);
-      g.moveTo(7.5, 18.5); g.lineTo(16.5, 18.5); g.moveTo(9, 16); g.lineTo(15, 16);
-      g.fill(); g.stroke();
-    } else if (shape === "micro") {
-      g.beginPath();
-      g.moveTo(14.5, 4); g.lineTo(10, 11.5); g.moveTo(13, 3); g.lineTo(16, 5);
-      g.moveTo(9, 13); g.lineTo(13.5, 13);
-      g.moveTo(13, 8.5); g.quadraticCurveTo(18.5, 11.5, 15, 18.5);
-      g.moveTo(6.5, 19.5); g.lineTo(17.5, 19.5);
-      g.stroke();
-    } else if (shape === "book") {
-      g.beginPath();
-      g.moveTo(12, 6.5); g.quadraticCurveTo(8, 4.5, 4, 6.5); g.lineTo(4, 18.5); g.quadraticCurveTo(8, 16.5, 12, 18.5);
-      g.quadraticCurveTo(16, 16.5, 20, 18.5); g.lineTo(20, 6.5); g.quadraticCurveTo(16, 4.5, 12, 6.5); g.lineTo(12, 18.5);
-      g.stroke();
-    } else if (shape === "blocks") {
-      g.beginPath();
-      g.rect(4.5, 12.5, 6.5, 6.5); g.rect(13, 12.5, 6.5, 6.5); g.rect(8.75, 5, 6.5, 6.5);
-      g.stroke();
-    } else if (shape === "mon") {
-      g.beginPath();
-      g.moveTo(12, 3.5); g.lineTo(14.5, 15.5); g.lineTo(9.5, 15.5); g.closePath();
-      g.rect(7, 15.5, 10, 4);
-      g.stroke();
-    } else if (shape === "plq") {
-      g.beginPath();
-      g.rect(4.5, 6.5, 15, 11);
-      g.moveTo(8, 10); g.lineTo(16, 10); g.moveTo(8, 13.5); g.lineTo(14, 13.5);
-      g.stroke();
-    } else if (shape === "mod") {
-      g.beginPath();
-      g.moveTo(4, 18.5); g.lineTo(12, 5); g.lineTo(20, 18.5);
-      g.moveTo(7, 18.5); g.quadraticCurveTo(12, 11, 17, 18.5);
-      g.stroke();
-    } else if (shape === "lost") {
-      g.beginPath();
-      g.rect(5.5, 6.5, 13, 12);
-      g.moveTo(4.5, 4.5); g.lineTo(19.5, 19.5); g.moveTo(19.5, 4.5); g.lineTo(4.5, 19.5);
-      g.stroke();
-    } else if (shape === "leaf") {
-      g.beginPath();
-      g.moveTo(12, 4); g.quadraticCurveTo(19, 8, 17, 15); g.quadraticCurveTo(12, 19, 7, 15); g.quadraticCurveTo(5, 8, 12, 4);
-      g.moveTo(12, 11); g.lineTo(12, 20.5);
-      g.stroke();
-    } else if (shape === "bridge") {
-      g.beginPath();
-      g.moveTo(3.5, 12); g.lineTo(20.5, 12);
-      g.moveTo(5, 17.5); g.quadraticCurveTo(12, 11, 19, 17.5);
-      g.moveTo(5, 12); g.lineTo(5, 17.5); g.moveTo(19, 12); g.lineTo(19, 17.5);
-      g.stroke();
-    } else if (shape === "hill") {
-      g.beginPath(); g.moveTo(3.5, 18); g.lineTo(10.5, 6); g.lineTo(14.5, 12.5); g.lineTo(17, 9); g.lineTo(20.5, 18); g.closePath(); g.stroke();
-    } else if (shape === "market") {
-      g.beginPath(); g.moveTo(4, 9.5); g.lineTo(6.5, 5); g.lineTo(17.5, 5); g.lineTo(20, 9.5); g.closePath();
-      g.moveTo(6, 9.5); g.lineTo(6, 18.5); g.lineTo(18, 18.5); g.lineTo(18, 9.5); g.stroke();
-    } else if (shape === "cem") {
-      g.beginPath(); g.moveTo(7, 19); g.lineTo(7, 9); g.quadraticCurveTo(12, 4.5, 17, 9); g.lineTo(17, 19); g.closePath();
-      g.moveTo(12, 9.5); g.lineTo(12, 15.5); g.moveTo(9.5, 12); g.lineTo(14.5, 12); g.stroke();
-    } else if (shape === "arch") {
-      g.beginPath();
-      g.moveTo(5, 18.5); g.lineTo(19, 18.5);
-      g.moveTo(7.5, 18.5); g.lineTo(7.5, 7); g.lineTo(11.5, 5);
-      g.moveTo(16.5, 18.5); g.lineTo(16.5, 11); g.lineTo(13, 13);
-      g.moveTo(6, 7); g.lineTo(11.5, 7);
-      g.stroke();
-    } else if (shape === "sq") {
-      g.beginPath(); g.rect(5.5, 5.5, 13, 13); g.arc(12, 12, 2, 0, Math.PI * 2); g.stroke();
-    } else if (shape === "mail") {
-      g.beginPath();
-      g.rect(4, 6.5, 16, 11);
-      g.moveTo(4.5, 7); g.lineTo(12, 13); g.lineTo(19.5, 7);
-      g.stroke();
-    } else if (shape === "bldg") {
-      g.beginPath(); g.rect(6, 4.5, 12, 15); g.moveTo(9.5, 8); g.lineTo(10.5, 8); g.moveTo(13.5, 8); g.lineTo(14.5, 8); g.moveTo(9.5, 12); g.lineTo(10.5, 12); g.moveTo(13.5, 12); g.lineTo(14.5, 12); g.stroke();
-    } else {
-      g.beginPath();
-      g.moveTo(4, 9); g.lineTo(12, 4); g.lineTo(20, 9); g.closePath();
-      g.moveTo(5, 19); g.lineTo(19, 19);
-      g.moveTo(7, 9); g.lineTo(7, 19); g.moveTo(12, 9); g.lineTo(12, 19); g.moveTo(17, 9); g.lineTo(17, 19);
-      g.stroke();
-    }
-  }
-  function makeMapIcon(shape, color) {
-    const sz = 40, cv = document.createElement("canvas");
-    cv.width = sz; cv.height = sz;
-    const g = cv.getContext("2d");
-    g.scale(sz / 24, sz / 24);
-    g.lineCap = "round"; g.lineJoin = "round";
-    g.strokeStyle = "#ffffff"; g.fillStyle = "#ffffff"; g.lineWidth = 4.6;
-    drawIconShape(g, shape);
-    g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 2.2;
-    drawIconShape(g, shape);
-    return g.getImageData(0, 0, sz, sz);
-  }
   function makeSvgIcon(shape, color) {
     const cv = document.createElement("canvas");
     cv.width = 28; cv.height = 28;
@@ -4700,7 +4481,7 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
   }
   function mpFeats(key, all = false) {
     const items = all ? MP[key].data.items : MP[key].data.items.filter((c) => mpVisible(key, c));
-    return items.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: [c.lon, c.lat] }, properties: { id: c.id, kind: c.k || "plaque", label: mpName(key, c), undated: c.y == null, y: c.y != null ? c.y : -99999, y1: c.y1 != null ? c.y1 : 99999 } }));
+    return items.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: [c.lon + (key === "mon" && String(c.id).startsWith("CUR_metro_") ? 0.00022 : 0), c.lat] }, properties: { id: c.id, kind: c.k || "plaque", label: mpName(key, c), undated: c.y == null, y: c.y != null ? c.y : -99999, y1: c.y1 != null ? c.y1 : 99999 } }));
   }
   function mpAdd(key) {
     const m = MP[key];
@@ -4721,6 +4502,10 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.88, 17, 1.28],
       "icon-allow-overlap": true },
       paint: { "icon-opacity": ["case", ["get", "undated"], 0.55, 1] } });
+    if (key === "mon") {
+      if (map.getLayer("tr-pt")) map.moveLayer("tr-pt");
+      if (map.getLayer("tr-pt-m")) map.moveLayer("tr-pt-m");
+    }
     map.addLayer({ id: key + "-lb", type: "symbol", source: key + "s", minzoom: 16, filter: mpYearFilter(key), layout: { visibility: "none", "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#212529", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
     onLayerClick(key + "-pt", (e) => {
       if (!claimClick(e)) return;
@@ -4848,9 +4633,19 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     }
     if (c.rid) appendPassport(el, c.rid);
     mpPhoto(el, c, d, U, c.n[lang] || c.n.en, add);
-    const s = add("", "src");
-    s.appendChild(document.createTextNode(U("src") + ": "));
-    c.s.forEach((q, i) => { if (i) s.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = q.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = hostLabel(q.u, q.l); s.appendChild(a); });
+    const nonWikiS = c.s.filter((q) => q.u.indexOf("wikipedia.org") < 0);
+    const wikiS = c.s.filter((q) => q.u.indexOf("wikipedia.org") >= 0);
+    if (nonWikiS.length) {
+      const s = add("", "src");
+      s.appendChild(document.createTextNode(U("src") + ": "));
+      nonWikiS.forEach((q, i) => { if (i) s.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = q.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = hostLabel(q.u, q.l); s.appendChild(a); });
+    }
+    if (wikiS.length) {
+      const moreLbl = L.moreInfo || "Further reading";
+      const ws = add("", "src");
+      ws.appendChild(document.createTextNode(moreLbl + ": "));
+      wikiS.forEach((q, i) => { if (i) ws.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = q.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = hostLabel(q.u, q.l); ws.appendChild(a); });
+    }
     const origin = { osm: "OpenStreetMap contributors (ODbL): geometry", wikidata: "Wikidata: coordinates", wikipedia: "Wikipedia: coordinates", page: "coordinates: " + (c.g && c.g.ref) }[c.g && c.g.how] || "";
     appendBuildingExtras(el, "md:" + c.id, c);
     actions(el, () => openInfo((body) => {
@@ -5103,7 +4898,6 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
     return false;
   }
   let miniSearch = null, miniLoading = null, fromSearch = false, searchQLast = null, searchKeys = [];
-  const msTok = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/ё/g, "е").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   function ensureMiniSearch() {
     if (miniSearch || miniLoading) return;
     miniLoading = Promise.all([
@@ -5121,61 +4915,14 @@ import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } fro
       if (!$("search").hidden && $("searchQ").value) renderSearch();
     }).catch(() => { miniLoading = null; });
   }
-  function searchCommands(toks) {
-    if (toks.length !== 1) return [];
-    const tk = toks[0], L = t();
-    if (tk.length < 2) return [];
-    const defs = [
-      { id: "swipe", kw: ["swipe", "сравн", "было", "стало", "შედარ"], icon: "\uD83E\uDE9F", label: L.hookSwipe, run: () => toggleSwipe() },
-      { id: "people", kw: ["people", "люд", "персон", "памятн", "доск", "ხალხ", "პერსონ"], icon: "\uD83E\uDDD1", label: L.presetPeople, run: () => applyPreset("people") },
-      { id: "lost", kw: ["lost", "утрач", "снес", "исчез", "დაკარგ"], icon: "\uD83D\uDC7B", label: L.presetLost, run: () => applyPreset("lost") },
-      { id: "hist", kw: ["hist", "истор", "ისტორ"], icon: "\uD83D\uDDFA", label: L.presetHist, run: () => applyPreset("hist") },
-      { id: "arch", kw: ["arch", "архит", "არქიტ"], icon: "\uD83C\uDFDB\uFE0F", label: L.presetArch, run: () => applyPreset("arch") },
-      { id: "trans", kw: ["trans", "трансп", "метро", "ტრანსპ"], icon: "\u24C2", label: L.presetTrans, run: () => applyPreset("trans") },
-      { id: "svet", kw: ["svetitskhoveli", "светицховели", "სვეტიცხოველი", "мцхета", "mtskheta"], icon: "\u26EA", label: "Svetitskhoveli", run: () => { if ($("showMon")) { $("showMon").checked = true; updateMP("mon"); } map.flyTo({ center: [44.72107, 41.84223], zoom: 18.5, duration: 1100 }); } },
-      { id: "mtat", kw: ["mtatsminda", "мтацминда", "მთაწმინდა"], icon: "\uD83D\uDDFF", label: "Mtatsminda Pantheon", run: () => { if ($("showMon")) { $("showMon").checked = true; updateMP("mon"); } map.flyTo({ center: [44.7888, 41.6959], zoom: 17.5, duration: 1100 }); } },
-    ];
-    return defs.filter((d) => d.kw.some((k) => k.startsWith(tk) || tk === k)).map((d) => ({ kind: "cmd", id: d.id, icon: d.icon, label: d.label, run: d.run }));
-  }
+  const searchHooks = {
+    toggleSwipe,
+    applyPreset,
+    flyMon: (lon, lat, z) => { if ($("showMon")) { $("showMon").checked = true; updateMP("mon"); } map.flyTo({ center: [lon, lat], zoom: z, duration: 1100 }); },
+  };
   function runSearch(q) {
-    const toks = normQ(q).split(" ").filter(Boolean);
-    const rows = [];
-    if (!toks.length) return rows;
-    if (/^\d{3,4}$/.test(toks[0]) && toks.length === 1 && +toks[0] >= MIN && +toks[0] <= MAX) rows.push({ kind: "y", year: +toks[0] });
-    for (const c of searchCommands(toks)) rows.push(c);
-    if (miniSearch) {
-      const hits = miniSearch.search(q, { combineWith: "AND", boost: { n: 3, ex: 1.5 }, prefix: true, fuzzy: (term) => (term.length >= 5 ? 0.2 : false) });
-      for (const h of hits.slice(0, 40)) rows.push({ kind: "msx", doc: h });
-      rows.more = hits.length > 40;
-      return rows;
-    }
-    if (!searchIndex || (searchIndex.length === 0 && monuments)) searchIndex = buildSearchIndex();
-    const scored = [];
-    for (const it of searchIndex) {
-      let s = 0;
-      for (const tk of toks) {
-        const k = it.key;
-        if (!k.includes(tk)) { s = -1; break; }
-        s += k.startsWith(tk) ? 3 : k.includes(" " + tk) ? 2 : 1;
-      }
-      if (s >= 0) scored.push({ it, s: s + (it.kind === "e" ? 0.5 : 0) });
-    }
-    if (!scored.length && toks.some((tk) => tk.length >= 5)) {      // nothing found: one typo (a letter changed, lost or added) is allowed in the words of 5+ letters
-      for (const it of searchIndex) {
-        const words = it.key.split(" ");
-        let s = 0;
-        for (const tk of toks) {
-          if (it.key.includes(tk)) { s += 2; continue; }
-          if (tk.length < 5 || !words.some((w) => within1(tk, w))) { s = -1; break; }
-          s += 1;
-        }
-        if (s >= 0) scored.push({ it, s });
-      }
-    }
-    scored.sort((a, b) => b.s - a.s);
-    for (const x of scored.slice(0, 40)) rows.push(x.it);
-    rows.more = scored.length > 40;
-    return rows;
+    if (!miniSearch && (!searchIndex || (searchIndex.length === 0 && monuments))) searchIndex = buildSearchIndex();
+    return runSearchQuery({ q, normQ, within1, MIN, MAX, miniSearch, searchIndex: searchIndex || [], cmds: (toks) => searchCmds(toks, t(), searchHooks) });
   }
   function searchHref(row) {
     if (row.kind === "y") return "#" + Math.min(MAX, Math.max(MIN, Math.round(row.year)));

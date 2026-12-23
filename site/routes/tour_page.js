@@ -1,0 +1,485 @@
+// Shared engine for multi-part walking excursion subpages (/gems/, /ethno/, /mtskheta/).
+(function () {
+  "use strict";
+  const LANGS = ["ru", "en", "ka"];
+  const PAGES = [
+    ["../", "navMap"],
+    ["../entrances/", "navEntr"],
+    ["../run/", "navRun"],
+    ["../museums/", "navMus"],
+    ["../mtskheta/", "navMtskheta"],
+    ["../ethno/", "navEthno"],
+    ["../lost/", "navLost"],
+  ];
+  const BASE = "https://tiles.openfreemap.org/styles/liberty";
+  const BG_STYLE = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#ece9df" } }] };
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function link(href, text) {
+    const a = el("a", "", text);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }
+
+  function xmlEsc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function metersBetween(la1, lo1, la2, lo2) {
+    return Math.hypot((la1 - la2) * 111320, (lo1 - lo2) * 111320 * Math.cos(la1 * Math.PI / 180));
+  }
+
+  window.TourUI = { LANGS, PAGES, BASE, BG_STYLE, el, link, xmlEsc, metersBetween };
+
+  window.initTourPage = function initTourPage(cfg) {
+    const $ = (id) => document.getElementById(id);
+    let lang = "en";
+    try {
+      const s = localStorage.getItem("lang") || (cfg.legacyLangKey && localStorage.getItem(cfg.legacyLangKey));
+      if (LANGS.includes(s)) lang = s;
+    } catch (e) {}
+    const q = new URLSearchParams(location.search).get("lang");
+    if (LANGS.includes(q)) lang = q;
+
+    const num = (v) => String(v).replace(".", lang === "en" ? "." : ",");
+    const t = () => cfg.T[lang] || cfg.T.en;
+    const L3 = (o) => (typeof o === "string" ? o : (o && (o[lang] || o.en || o.ru || o.ka)) || "");
+
+    let data = null, photosDb = {}, part = null, partIdx = 0, markers = {}, startMarker = null, active = 0, map = null, meMarker = null;
+    const done = new Set();
+    try { JSON.parse(localStorage.getItem(cfg.doneKey) || "[]").forEach((id) => done.add(id)); } catch (e) {}
+    const saveDone = () => { try { localStorage.setItem(cfg.doneKey, JSON.stringify([...done])); } catch (e) {} };
+
+    function renderGlossary() {
+      const L = t(), sum = $("glossSum"), list = $("glossList");
+      if (!sum || !list || !L.glossary) return;
+      sum.textContent = L.glossTitle;
+      list.textContent = "";
+      for (const [term, def] of L.glossary) {
+        list.appendChild(el("dt", "", term));
+        list.appendChild(el("dd", "", def));
+      }
+    }
+
+    function renderElev() {
+      const box = $("elevBox");
+      if (!box || !part || !part.stops || !part.stops.some((s) => s.elev_m != null)) {
+        if (box) box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      box.textContent = "";
+      const stops = part.stops;
+      const minE = part.route.elev_min ?? Math.min(...stops.map((s) => s.elev_m));
+      const maxE = part.route.elev_max ?? Math.max(...stops.map((s) => s.elev_m));
+      const span = Math.max(10, maxE - minE);
+      const unit = lang === "en" ? "m" : (lang === "ka" ? "მ" : "м");
+      const hd = el("div", "elev-hd");
+      hd.appendChild(el("span", "", `${minE}–${maxE} ${unit}`));
+      hd.appendChild(el("span", "", `+${part.route.ascent_m} / -${part.route.descent_m} ${unit}`));
+      box.appendChild(hd);
+
+      const W = 400, H = 64, PX = 10, PY = 8;
+      let cum = 0;
+      const dists = stops.map((s, i) => (cum += i === 0 ? 0 : (s.leg_m || 50)));
+      const maxD = Math.max(1, dists[dists.length - 1]);
+      const pts = stops.map((s, i) => {
+        const x = PX + ((dists[i] / maxD) * (W - 2 * PX));
+        const y = PY + (1 - (s.elev_m - minE) / span) * (H - 2 * PY);
+        return { s, x: +x.toFixed(1), y: +y.toFixed(1) };
+      });
+
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const polyPts = pts.map((p) => `${p.x},${p.y}`).join(" ");
+      const area = document.createElementNS(ns, "polygon");
+      area.setAttribute("points", `${pts[0].x},${H - PY} ${polyPts} ${pts[pts.length - 1].x},${H - PY}`);
+      area.setAttribute("fill", "var(--accent)");
+      area.setAttribute("fill-opacity", "0.14");
+      svg.appendChild(area);
+      const line = document.createElementNS(ns, "polyline");
+      line.setAttribute("points", polyPts);
+      line.setAttribute("fill", "none");
+      line.setAttribute("stroke", "var(--accent)");
+      line.setAttribute("stroke-width", "2.2");
+      line.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(line);
+      for (const pt of pts) {
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", pt.x);
+        c.setAttribute("cy", pt.y);
+        c.setAttribute("r", pt.s.n === active ? "5.2" : "3.5");
+        c.setAttribute("fill", pt.s.n === active ? "#1c7ed6" : "var(--accent)");
+        c.setAttribute("stroke", "#fff");
+        c.setAttribute("stroke-width", "1.5");
+        c.dataset.stop = String(pt.s.n);
+        const tt = document.createElementNS(ns, "title");
+        tt.textContent = `#${pt.s.n} ${L3(pt.s.name)} (${pt.s.elev_m} ${unit})`;
+        c.appendChild(tt);
+        c.addEventListener("click", () => select(pt.s.n, { fly: true, scroll: true }));
+        svg.appendChild(c);
+      }
+      box.appendChild(svg);
+    }
+
+    function renderCards() {
+      const L = t(), ol = $("cards");
+      ol.textContent = "";
+      for (const s of part.stops) {
+        const li = el("li", "card" + (s.n === active ? " active" : "") + (done.has(s.id) ? " done" : ""));
+        li.id = "s" + s.n;
+        if (s.ph) {
+          const files = s.ph.split("|").map((x) => x.trim()).filter(Boolean).slice(0, 2);
+          if (files.length) {
+            const ph = el("div", "ph");
+            for (const raw of files) {
+              const p = photosDb[raw];
+              const fig = el("figure"), img = el("img");
+              const clean = raw.replace(/^File:/i, "");
+              img.src = (p && p.thumb) ? p.thumb : "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(clean) + "?width=640";
+              img.alt = L.imgAlt(L3(s.name));
+              img.loading = "lazy";
+              img.decoding = "async";
+              if (p && p.w && p.h) { img.width = p.w; img.height = p.h; }
+              fig.appendChild(img);
+              if (p && p.page) {
+                const cap = el("figcaption");
+                cap.appendChild(link(p.page, (p.author ? "© " + p.author + " · " : "") + (p.license || "Wikimedia Commons")));
+                fig.appendChild(cap);
+              }
+              ph.appendChild(fig);
+            }
+            li.appendChild(ph);
+          }
+        }
+        const body = el("div", "body");
+        const h2 = el("h2");
+        h2.appendChild(el("span", "badge", String(s.n)));
+        h2.appendChild(el("span", "", L3(s.name)));
+        body.appendChild(h2);
+        body.appendChild(el("p", "addr", L3(s.address)));
+        const meta = el("div", "meta");
+        meta.appendChild(el("span", "", L.kinds[s.kind] || s.kind));
+        meta.appendChild(el("span", "", (s.n === 1 ? L.legFirst : L.leg)(num(s.leg_min), s.leg_m)));
+        meta.appendChild(el("span", "", L.year + ": " + L3(s.year)));
+        if (s.elev_m != null && cfg.showElevInMeta) meta.appendChild(el("span", "", s.elev_m + (lang === "en" ? " m" : (lang === "ka" ? " მ" : " м"))));
+        body.appendChild(meta);
+        body.appendChild(el("p", "", L3(s.desc)));
+        const links = el("div", "links");
+        const b = el("button", "", L.onMap);
+        b.type = "button";
+        b.addEventListener("click", () => select(s.n, { fly: true }));
+        links.appendChild(b);
+        links.appendChild(link("https://www.google.com/maps/dir/?api=1&destination=" + s.lat + "," + s.lon + "&travelmode=walking", L.dir));
+        const lab = el("label"), cb = el("input");
+        cb.type = "checkbox";
+        cb.checked = done.has(s.id);
+        cb.addEventListener("change", () => {
+          if (cb.checked) done.add(s.id); else done.delete(s.id);
+          saveDone();
+          li.classList.toggle("done", cb.checked);
+          if (markers[s.n]) markers[s.n].getElement().classList.toggle("done", cb.checked);
+        });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(L.done));
+        links.appendChild(lab);
+        if (window.addStopDetails) window.addStopDetails(links, s, lang);
+        body.appendChild(links);
+        const src = el("div", "src", L.sources + ": ");
+        if (s.src && s.src.length) {
+          s.src.forEach((u, i) => {
+            if (i) src.appendChild(document.createTextNode(" · "));
+            if (typeof u === "string" && /^https?:\/\//i.test(u)) {
+              let label = u.replace("https://", "");
+              try { label = decodeURIComponent(label); } catch (e) {}
+              src.appendChild(link(u, label.slice(0, 55)));
+            } else if (u && typeof u === "object" && u.u) {
+              src.appendChild(link(u.u, L3(u) || u.u.replace("https://", "").slice(0, 55)));
+            } else {
+              src.appendChild(document.createTextNode(typeof u === "string" ? u : L3(u)));
+            }
+          });
+        } else {
+          src.appendChild(document.createTextNode(L.regSrc + (s.rid ? " #" + s.rid : "")));
+        }
+        body.appendChild(src);
+        li.appendChild(body);
+        ol.appendChild(li);
+      }
+    }
+
+    function renderTabs() {
+      const box = $("tabs");
+      box.textContent = "";
+      data.parts.forEach((p, i) => {
+        const b = el("button", "", t().tab(L3(p.title), p.stops.length));
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", i === partIdx ? "true" : "false");
+        b.addEventListener("click", () => showPart(i, { fit: true }));
+        box.appendChild(b);
+      });
+    }
+
+    function renderText() {
+      const L = t();
+      document.documentElement.lang = lang;
+      document.title = L.title;
+      $("homeTxt").textContent = L.home;
+      $("home").href = "../?lang=" + lang;
+      $("home").setAttribute("aria-label", L.home);
+      $("home").title = L.home;
+      $("title").textContent = L.title;
+      const sel = $("pagesSel");
+      if (sel) {
+        sel.setAttribute("aria-label", L.ariaPages);
+        sel.textContent = "";
+        for (const [v, k] of PAGES) {
+          const o = document.createElement("option");
+          o.value = v;
+          o.textContent = L[k];
+          sel.appendChild(o);
+        }
+        sel.value = cfg.pagePath;
+      }
+      $("share").textContent = L.share;
+      $("report").textContent = L.report;
+      $("report").href = "../?report=" + cfg.reportKey + "&lang=" + lang;
+      $("loadingTxt").textContent = L.loading;
+      $("locate").textContent = L.locate;
+      $("gpx").textContent = L.gpx;
+      $("lang").value = lang;
+      renderGlossary();
+      if (part) {
+        renderTabs();
+        const box = $("intro");
+        box.textContent = "";
+        box.appendChild(el("h2", "it", L.title));
+        const p = el("span");
+        p.innerHTML = L.intro(part, num);
+        box.appendChild(p);
+        renderElev();
+        renderCards();
+      }
+      const cr = $("credits");
+      cr.textContent = "";
+      for (const p of L.credits) cr.appendChild(el("p", "", p));
+    }
+
+    function select(n, opt) {
+      opt = opt || {};
+      active = n;
+      for (const k of Object.keys(markers)) markers[k].getElement().classList.toggle("active", +k === n);
+      document.querySelectorAll(".card").forEach((c) => c.classList.toggle("active", c.id === "s" + n));
+      document.querySelectorAll("#elevBox circle").forEach((c) => {
+        const on = +c.dataset.stop === n;
+        c.setAttribute("r", on ? "5.2" : "3.5");
+        c.setAttribute("fill", on ? "#1c7ed6" : "var(--accent)");
+      });
+      const s = part.stops.find((x) => x.n === n);
+      if (!s) return;
+      if (opt.fly && map) map.flyTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), cfg.flyZoom || 16.5), duration: 800 });
+      if (opt.scroll) { const c = $("s" + n); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      try { history.replaceState(null, "", "#" + n); } catch (e) {}
+    }
+
+    const routeFeature = () => ({ type: "Feature", geometry: { type: "LineString", coordinates: part.route.coords } });
+    function addRoute() {
+      if (!part) return;
+      if (map.getSource("route")) { map.getSource("route").setData(routeFeature()); return; }
+      map.addSource("route", { type: "geojson", data: routeFeature() });
+      map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 7, "line-opacity": 0.85 } });
+      map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": cfg.routeColor || "#0b7285", "line-width": 4, "line-dasharray": [2, 1.5] } });
+    }
+
+    function fanMarkers() {
+      if (!map || !part) return;
+      const ms = part.stops.filter((s) => markers[s.n]);
+      for (const s of ms) markers[s.n].setOffset([0, 0]);
+      if (map.getZoom() < 16) return;
+      const pts = ms.map((s) => ({ s, p: map.project([s.lon, s.lat]) }));
+      const grp = pts.map((_, i) => i), find = (i) => (grp[i] === i ? i : (grp[i] = find(grp[i])));
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) if (Math.hypot(pts[i].p.x - pts[j].p.x, pts[i].p.y - pts[j].p.y) < 28) grp[find(j)] = find(i);
+      const by = {};
+      pts.forEach((o, i) => (by[find(i)] = by[find(i)] || []).push(o));
+      for (const g of Object.values(by)) {
+        if (g.length < 2) continue;
+        const cx = g.reduce((a, o) => a + o.p.x, 0) / g.length, cy = g.reduce((a, o) => a + o.p.y, 0) / g.length;
+        const r = Math.max(18, 15 / Math.sin(Math.PI / g.length));
+        g.sort((a, b) => a.s.n - b.s.n).forEach((o, k) => {
+          const a = -Math.PI / 2 + (2 * Math.PI * k) / g.length;
+          markers[o.s.n].setOffset([cx + r * Math.cos(a) - o.p.x, cy + r * Math.sin(a) - o.p.y]);
+        });
+      }
+    }
+
+    function addMarkers() {
+      if (!map || !part) return;
+      for (const k of Object.keys(markers)) markers[k].remove();
+      markers = {};
+      if (startMarker) startMarker.remove();
+      const st = el("div", "mk start", "S");
+      st.title = t().start(part);
+      st.setAttribute("aria-label", t().start(part));
+      startMarker = new maplibregl.Marker({ element: st }).setLngLat([part.start.lon, part.start.lat]).addTo(map);
+      for (const s of part.stops) {
+        const m = el("button", "mk" + (s.n === active ? " active" : "") + (done.has(s.id) ? " done" : ""), String(s.n));
+        m.type = "button";
+        m.title = L3(s.name) + ", " + L3(s.address);
+        m.addEventListener("click", (ev) => { ev.stopPropagation(); select(s.n, { scroll: true }); });
+        markers[s.n] = new maplibregl.Marker({ element: m }).setLngLat([s.lon, s.lat]).addTo(map);
+        m.setAttribute("aria-label", s.n + ". " + L3(s.name));
+      }
+      fanMarkers();
+    }
+
+    const partBounds = () => {
+      const c = part.route.coords, b = new maplibregl.LngLatBounds(c[0], c[0]);
+      for (const p of c) b.extend(p);
+      return b;
+    };
+
+    function showPart(i, opt) {
+      opt = opt || {};
+      partIdx = i;
+      part = data.parts[i];
+      active = 0;
+      renderText();
+      if (map) {
+        if (map.isStyleLoaded() || map.getSource("route")) addRoute();
+        addMarkers();
+        if (opt.fit) map.fitBounds(partBounds(), { padding: 50, duration: 700 });
+      }
+      try {
+        const u = new URL(location.href);
+        if (i) u.searchParams.set("part", part.id); else u.searchParams.delete("part");
+        history.replaceState(null, "", u.pathname + u.search);
+      } catch (e) {}
+      $("list").scrollTop = 0;
+    }
+
+    function initMap() {
+      map = new maplibregl.Map({ container: "map", style: BASE, bounds: partBounds(), fitBoundsOptions: { padding: 50 }, minZoom: cfg.minZoom || 12, maxZoom: cfg.maxZoom || 19, attributionControl: true });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+      let fell = false;
+      map.on("error", (e) => { if (fell || map.isStyleLoaded() || (e && e.sourceId)) return; fell = true; map.setStyle(BG_STYLE); });
+      map.on("style.load", addRoute);
+      map.on("load", () => { addRoute(); $("loading").hidden = true; });
+      map.on("zoom", fanMarkers);
+      addMarkers();
+    }
+
+    $("locate").addEventListener("click", () => {
+      if (!data || !part) return;
+      const w = $("where"), L = t();
+      w.hidden = false;
+      if (!navigator.geolocation) { w.textContent = L.nogeo; return; }
+      w.textContent = L.busy;
+      navigator.geolocation.getCurrentPosition((g) => {
+        const la = g.coords.latitude, lo = g.coords.longitude;
+        if (map) {
+          if (!meMarker) meMarker = new maplibregl.Marker({ element: el("div", "mk me") });
+          meMarker.setLngLat([lo, la]).addTo(map);
+        }
+        const rest = data.parts.flatMap((p) => p.stops).filter((s) => !done.has(s.id));
+        if (!rest.length) { w.textContent = L.alldone; return; }
+        let best = null;
+        for (const s of rest) { const d = metersBetween(la, lo, s.lat, s.lon); if (!best || d < best.d) best = { s, d }; }
+        const pi = data.parts.findIndex((p) => p.stops.some((x) => x.id === best.s.id));
+        if (pi !== partIdx) showPart(pi);
+        w.hidden = false;
+        w.textContent = L.nearest(best.s.n, L3(best.s.address), Math.round(best.d / 10) * 10);
+        select(best.s.n, { scroll: true });
+        if (map) map.fitBounds(new maplibregl.LngLatBounds().extend([lo, la]).extend([best.s.lon, best.s.lat]), { padding: 90, maxZoom: 17, duration: 800 });
+      }, () => { w.textContent = L.denied; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+    });
+
+    $("gpx").addEventListener("click", () => {
+      if (!data || !part) return;
+      const rows = ['<?xml version="1.0" encoding="UTF-8"?>', '<gpx version="1.1" creator="Tbilisi through time" xmlns="http://www.topografix.com/GPX/1/1">',
+        "<metadata><name>" + xmlEsc(t().title) + "</name></metadata>",
+        '<wpt lat="' + part.start.lat + '" lon="' + part.start.lon + '"><name>' + xmlEsc(L3(part.start.name)) + "</name></wpt>"];
+      for (const s of part.stops) rows.push('<wpt lat="' + s.lat + '" lon="' + s.lon + '"><name>' + s.n + ". " + xmlEsc(L3(s.name)) + "</name><desc>" + xmlEsc(L3(s.address)) + "</desc></wpt>");
+      rows.push("<trk><name>" + xmlEsc(t().title) + "</name><trkseg>");
+      for (const c of part.route.coords) rows.push('<trkpt lat="' + c[1] + '" lon="' + c[0] + '"/>');
+      rows.push("</trkseg></trk></gpx>");
+      const url = URL.createObjectURL(new Blob([rows.join("\n")], { type: "application/gpx+xml" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = cfg.gpxPrefix + "-" + part.id + ".gpx";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    $("lang").addEventListener("change", (e) => {
+      lang = e.target.value;
+      try { localStorage.setItem("lang", lang); } catch (err) {}
+      try { const u = new URL(location.href); u.searchParams.set("lang", lang); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (err) {}
+      renderText();
+      if (!data || !part) return;
+      addMarkers();
+    });
+
+    if ($("pagesSel")) $("pagesSel").addEventListener("change", (e) => {
+      if (e.target.value && e.target.value !== cfg.pagePath) location.href = e.target.value + "?lang=" + lang;
+    });
+
+    $("share").addEventListener("click", async () => {
+      const b = $("share"), u = new URL(location.href);
+      u.searchParams.set("lang", lang);
+      try {
+        await navigator.clipboard.writeText(u.toString());
+        b.textContent = t().copied;
+        setTimeout(() => { b.textContent = t().share; }, 1800);
+      } catch (e) {
+        window.prompt(t().share, u.toString());
+      }
+    });
+
+    renderText();
+    const getJSON = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    Promise.all([
+      getJSON(cfg.dataUrl),
+      getJSON("../data/photos.json").catch(() => ({}))
+    ]).then(([d, ph]) => {
+      data = d;
+      photosDb = ph || {};
+      let initHash = "";
+      try { initHash = decodeURIComponent(location.hash.slice(1)); } catch (e) { initHash = location.hash.slice(1); }
+      const pq = new URLSearchParams(location.search).get("part");
+      let pi = pq ? data.parts.findIndex((p) => p.id === pq) : 0;
+      if (pi < 0) pi = 0;
+      let initStop = 0;
+      if (initHash) {
+        const byId = data.parts.findIndex((p) => p.stops.some((x) => x.id === initHash));
+        if (byId >= 0) {
+          pi = byId;
+          initStop = data.parts[pi].stops.find((x) => x.id === initHash).n;
+        } else if (/^\d+$/.test(initHash)) {
+          const n = +initHash;
+          if (data.parts[pi].stops.some((x) => x.n === n)) initStop = n;
+          else {
+            const byN = data.parts.findIndex((p) => p.stops.some((x) => x.n === n));
+            if (byN >= 0) { pi = byN; initStop = n; }
+          }
+        }
+      }
+      showPart(pi);
+      initMap();
+      if (initStop) setTimeout(() => select(initStop, { fly: true, scroll: true }), 400);
+    }).catch((e) => {
+      const sp = $("loading") && $("loading").querySelector(".spin");
+      if (sp) sp.hidden = true;
+      $("loadingTxt").textContent = "Error: " + (e && e.message ? e.message : e);
+    });
+  };
+})();
