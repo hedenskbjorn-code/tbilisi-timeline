@@ -42,6 +42,7 @@
     "admin.json": {"sqlite_layer": null, "exclusion_reason": "modern administrative boundaries", "id_check": null},
     "admin_old.json": {"sqlite_layer": null, "exclusion_reason": "historical administrative boundaries", "id_check": null},
     "districts.json": {"sqlite_layer": null, "exclusion_reason": "Tbilisi urban district centroids and labels", "id_check": null},
+    "historical_districts.json": {"sqlite_layer": null, "exclusion_reason": "historical quarters of Tbilisi (T. Beridze 1977/1980)", "id_check": null},
     "district_history.json": {"sqlite_layer": null, "exclusion_reason": "historical summaries of Tbilisi districts", "id_check": null},
     "settlements.json": {"sqlite_layer": null, "exclusion_reason": "historical settlements around Tbilisi", "id_check": null},
     "city1894.json": {"sqlite_layer": null, "exclusion_reason": "1894 city map snapshot data", "id_check": null},

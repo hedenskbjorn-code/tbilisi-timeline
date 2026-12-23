@@ -716,6 +716,16 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     const dOn = layerOn("showDistricts") ? "visible" : "none";
     for (const id of ["districts-line", "districts-label"]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", dOn);
     if (map.getLayer("districts-label")) map.setLayoutProperty("districts-label", "text-field", ["get", "name_" + lang]);
+    const hqOn = layerOn("showHistQuarters");
+    if ($("showHistQuarters") && $("showHistQuarters").parentElement) $("showHistQuarters").parentElement.title = t("histQuartersNote");
+    if (hqOn && typeof ensureHistQuarters === "function") ensureHistQuarters();
+    for (const id of ["hist-quarters-fill", "hist-quarters-line", "hist-quarters-label"]) {
+      if (!map.getLayer(id)) continue;
+      map.setLayoutProperty(id, "visibility", hqOn ? "visible" : "none");
+      const gtype = id === "hist-quarters-label" ? "Point" : "Polygon";
+      map.setFilter(id, ["all", ["==", ["geometry-type"], gtype], ["<=", ["coalesce", ["get", "y0"], -10000], year]]);
+    }
+    if (map.getLayer("hist-quarters-label")) map.setLayoutProperty("hist-quarters-label", "text-field", ["get", "name_" + lang]);
     syncSections();
     schedulePanels();
   }
@@ -2999,6 +3009,38 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     map.addLayer({ id: "districts-label", type: "symbol", source: "districts", filter: ["==", ["geometry-type"], "Point"],
                    layout: { "text-field": ["get", "name_" + lang], "text-font": ["Noto Sans Regular"], "text-size": 13 },
                    paint: { "text-color": "#333333", "text-halo-color": "#ffffffcc", "text-halo-width": 1.5 } });
+    let hqLoaded = false, hqLoading = false;
+    window.ensureHistQuarters = async () => {
+      if (hqLoaded || hqLoading) return;
+      hqLoading = true;
+      try {
+        const hq = await getJSON("data/historical_districts.json");
+        if (!map.getSource("hist-quarters")) {
+          map.addSource("hist-quarters", { type: "geojson", data: hq });
+          map.addLayer({ id: "hist-quarters-fill", type: "fill", source: "hist-quarters", filter: ["all", ["==", ["geometry-type"], "Polygon"], ["<=", ["coalesce", ["get", "y0"], -10000], year]],
+                         layout: { visibility: layerOn("showHistQuarters") ? "visible" : "none" },
+                         paint: { "fill-color": "#b45309", "fill-opacity": 0.12 } });
+          map.addLayer({ id: "hist-quarters-line", type: "line", source: "hist-quarters", filter: ["all", ["==", ["geometry-type"], "Polygon"], ["<=", ["coalesce", ["get", "y0"], -10000], year]],
+                         layout: { visibility: layerOn("showHistQuarters") ? "visible" : "none" },
+                         paint: { "line-color": "#92400e", "line-width": 1.6, "line-dasharray": [3, 2] } });
+          map.addLayer({ id: "hist-quarters-label", type: "symbol", source: "hist-quarters", filter: ["all", ["==", ["geometry-type"], "Point"], ["<=", ["coalesce", ["get", "y0"], -10000], year]],
+                         layout: { "text-field": ["get", "name_" + lang], "text-font": ["Noto Sans Regular"], "text-size": 13, visibility: layerOn("showHistQuarters") ? "visible" : "none" },
+                         paint: { "text-color": "#78350f", "text-halo-color": "#ffffffdd", "text-halo-width": 1.6 } });
+          map.on("mouseenter", "hist-quarters-fill", () => { map.getCanvas().style.cursor = "pointer"; });
+          map.on("mouseleave", "hist-quarters-fill", () => { map.getCanvas().style.cursor = ""; });
+          map.on("click", "hist-quarters-fill", (e) => {
+            const f = e.features && e.features[0];
+            if (!f) return;
+            const p = f.properties || {};
+            const nm = p["name_" + lang] || p.name_ru || p.name_en || "";
+            const desc = p["desc_" + lang] || p.desc_ru || p.desc_en || "";
+            const html = `<div style="max-width:290px;font-size:13px;line-height:1.45"><b>${esc(nm)}</b>${p.period ? ` <span style="opacity:.7">(${esc(p.period)})</span>` : ""}<div style="margin-top:4px">${esc(desc)}</div>${p.source ? `<div style="margin-top:6px;font-size:11.5px;opacity:.8"><b>${esc(p.source)}</b>${p.quote ? `: «${esc(p.quote)}»` : ""}</div>` : ""}<div style="margin-top:6px;font-size:11px;opacity:.68">${esc(t("histQuartersNote"))}</div></div>`;
+            new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setHTML(html).addTo(map);
+          });
+        }
+        hqLoaded = true;
+      } catch (e) {} finally { hqLoading = false; }
+    };
     let settle = { type: "FeatureCollection", features: [] };
     try { settle = await getJSON("data/settlements.json"); } catch (e) {}
     map.addSource("settle", { type: "geojson", data: settle });
@@ -3147,7 +3189,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     if (hy >= MIN && hy <= MAX && hy !== year) { year = hy; update(); }
   });
   $("slider").addEventListener("input", (e) => { const y = v2y(+e.target.value); if (y !== year) { year = y; sliding = true; try { update(); } finally { sliding = false; } } });
-  for (const id of ["showPlan", "showStLabels", "roadLabels", "show94", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showBnd", "showAdmin", "showDistricts", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
+  for (const id of ["showPlan", "showStLabels", "roadLabels", "show94", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showBnd", "showAdmin", "showDistricts", "showHistQuarters", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
   $("op").addEventListener("input", (e) => {
     $("opv").textContent = e.target.value + "%";
     if ($("sbOp")) $("sbOp").value = e.target.value;

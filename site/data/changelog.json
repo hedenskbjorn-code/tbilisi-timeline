@@ -1,5 +1,41 @@
 [
  {
+  "version": "1.16.0",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "t": "new",
+    "ru": "Новый слой «Исторические кварталы (на XIX в.)»: 11 старых кварталов и пригородов Тбилиси (Кала, Сейдабад и Абанотубани, Гаретубани, Сололаки, Вера, Авлабари и Рике, Чугурети, Кукия, Дидубе, Надзаладеви, Ортачала и Крцаниси) с фильтром по году появления, описаниями границ, цитатами Т. Беридзе и пояснением, что слой включает сёла/пригороды и не показывает плотность застройки.",
+    "en": "New 'Historic quarters (19th-c. extent)' map layer: 11 historic quarters and suburbs of Tbilisi (Kala, Seyidabad & Abanotubani, Garetubani, Sololaki, Vera, Avlabari & Rike, Chugureti, Kukia, Didube, Nadzaladevi, Ortachala & Krtsanisi) with emergence-year filtering, boundary popups, T. Beridze citations, and a note that boundaries include suburbs/villages rather than built-up density.",
+    "ka": "ახალი ფენა «ისტორიული უბნები (XIX ს-ის საზღვრები)»: თბილისის 11 ძველი უბანი და გარეუბანი (კალა, სეიდაბადი და აბანოთუბანი, გარეთუბანი, სოლოლაკი, ვერა, ავლაბარი და რიყე, ჩუღურეთი, კუკია, დიდუბე, ნაძალადევი, ორთაჭალა და კრწანისი) გაჩენის წლის ფილტრით, საზღვრების ბარათებითა და თ. ბერიძის წიგნების ციტატებით."
+   },
+   {
+    "t": "new",
+    "ru": "Глубокое обновление «Утраченного Тбилиси» (на карте и на странице /lost/): все 32 карточки получили 6-пунктовые паспорта (кто построил, назначение, жизнь здания, фасады/интерьеры, кем и почему снесено, что на этом месте сегодня — включая Патриархию на месте дворца Ростома и происхождение Калоубани), 11 книжных цитат и 4 архивных изображения XVII–XIX вв. (Шарден, Монтабоне, Гадаев).",
+    "en": "Major 'Lost Tbilisi' upgrade (on the main map and /lost/): all 32 cards now feature 6-point architectural/historical passports (builder, function, operation, facades/interiors, destruction, and current site — including the Patriarchate on King Rostom's palace foundations and Kaloubani's origin), 11 book citations, and 4 archival 17th–19th-c. images (Chardin, Montabone, Gadayev).",
+    "ka": "«დაკარგული თბილისის» მასშტაბური განახლება (რუკაზე და /lost/ გვერდზე): 32-ვე ბარათს დაემატა 6-პუნქტიანი პასპორტი (ამშენებელი, ფუნქცია, ისტორია, ფასადები/ინტერიერი, დანგრევის გარემოებები და დღევანდელი მდგომარეობა — მათ შორის საპატრიარქო როსტომ მეფის სასახლის ადგილას და კალოუბნის წარმოშობა), 11 წიგნის ციტატა და XVII–XIX სს-ის 4 საარქივო გამოსახულება."
+   },
+   {
+    "t": "fix",
+    "ru": "Районы и топонимы (places.json): по новым книгам Т. Беридзе (1977, 1980) и «Энциклопедии улиц» (2008) добавлены описания и книжные ссылки для 21 района и исторического топонима (Абанотубани, Чугурети, Лоткини, Сабуртало, Надзаладеви, Ортачала, Багеби, Метехи, Элия и др.).",
+    "en": "Districts and toponyms (places.json): added book-sourced descriptions and citations from T. Beridze (1977, 1980) and the Tbilisi Streets Encyclopedia (2008) for 21 districts and historic toponyms (Abanotubani, Chugureti, Lotkini, Saburtalo, Nadzaladevi, Ortachala, Bagebi, Metekhi, Elia, etc.).",
+    "ka": "უბნები და ტოპონიმები (places.json): თ. ბერიძის წიგნებითა (1977, 1980) და ქუჩების ენციკლოპედიით (2008) შეივსო 21 უბნისა და ტოპონიმის აღწერა და წყარო (აბანოთუბანი, ჩუღურეთი, ლოტკინი, საბურთალო, ნაძალადევი, ორთაჭალა, ბაგები, მეტეხი, ელია და სხვ.)."
+   },
+   {
+    "t": "fix",
+    "ru": "Реестр и памятники: в monuments_desc.json перенесены 573 проверенных расширенных описания зданий госреестра, а карточка памятника Шоте Кавлашвили дополнена ссылкой на его проект реставрации крепостной стены на ул. Бараташвили (Т. Квирквелия, 1984).",
+    "en": "Register and monuments: applied 573 verified expanded register descriptions to monuments_desc.json, and updated the Shota Kavlashvili monument card with his Baratashvili Street fortress wall restoration project (T. Kvirkvelia, 1984).",
+    "ka": "რეესტრი და ძეგლები: monuments_desc.json-ში შევიდა რეესტრის 573 შემოწმებული ვრცელი აღწერა, ხოლო შოთა ყავლაშვილის ძეგლის ბარათს დაემატა ბარათაშვილის ქუჩის გალავნის რესტავრაციის პროექტის წყარო (თ. კვირკველია, 1984)."
+   },
+   {
+    "t": "fix",
+    "ru": "Маршруты /run/ и /ethno/: в беговом маршруте /run/ переписаны в живом историческом стиле 15 карточек (добавлены годы для 8 объектов и расшифровано здание ИМЭЛ #49), а в /ethno/ дополнены 5 коротких остановок (Сигнахи, Земо-Хандаки, Акуаска, Тависуплеба, Чикунети) по трудам Г. Читая и В. Беридзе.",
+    "en": "/run/ and /ethno/ routes: rewrote 15 /run/ route stops in a richer historical style (adding 8 missing years and expanding the IMEL Building #49 entry), and enriched 5 short /ethno/ stops (Sighnaghi, Zemo Khandaki, Akuaska, Tavisupleba, Chikuneti) from G. Chitaia and V. Beridze.",
+    "ka": "/run/ და /ethno/ მარშრუტები: /run/ მარშრუტის 15 ბარათი განახლდა ისტორიული თხრობით (დაემატა 8 წელი და იმელის შენობის #49 განმარტება), ხოლო /ethno/-ში შეივსო 5 მოკლე გაჩერება (სიღნაღი, ზემო ხანდაკი, აკუასკა, თავისუფლება, ჩიქუნეთი) გ. ჩიტაიასა და ვ. ბერიძის შრომებით."
+   }
+  ]
+ },
+ {
   "version": "1.15.0",
   "date": "2026-12-22",
   "items": [
