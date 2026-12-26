@@ -468,7 +468,8 @@
       "cat": "cat:reg:3049",
       "refs": [
         "o:3049",
-        "rl:reg3049"
+        "rl:reg3049",
+        "o:7998"
       ],
       "phases": [
         {
@@ -660,7 +661,8 @@
     {
       "cat": "cat:reg:7981",
       "refs": [
-        "o:7981"
+        "o:7981",
+        "rl:sameba"
       ],
       "phases": [
         {
@@ -668,6 +670,29 @@
           "en": "Holy Trinity Cathedral of Tbilisi (Sameba) on St. Elias Hill: built in 1995–2004",
           "ka": "თბილისის წმინდა სამების საკათედრო ტაძარი (სამება): აშენდა 1995–2004 წწ."
         }
+      ]
+    },
+    {
+      "cat": "cat:reg:3486",
+      "refs": [
+        "o:3486",
+        "rl:catholic_cathedral"
+      ]
+    },
+    {
+      "cat": "cat:reg:2764",
+      "refs": [
+        "o:2764",
+        "rl:reg2764",
+        "rl:reg2764_1990"
+      ]
+    },
+    {
+      "cat": "cat:reg:7982",
+      "refs": [
+        "o:7982",
+        "rl:old_trinity",
+        "o:4071"
       ]
     },
     {

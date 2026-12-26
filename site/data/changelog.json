@@ -1,5 +1,29 @@
 [
  {
+  "version": "1.18.1",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "ru": "Объединены дублирующиеся карточки собора Самеба и четырёх церквей в каталоге и поиске (`catalog_links.json`).",
+    "en": "Merged duplicate catalog and search entries for Sameba Cathedral and four historic churches (`catalog_links.json`).",
+    "ka": "გაერთიანდა სამების ტაძრისა და ოთხი ეკლესიის დუბლირებული ბარათები კატალოგსა და ძებნაში (`catalog_links.json`).",
+    "t": "fix"
+   },
+   {
+    "ru": "Уточнены координаты и датировки находок в карточке «Древности района Гаретубани» (`thm:dt_56924_1`, I–II вв. н. э. и конец I в. до н. э.).",
+    "en": "Corrected coordinates and artifact dates on the 'Ancient Artifacts of Garetubani' card (`thm:dt_56924_1`: 1st–2nd c. AD pottery and late 1st c. BC coin).",
+    "ka": "დაზუსტდა კოორდინატები და დათარიღება ბარათში „გარეთუბნის უძველესი არტეფაქტები“ (`thm:dt_56924_1`: ახ. წ. I–II სს. კერამიკა და ძვ. წ. მიწურულის მონეტა).",
+    "t": "fix"
+   },
+   {
+    "ru": "Улучшена поисковая оптимизация (SEO): добавлен `robots.txt`, обновлены заголовок, мета-описание и разметка Schema.org в `index.html`, добавлен раздел `/ethno/` и свежие даты в `sitemap.xml`.",
+    "en": "Improved SEO: added `robots.txt`, updated title, description and Schema.org JSON-LD in `index.html`, and added `/ethno/` with updated dates in `sitemap.xml`.",
+    "ka": "გაუმჯობესდა საძიებო ოპტიმიზაცია (SEO): დაემატა `robots.txt`, განახლდა სათაური, აღწერა და Schema.org მონაცემები `index.html`-ში, `sitemap.xml`-ში კი დაემატა `/ethno/`.",
+    "t": "new"
+   }
+  ]
+ },
+ {
   "version": "1.18.0",
   "date": "2026-12-26",
   "items": [

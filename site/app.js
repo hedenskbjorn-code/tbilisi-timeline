@@ -5584,4 +5584,80 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
   window.addEventListener("resize", () => { if (urbanSnaps.length || plans.length) buildTicks(); buildEpochBand(); syncBars(); });
   $("slider").value = Math.round(y2v(year));
   $("year").textContent = year;
+
+  if ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && !new URLSearchParams(location.search).has("e2e")) {
+    fetch("draft_next.json").then((r) => (r.ok ? r.json() : null)).then((dj) => {
+      const items = (dj && dj.items) || [];
+      if (!items.length || !$("top")) return;
+      let on = false;
+      const btn = document.createElement("button");
+      btn.id = "btnDraftNext";
+      btn.type = "button";
+      btn.className = "btn";
+      btn.style.cssText = "border-color:#d97706;color:#b45309;font-weight:600;";
+      const lbl = () => (lang === "ka" ? "მონახაზი" : lang === "en" ? "Draft" : "Черновик") + ` (${items.length})`;
+      btn.textContent = lbl();
+      $("top").insertBefore(btn, $("btnMore") || null);
+      const gj = {
+        type: "FeatureCollection",
+        features: items.filter((x) => x.lon != null && x.lat != null).map((x, idx) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [x.lon, x.lat] },
+          properties: { idx, id: x.id, th: x.th || "", action: x.action || "new", y: x.y || "", t_ru: x.t?.ru || "", t_en: x.t?.en || "", t_ka: x.t?.ka || "" },
+        })),
+      };
+      const syncLayer = () => {
+        const v = on ? "visible" : "none";
+        if (!map.getSource("draft-next")) {
+          map.addSource("draft-next", { type: "geojson", data: gj });
+          map.addLayer({ id: "draft-next-pt", type: "circle", source: "draft-next", layout: { visibility: v }, paint: { "circle-radius": 9, "circle-color": "#e8590c", "circle-stroke-width": 2.5, "circle-stroke-color": "#ffffff" } });
+          map.addLayer({ id: "draft-next-lbl", type: "symbol", source: "draft-next", layout: { visibility: v, "text-field": ["get", lang === "ka" ? "t_ka" : lang === "en" ? "t_en" : "t_ru"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.4], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#9a3412", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
+          map.on("click", "draft-next-pt", (e) => {
+            const p = e.features && e.features[0] && e.features[0].properties;
+            const it = p && items[p.idx];
+            if (!it) return;
+            const { el, addRow, addBlock } = createCard({
+              category: (lang === "ka" ? "მონახაზი" : lang === "en" ? "Draft vNext" : "Черновик vNext") + " · " + (it.th || "") + " (" + (it.action || "new") + ")",
+              catColor: "#e8590c",
+              title: (it.t && (it.t[lang] || it.t.en)) || it.id,
+            });
+            addRow("ID", it.id);
+            if (it.y) addRow(lang === "ka" ? "წელი" : lang === "en" ? "Year" : "Год", String(it.y));
+            if (it.arch) addRow(lang === "ka" ? "არქიტექტორი" : lang === "en" ? "Architect" : "Архитектор", it.arch);
+            if (it.links && it.links.length) addRow(lang === "ka" ? "კავშირები" : lang === "en" ? "Cross-links" : "Кросслинки", it.links.join(", "));
+            addBlock((it.d && (it.d[lang] || it.d.en)) || "", "card-body");
+            if (it.b) addBlock((lang === "ka" ? "წყარო: " : lang === "en" ? "Source: " : "Источник: ") + it.b, "src");
+            if (it.q) addBlock("«" + it.q + "»", "k small");
+            actions(el, null, { id: "DRAFT:" + it.id, name: (it.t && it.t.en) || it.id, reg: "-" });
+            showPopup("340px", e.lngLat, el);
+          });
+          map.on("mouseenter", "draft-next-pt", () => { map.getCanvas().style.cursor = "pointer"; });
+          map.on("mouseleave", "draft-next-pt", () => { map.getCanvas().style.cursor = ""; });
+        } else {
+          map.setLayoutProperty("draft-next-pt", "visibility", v);
+          map.setLayoutProperty("draft-next-lbl", "visibility", v);
+        }
+        btn.classList.toggle("on", on);
+        btn.style.background = on ? "#e8590c" : "";
+        btn.style.color = on ? "#ffffff" : "#b45309";
+      };
+      const trySync = () => {
+        btn.classList.toggle("on", on);
+        btn.style.background = on ? "#e8590c" : "";
+        btn.style.color = on ? "#ffffff" : "#b45309";
+        try {
+          if (map.getStyle()) {
+            syncLayer();
+          } else {
+            map.once("style.load", syncLayer);
+          }
+        } catch (e) {
+          console.error("DRAFT_ERR", e && e.message ? e.message : e);
+          map.once("style.load", syncLayer);
+        }
+      };
+      map.on("style.load", () => { if (on) syncLayer(); });
+      btn.addEventListener("click", () => { on = !on; trySync(); });
+    }).catch(() => {});
+  }
 })();

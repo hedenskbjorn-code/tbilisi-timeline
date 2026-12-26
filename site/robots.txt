@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hedenskbjorn-code.github.io/tbilisi-timeline/sitemap.xml
