@@ -16,6 +16,7 @@ import urllib.parse
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 EV = os.path.join(ROOT, "site", "data", "history_events.json")
+I18N_JSON = os.path.join(ROOT, "data", "curated", "bibliography_i18n.json")
 OUT_JSON = os.path.join(ROOT, "site", "data", "bibliography.json")
 OUT_MD = os.path.join(ROOT, "BIBLIOGRAPHY.md")
 ARCH = "https://archive.org/details/"
@@ -139,16 +140,30 @@ def labels(e):
     return " \n ".join(urllib.parse.unquote(x) for x in out)
 
 
+def load_i18n():
+    if os.path.exists(I18N_JSON):
+        with open(I18N_JSON, encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
 def main():
     d = json.load(open(EV, encoding="utf-8"))
+    i18n = load_i18n()
     events = d["events"]
     texts = [labels(e) for e in events]
+    def ref_i18n(section, bid, fallback):
+        rec = i18n.get(f"{section}:{bid}")
+        if rec and all(isinstance(rec.get(k), str) and rec[k].strip() for k in ("ru", "en", "ka")):
+            return {"ru": rec["ru"], "en": rec["en"], "ka": rec["ka"]}
+        return fallback
+
     books = []
     for bid, ref, links, rx in BOOKS:
         n = sum(1 for t in texts if re.search(rx, t))
-        books.append({"id": bid, "ref": ref, "links": [{"t": a, "u": b} for a, b in links + [x for x in EXTRA.get(bid, []) if x[1] not in [y[1] for y in links]]], "events": n})
-    books.sort(key=lambda b: (-b["events"], b["ref"]))
-    consulted = [{"id": i, "ref": r, "links": [{"t": a, "u": b} for a, b in l], "events": 0} for i, r, l in CONSULTED]
+        books.append({"id": bid, "ref": ref_i18n("books", bid, ref), "_orig": ref, "links": [{"t": a, "u": b} for a, b in links + [x for x in EXTRA.get(bid, []) if x[1] not in [y[1] for y in links]]], "events": n})
+    books.sort(key=lambda b: (-b["events"], b["_orig"]))
+    consulted = [{"id": i, "ref": ref_i18n("consulted", i, r), "_orig": r, "links": [{"t": a, "u": b} for a, b in l], "events": 0} for i, r, l in CONSULTED]
     hosts = collections.Counter()
     pages = collections.defaultdict(set)
     for e in events:
@@ -160,7 +175,9 @@ def main():
             hosts[h] += 1
             pages[h].add(u)
     web = [{"host": h, "name": HOSTS.get(h, h), "pages": len(pages[h]), "events": n} for h, n in hosts.most_common()]
-    data = {"updated": "2026-11-20", "events": len(events), "books": books, "consulted": consulted, "web": web}
+    json_books = [{k: v for k, v in b.items() if k != "_orig"} for b in books]
+    json_consulted = [{k: v for k, v in b.items() if k != "_orig"} for b in consulted]
+    data = {"updated": "2026-11-20", "events": len(events), "books": json_books, "consulted": json_consulted, "web": web}
     json.dump(data, open(OUT_JSON, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
     open(OUT_JSON, "a", encoding="utf-8", newline="\n").write("\n")
 
@@ -173,12 +190,12 @@ def main():
     for i, b in enumerate(books, 1):
         ln = "; ".join(f"[{x['t']}]({x['u']})" for x in b["links"])
         loc = "; ".join(f"`{x}`" for x in LOCAL.get(b["id"], []))
-        md.append(f"{i}. {b['ref']} — {b['events']} event(s)" + (f". Public link: {ln}" if ln else ". Public link: none found") + (f". Copy of the author of the project: {loc}" if loc else ". Copy of the author of the project: none"))
+        md.append(f"{i}. {b['_orig']} — {b['events']} event(s)" + (f". Public link: {ln}" if ln else ". Public link: none found") + (f". Copy of the author of the project: {loc}" if loc else ". Copy of the author of the project: none"))
     md += ["", "## Read, but no event relies on them yet", ""]
     for i, b in enumerate(consulted, 1):
         ln = "; ".join(f"[{x['t']}]({x['u']})" for x in b["links"])
         loc = "; ".join(f"`{x}`" for x in LOCAL.get(b["id"], []))
-        md.append(f"{i}. {b['ref']}" + (f" Public link: {ln}" if ln else "") + (f" Copy of the author of the project: {loc}" if loc else ""))
+        md.append(f"{i}. {b['_orig']}" + (f" Public link: {ln}" if ln else "") + (f" Copy of the author of the project: {loc}" if loc else ""))
     md += ["", "## Web pages that the events link to", "", "| Site | Pages | Events |", "|---|---|---|"]
     for w in web:
         md.append(f"| {w['name']} | {w['pages']} | {w['events']} |")

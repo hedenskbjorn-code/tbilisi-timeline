@@ -15,10 +15,13 @@ Two modes:
 """
 import json
 import re
+import sqlite3
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+CORPUS_DB = ROOT / "data/db/corpus.sqlite"
 
 RE_CYR = re.compile(r"[\u0400-\u04FF]")
 RE_GRK = re.compile(r"[\u0370-\u03FF]")
@@ -28,6 +31,24 @@ RE_GEO = re.compile(r"[\u10A0-\u10FF]")
 RE_LAT_WORD = re.compile(r"[A-Za-z]{2,}")
 RE_YEAR = re.compile(r"(?<!\d)(1[0-9]{3}|20[0-9]{2}|[1-9][0-9]{2})(?:s)?(?!\d)")
 RE_ROMAN_ONLY = re.compile(r"^[IVXLCDM]+$")
+RE_INDEX_LIKE = re.compile(
+    r"(?:\b\d{1,4}\s*,\s*\d{1,4}(?:\s*,\s*\d{1,4})*\.?\s*$"
+    r"|\b\d{1,4}\s*[–-]\s*\d{1,4}\.?\s*$"
+    r"|^\s*\d{1,4}\.\s+.{0,45}$)"
+)
+RE_MULTI_SCRIPT_WORD = re.compile(
+    r"(?:[\u10A0-\u10FF][\u0400-\u04FFA-Za-z]|[\u0400-\u04FFA-Za-z][\u10A0-\u10FF])"
+)
+GENERIC_NAMES = {
+    "церковь", "мцхета", "памятник", "бюст", "скульптура", "молельня",
+    "театр", "школа", "музей", "для грузии", "герои", "дружба", "«дружба»",
+    "church", "monument", "bust", "sculpture", "theatre", "theater", "school", "museum",
+}
+SCULPTURE_TERMS = (
+    "памятник", "бюст", "скульптур", "монумент", "надгроб", "мемориал",
+    "ძეგლ", "ბიუსტ", "სკულპტურ", "საფლავის ძეგლ", "მონუმენტ",
+    "monument", "statue", "bust", "sculpt",
+)
 
 DEFAULT_KA_LATIN = {
     "IMEL", "IMELI", "UNESCO", "OSRM", "GPS", "LED", "TV", "VIP",
@@ -64,6 +85,11 @@ def check_script_purity(lang, text, allowed_latin=()):
             errs.append("en: contains Cyrillic characters (possible homoglyph)")
         if RE_GEO.search(t):
             errs.append("en: contains Georgian script")
+    elif lang == "ru":
+        if RE_GEO.search(t):
+            errs.append("ru: contains Georgian script")
+        if len(t.strip()) >= 8 and not RE_CYR.search(t):
+            errs.append("ru: contains no Cyrillic characters")
     return errs
 
 
@@ -134,11 +160,45 @@ def check_passport_transcription(item, georgian):
     return errors, corroboration
 
 
+def _load_corpus_docs():
+    if not CORPUS_DB.exists():
+        return None, {}
+    con = sqlite3.connect(CORPUS_DB)
+    docs = {r[0]: (r[1], r[2]) for r in con.execute("SELECT id, name, kind FROM doc").fetchall()}
+    return con, docs
+
+
+def _context_around(fetched, aq_norm, radius=400):
+    if not fetched:
+        return ""
+    idx = fetched.find(aq_norm) if aq_norm else -1
+    if idx < 0:
+        return fetched[: radius * 2]
+    return fetched[max(0, idx - radius) : min(len(fetched), idx + len(aq_norm) + radius)]
+
+
+def _street_in_context(target_st, text):
+    st = (target_st or "").strip().lower()
+    if not st:
+        return False
+    low = (text or "").lower()
+    toks = [t for t in re.split(r"[\s,./()\-]+", st) if len(t) >= 4 and t not in {"street", "avenue", "square", "prospekt", "улица", "проспект", "площадь", "ქუჩა", "გამზირი"}]
+    return any(t in low for t in toks)
+
+
 def verify_bundle(bundle, monuments_by_id=None):
     mon = monuments_by_id if monuments_by_id is not None else load_monuments_by_id()
     items = bundle.get("items") or []
     if not items:
         return {"ok": [], "errors": [{"id": "<bundle>", "reasons": ["bundle has no items"]}]}
+    c_con, c_docs = _load_corpus_docs()
+    aq_targets = defaultdict(set)
+    for it in items:
+        q_norm = sq(it.get("aq") or "")
+        if q_norm:
+            aq_targets[q_norm].add((it.get("target_file", ""), str(it.get("target_id", it.get("id", "")))))
+    shared_aqs = {k for k, v in aq_targets.items() if len(v) > 1}
+
     report = {"ok": [], "errors": []}
     for item in items:
         iid = str(item.get("id", "<missing-id>"))
@@ -146,6 +206,7 @@ def verify_bundle(bundle, monuments_by_id=None):
         fetched = sq(item.get("fetched_text", ""))
         approved = sq(item.get("owner_approved_facts", ""))
         aq = item.get("aq")
+        aq_norm = sq(aq or "")
         texts = item.get("texts") or {}
         allowed_lat = item.get("allowed_latin") or []
         errs = []
@@ -156,10 +217,43 @@ def verify_bundle(bundle, monuments_by_id=None):
             errs.append("missing 'fetched_text' or 'owner_approved_facts'")
 
         if kind in ("place", "reg_desc") or passport:
-            if not aq or not sq(aq):
+            if not aq or not aq_norm:
                 errs.append("missing verbatim quote 'aq'")
-            elif fetched and sq(aq) not in fetched:
+            elif fetched and aq_norm not in fetched:
                 errs.append("quote 'aq' is NOT a verbatim substring of fetched_text")
+            if aq_norm and not passport:
+                if len(aq_norm) < 25 and not item.get("allow_short_aq"):
+                    errs.append(f"quote 'aq' too short ({len(aq_norm)} < 25 chars)")
+                if aq_norm.count(" | ") >= 2:
+                    errs.append("quote 'aq' looks like a pipe-delimited table")
+                elif RE_INDEX_LIKE.search(aq_norm) and len(aq_norm) < 100 and not any(v in aq_norm.lower() for v in ("была", "был", "постро", "основ", "აღწერ", "აშენდ", "აკურთხ", "გაიხსნ", "built", "founded", "located", "est ", "fut ", "est.")):
+                    errs.append("quote 'aq' looks like an index or table-of-contents line")
+                if len(items) > 1 and aq_norm in shared_aqs:
+                    errs.append("1-to-many shared quote collision across multiple targets")
+                if len(aq_norm) < 120 and re.search(r"(?:^|[\s,(])იხ\.", aq_norm):
+                    errs.append("quote 'aq' is an encyclopedia cross-reference ('იხ.') without historical fact")
+
+        # Optional corpus provenance & OCR quality checks when doc_id & local corpus.sqlite exist
+        doc_id = item.get("doc_id")
+        if doc_id is not None and c_docs:
+            dm = c_docs.get(int(doc_id)) if str(doc_id).isdigit() else None
+            if dm and dm[1] not in ("book", "press", "web"):
+                errs.append(f"non-primary source doc.kind='{dm[1]}' ({dm[0]})")
+            if c_con and item.get("page") is not None:
+                row = c_con.execute("SELECT q FROM page WHERE doc_id = ? AND page = ?", (int(doc_id), int(item["page"]))).fetchone()
+                if row and row[0] is not None and row[0] < 0.6 and RE_MULTI_SCRIPT_WORD.search(aq_norm):
+                    errs.append(f"low OCR page quality (q={row[0]:.2f}) with mixed-script garbage in quote")
+
+        # Generic target trap & sculpture entity-type checks
+        tname = (item.get("target_name") or "").strip()
+        if tname and kind != "reg_desc":
+            ctx300 = _context_around(fetched, aq_norm, 300)
+            if (tname.lower() in GENERIC_NAMES or len(tname) <= 4) and not _street_in_context(item.get("target_st", ""), ctx300):
+                errs.append(f"generic target name '{tname}' without street confirmation")
+        if item.get("target_file") == "sculptures.json" and aq_norm:
+            ctx400 = (aq_norm + " " + _context_around(fetched, aq_norm, 400)).lower()
+            if not any(term in ctx400 for term in SCULPTURE_TERMS):
+                errs.append("sculpture target quote lacks monument/sculpture/bust term")
         if kind == "reg_passport" and item.get("fetched_text") != texts.get("ka"):
             errs.append("ka: full passport must match the exact source snapshot")
         if kind == "reg_passport_transcription":
@@ -169,18 +263,19 @@ def verify_bundle(bundle, monuments_by_id=None):
         if set(texts.keys()) != {"ru", "en", "ka"}:
             errs.append(f"texts must have exact keys ru/en/ka, got {sorted(texts.keys())}")
         else:
-            max_len = 420 if kind == "reg_desc" else (800 if kind == "dw" else 320)
+            max_len = None if kind == "guide" else (420 if kind == "reg_desc" else (800 if kind == "dw" else 320))
             yrs = {}
             for lg in ("ru", "en", "ka"):
                 val = (texts.get(lg) or "").strip()
                 if not val:
                     errs.append(f"{lg}: empty text")
                     continue
-                if not passport and len(val) > max_len:
+                if not passport and max_len is not None and len(val) > max_len:
                     errs.append(f"{lg}: length {len(val)} exceeds {max_len}")
-                errs.extend(check_script_purity(lg, val, allowed_lat))
-                errs.extend(check_glossary(lg, val, fetched))
-                yrs[lg] = extract_years(val)
+                check_val = re.sub(r"\[\[[^\]|]+\|([^\]]+)\]\]", r"\1", val) if kind == "guide" else val
+                errs.extend(check_script_purity(lg, check_val, allowed_lat))
+                errs.extend(check_glossary(lg, check_val, fetched))
+                yrs[lg] = extract_years(check_val)
 
             if len(yrs) == 3 and not (yrs["ru"] == yrs["en"] == yrs["ka"]):
                 errs.append(f"cross-language year mismatch: ru={sorted(yrs['ru'])}, en={sorted(yrs['en'])}, ka={sorted(yrs['ka'])}")
@@ -204,6 +299,8 @@ def verify_bundle(bundle, monuments_by_id=None):
             report["errors"].append({"id": iid, "reasons": errs})
         else:
             report["ok"].append(iid)
+    if c_con:
+        c_con.close()
     return report
 
 

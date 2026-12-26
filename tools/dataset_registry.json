@@ -57,6 +57,9 @@
     "catalog.json": {"sqlite_layer": null, "exclusion_reason": "derived unified object catalog built by tools/build_catalog.py", "id_check": "items_id"},
     "passport_terms.json": {"sqlite_layer": null, "exclusion_reason": "dictionary of the Georgian register terms (function, classification, period) in ru / en for the info panel of the register cards; lazy-loaded; made from work/research/results/passport_terms_ru_en_20261218.json (checked by Gemini)", "id_check": null},
     "monuments_desc.json": {"sqlite_layer": null, "exclusion_reason": "lazy-loaded register monument passport descriptions exported from knowledge.sqlite", "id_check": null},
+    "crosslinks.json": {"sqlite_layer": null, "exclusion_reason": "lazy-loaded person cross-links and architect building index", "id_check": null},
+    "themes.json": {"sqlite_layer": null, "exclusion_reason": "lazy-loaded thematic research pins built from knowledge.sqlite TB/research:*", "id_check": null},
+    "guide_index.json": {"sqlite_layer": null, "exclusion_reason": "lazy-loaded Wikipedia-style encyclopedia index (with per-article site/data/guide/<slug>.json) built from knowledge.sqlite TB/guide:*", "id_check": null},
     "manifest.json": {"sqlite_layer": null, "exclusion_reason": "cache-busting manifest built by tools/gen_manifest.py", "id_check": null}
   }
 }

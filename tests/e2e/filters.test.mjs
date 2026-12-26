@@ -26,33 +26,33 @@ const openAll = () => ev(() => document.querySelectorAll("#filters details.fsec"
 const secs = () => ev(() => Object.fromEntries([...document.querySelectorAll("#filters details.fsec")].map((d) => [d.dataset.sec, d.open])));
 const counter = (sid) => ev((s) => document.querySelector(`#filters details.fsec[data-sec="${s}"] .cnt`).textContent, sid);
 
-test("two blocks: base map and more options; every block has a counter", async () => {
-  assert.deepEqual(await secs(), { "f-base": true, "f-adv": true });
-  for (const s of ["f-base", "f-adv"]) assert.match(await counter(s), /^\d+\/\d+$/, s);
+test("five blocks: base map, buildings, city, events, themes; every block has a counter", async () => {
+  assert.deepEqual(await secs(), { "f-base": true, "f-build": true, "f-city": true, "f-events": true, "f-themes": true });
+  for (const s of ["f-base", "f-build", "f-city", "f-events", "f-themes"]) assert.match(await counter(s), /^\d+\/\d+$/, s);
   assert.equal(await ev(() => document.querySelector("#secCity > summary").textContent), "The city in this year", "the title of the left panel keeps its own key");
   await openAll();
 });
 
-test("a phone opens base map and keeps more options closed for visitors", async () => {
+test("a phone opens base map and keeps other sections closed for visitors", async () => {
   const p2 = await openPage(browser, URL_("&groups=1"), { width: 390, height: 844 });
   await waitReady(p2);
   const st = await p2.evaluate(() => Object.fromEntries([...document.querySelectorAll("#filters details.fsec")].map((d) => [d.dataset.sec, d.open])));
-  assert.deepEqual(st, { "f-base": true, "f-adv": false });
+  assert.deepEqual(st, { "f-base": true, "f-build": false, "f-city": false, "f-events": false, "f-themes": false });
   const cnt = await p2.evaluate(() => [...document.querySelectorAll("#filters details.fsec .cnt")].map((c) => c.textContent));
-  assert.equal(cnt.length, 2);
-  for (const c of cnt) assert.match(c, /^[1-9]\d*\/\d+$/, "a counter of a closed panel: " + c);
+  assert.equal(cnt.length, 5);
+  for (const c of cnt) assert.match(c, /^\d+\/\d+$/, "a counter of a closed panel: " + c);
   await p2.ctx.close();
 });
 
 test("the counter follows the check boxes, and lost preset hides districts/places", async () => {
-  const [on0, all0] = (await counter("f-adv")).split("/").map(Number);
+  const [on0, all0] = (await counter("f-city")).split("/").map(Number);
   await page.setChecked("#showBnd", false);
-  assert.equal(await counter("f-adv"), `${on0 - 1}/${all0}`);
+  assert.equal(await counter("f-city"), `${on0 - 1}/${all0}`);
   await page.setChecked("#showBnd", true);
-  assert.equal(await counter("f-adv"), `${on0}/${all0}`);
-  const [e0] = (await counter("f-adv")).split("/").map(Number);
+  assert.equal(await counter("f-city"), `${on0}/${all0}`);
+  const [e0] = (await counter("f-build")).split("/").map(Number);
   await ev(() => { document.getElementById("showEdu").checked = true; document.getElementById("showEdu").dispatchEvent(new Event("change", { bubbles: true })); });
-  assert.equal((await counter("f-adv")).split("/").map(Number)[0], e0 + 1);
+  assert.equal((await counter("f-build")).split("/").map(Number)[0], e0 + 1);
   await page.click('#fpresets button[data-preset="arch"]');
   assert.equal(await checked("showResid"), true);
   await page.click('#fpresets button[data-preset="lost"]');
@@ -73,7 +73,7 @@ test("the counter follows the check boxes, and lost preset hides districts/place
   assert.equal(await checked("showSwipe"), true);
   await page.click('#fpresets button[data-preset="trans"]');
   assert.equal(await checked("showSwipe"), false, "switching preset turns off active swipe");
-  await page.click("#filtersReset");
+  await page.click('#fpresets button[data-preset="hist"]');
 });
 
 test("the open state of a block is remembered after a reload; 'Reset filters' does not touch it", async () => {
@@ -97,8 +97,8 @@ test("the modes are not in the panel: the boxes are hidden, the buttons are on t
   assert.equal(await checked("showHere"), true);
   assert.equal(await ev(() => document.getElementById("hereBtn").getAttribute("aria-pressed")), "true");
   assert.equal(await ev(() => document.getElementById("map").classList.contains("here")), true);
-  assert.equal(await ev(() => document.getElementById("filtersReset").disabled), false, "a changed mode wakes the reset button");
-  await page.click("#filtersReset");
+  assert.equal(await ev(() => document.querySelector('#fpresets button[data-preset="hist"]').getAttribute("aria-pressed")), "false", "a changed mode deactivates hist preset");
+  await page.click('#fpresets button[data-preset="hist"]');
   assert.equal(await checked("showHere"), false);
   assert.equal(await ev(() => document.getElementById("hereBtn").getAttribute("aria-pressed")), "false");
   assert.equal(await ev(() => document.getElementById("map").classList.contains("here")), false);
@@ -182,34 +182,58 @@ test("the register objects follow the check boxes of the layers: no list of the 
   await page.setChecked("#showRel", true);
 });
 
-test("'Reset filters' is off at the start, turns on with any change and brings back the defaults", async () => {
-  assert.equal(await ev(() => document.getElementById("filtersReset").disabled), true, "off while everything is as by default");
+test("hist preset is active at the start, turns inactive with any change and brings back the defaults; Clear all unchecks every box", async () => {
+  assert.equal(await ev(() => document.querySelector('#fpresets button[data-preset="hist"]').getAttribute("aria-pressed")), "true", "hist active while everything is as by default");
   await page.setChecked("#showBnd", false);                 // default on
   await page.setChecked("#showEdu", true);                  // default off
   await ev(() => { const o = document.getElementById("op"); o.value = 20; o.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.setChecked("#showResid", true);                // register group on (default off)
-  assert.equal(await ev(() => document.getElementById("filtersReset").disabled), false);
-  await page.click("#filtersReset");
+  assert.equal(await ev(() => document.querySelector('#fpresets button[data-preset="hist"]').getAttribute("aria-pressed")), "false");
+  await page.click('#fpresets button[data-preset="hist"]');
   assert.equal(await checked("showBnd"), true);
   assert.equal(await checked("showEdu"), false);
   assert.equal(await ev(() => document.getElementById("op").value), "65");
   assert.equal(await ev(() => document.getElementById("opv").textContent), "65%");
   assert.equal(await checked("showResid"), false);
   assert.equal(await ev(() => window.TT_E2E.map.getLayoutProperty("edu-pt", "visibility")), "none");
-  assert.equal(await ev(() => document.getElementById("filtersReset").disabled), true, "off again");
+  assert.equal(await ev(() => document.querySelector('#fpresets button[data-preset="hist"]').getAttribute("aria-pressed")), "true", "hist active again");
+  await page.click("#filtersClear");
+  assert.equal(await ev(() => [...document.querySelectorAll("#filters input[type=checkbox][id]")].some((e) => e.checked)), false, "Clear all unchecks every filter");
+  assert.equal(await ev(() => document.getElementById("filtersClear").disabled), true, "Clear all disables when empty");
+  await page.click('#fpresets button[data-preset="hist"]');
 });
 
-test("a layer switched on by the code (a school found by the search) wakes the reset button", async () => {
-  assert.equal(await ev(() => document.getElementById("filtersReset").disabled), true);
+test("a layer switched on by the code (a school found by the search) updates preset state", async () => {
+  assert.equal(await ev(() => document.querySelector('#fpresets button[data-preset="hist"]').getAttribute("aria-pressed")), "true");
   await page.click("#btnSearch");
   await page.fill("#searchQ", "Cycling School");
   await page.waitForSelector("#searchRes li");
   await page.locator("#searchRes li", { hasText: "🏫" }).first().click();
   await page.locator(".maplibregl-popup .pop").waitFor({ timeout: 15000 });
   assert.equal(await checked("showEdu"), true);
-  assert.equal(await ev(() => document.getElementById("filtersReset").disabled), false, "the layer was switched on by the code, the reset button must know");
-  await page.click("#filtersReset");
+  assert.equal(await ev(() => document.querySelector('#fpresets button[data-preset="hist"]').getAttribute("aria-pressed")), "false", "the layer was switched on by the code, hist preset must know");
+  await page.click('#fpresets button[data-preset="hist"]');
   assert.equal(await checked("showEdu"), false);
+});
+
+test("thematic collection checkbox loads themes.json and clicking a point opens its popup", async () => {
+  await page.click("#filtersClear");
+  await ev(() => window.TT_E2E.map.jumpTo({ center: [44.8085, 41.6955], zoom: 13.2 }));
+  await page.check("#showThmTravelers");
+  await page.waitForFunction(() => {
+    const m = window.TT_E2E && window.TT_E2E.map;
+    return m && m.getLayer("themes-pt") && m.queryRenderedFeatures({ layers: ["themes-pt"] }).length > 0;
+  }, { timeout: 15000 });
+  const pt = await ev(() => {
+    const m = window.TT_E2E.map;
+    const f = m.queryRenderedFeatures({ layers: ["themes-pt"] })[0];
+    return m.project(f.geometry.coordinates);
+  });
+  await page.mouse.click(pt.x, pt.y);
+  await page.locator(".maplibregl-popup .pop").waitFor({ timeout: 5000 });
+  const txt = await page.locator(".maplibregl-popup .pop").innerText();
+  assert.ok(txt.includes("Through travelers' eyes"), "thematic popup shows theme title: " + txt);
+  await page.click('#fpresets button[data-preset="hist"]');
 });
 
 test("no errors on the page after all this", () => {

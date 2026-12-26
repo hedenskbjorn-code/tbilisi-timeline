@@ -91,7 +91,8 @@
         img.src = src; img.alt = L3(v.title) || L3(s.name); img.loading = "lazy"; img.decoding = "async";
         fig.appendChild(img);
         const cap = el("figcaption");
-        const txt = (L3(v.title) || "") + (v.license ? " · " + v.license : "");
+        const lic = typeof v.license === "object" ? L3(v.license) : (v.license || "");
+        const txt = (L3(v.title) || "") + (lic ? " · " + lic : "");
         if (v.page) cap.appendChild(link(v.page, txt));
         else cap.textContent = txt;
         fig.appendChild(cap);

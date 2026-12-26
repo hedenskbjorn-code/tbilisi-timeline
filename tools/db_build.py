@@ -453,6 +453,42 @@ def check(con):
     pts = con.execute("SELECT COUNT(*) FROM object WHERE lat IS NOT NULL").fetchone()[0]
     if geo != pts:
         bad.append("R-tree %d, points %d" % (geo, pts))
+    kb_path = os.path.join(R, "data", "db", "knowledge.sqlite")
+    if "--check" in sys.argv and os.path.exists(kb_path):
+        kb = sqlite3.connect(f"file:{kb_path}?mode=ro", uri=True)
+        cd = 0
+        for eid, lon, lat, raw_s in kb.execute(
+            "SELECT id, lon, lat, raw_json FROM entity WHERE raw_path IS NOT NULL AND raw_json IS NOT NULL AND lon IS NOT NULL AND lat IS NOT NULL"
+        ):
+            raw = json.loads(raw_s)
+            rlon, rlat = None, None
+            if isinstance(raw, dict):
+                if "lon" in raw and "lat" in raw:
+                    rlon, rlat = raw.get("lon"), raw.get("lat")
+                elif "lng" in raw and "lat" in raw:
+                    rlon, rlat = raw.get("lng"), raw.get("lat")
+                elif isinstance(raw.get("geometry"), dict) and raw["geometry"].get("type") == "Point":
+                    coords = raw["geometry"].get("coordinates") or []
+                    if len(coords) >= 2:
+                        rlon, rlat = coords[0], coords[1]
+            if isinstance(rlon, (int, float)) and isinstance(rlat, (int, float)):
+                if abs(lon - rlon) > 1e-4 or abs(lat - rlat) > 1e-4:
+                    cd += 1
+        cld = 0
+        for eid, lang, val, raw_s in kb.execute(
+            "SELECT e.id, c.lang, c.value, e.raw_json FROM claim c JOIN entity e ON e.id=c.entity_id "
+            "WHERE c.claim_type='description' AND c.extracted_by='owner_verified' AND c.status='verified' "
+            "AND e.raw_path IS NOT NULL AND e.raw_json IS NOT NULL AND e.source_file IN ('sculptures.json','places.json','religious.json')"
+        ):
+            raw = json.loads(raw_s)
+            d = raw.get("d") or raw.get("note") or {}
+            if isinstance(d, dict) and d.get(lang) and d.get(lang).strip() != (val or "").strip():
+                cld += 1
+        kb.close()
+        if cd:
+            bad.append("knowledge.sqlite coord drift: %d entities" % cd)
+        if cld:
+            bad.append("knowledge.sqlite owner_verified claim drift: %d claims" % cld)
     return bad
 
 

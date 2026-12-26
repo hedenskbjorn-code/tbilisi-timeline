@@ -42,7 +42,10 @@ for (const p of listFiles(path.join(SITE, "data"), [".json", ".geojson"]).concat
     for (const g of ["books", "consulted"]) {
       if (!Array.isArray(b[g]) || !b[g].length) err(`data/bibliography.json: no ${g}`);
       for (const x of b[g] || []) {
-        if (typeof x.ref !== "string" || !x.ref.trim()) err(`data/bibliography.json: an entry of ${g} without ref`);
+        const okRef = typeof x.ref === "string"
+          ? x.ref.trim()
+          : (x.ref && typeof x.ref === "object" && ["ru", "en", "ka"].every((k) => typeof x.ref[k] === "string" && x.ref[k].trim()));
+        if (!okRef) err(`data/bibliography.json: an entry of ${g} without ref`);
         for (const l of x.links || []) if (!/^https?:\/\//.test(l.u || "")) err(`data/bibliography.json: bad link ${JSON.stringify(l)}`);
       }
     }
@@ -946,9 +949,36 @@ if (ev) {
     }
   }
 
-  // 2. Foreign script leaks on places.json a/e and catalog_links.json phases + chronology vs monuments.json
+  // 2. Foreign script leaks on places.json a/e, historical_districts.json, monuments_desc.json and catalog_links.json phases
   const RE_BAD_FOREIGN = /[\u0370-\u03FF\u0600-\u06FFıİğĞşŞ]/;
   const RE_CYR_LEAK = /[\u0400-\u04FF]/;
+  const RE_KA_LAT_WORD = /[A-Za-z]{2,}/g;
+  const KA_LAT_ALLOW = new Set(["IMEL", "IMELI", "UNESCO", "OSRM", "GPS", "LED", "TV", "VIP", "Biltmore", "Radisson", "Marriott", "Hilton", "Sheraton", "Mercure", "G", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX", "XXI"]);
+  for (const f of data["data/historical_districts.json"]?.features || []) {
+    const pr = f.properties || {};
+    for (const lg of ["ru", "en", "ka"]) {
+      const t = String(pr[`desc_${lg}`] || "");
+      if (RE_BAD_FOREIGN.test(t)) err(`historical_districts.json ${pr.id}.desc_${lg}: foreign script leak`);
+      if ((lg === "ka" || lg === "en") && RE_CYR_LEAK.test(t)) err(`historical_districts.json ${pr.id}.desc_${lg}: Cyrillic character leak`);
+      if (lg === "ka" && t.includes("პროსპექტ")) err(`historical_districts.json ${pr.id}.desc_ka: use გამზირი instead of პროსპექტ`);
+    }
+  }
+  const monDesc = data["data/monuments_desc.json"];
+  if (monDesc && typeof monDesc === "object") {
+    for (const [oid, rec] of Object.entries(monDesc)) {
+      for (const lg of ["ru", "en", "ka"]) {
+        const t = String(rec[lg] || "");
+        if (RE_BAD_FOREIGN.test(t)) err(`monuments_desc.json ${oid}.${lg}: foreign script leak`);
+        if (lg === "en" && RE_CYR_LEAK.test(t)) err(`monuments_desc.json ${oid}.en: Cyrillic character leak`);
+        if (lg === "ka") {
+          if (t.includes("პროსპექტ")) err(`monuments_desc.json ${oid}.ka: use გამზირი instead of პროსპექტ`);
+          for (const w of t.match(RE_KA_LAT_WORD) || []) {
+            if (!/^[IVXLCDM]+$/.test(w) && !KA_LAT_ALLOW.has(w)) err(`monuments_desc.json ${oid}.ka: unexpected Latin word '${w}'`);
+          }
+        }
+      }
+    }
+  }
   for (const c of data["data/places.json"]?.items || []) {
     for (const fld of ["a", "e"]) {
       const d = c[fld];
@@ -1016,6 +1046,131 @@ if (ev) {
       for (const v of guardViolations(items, guard)) {
         err(`${file}: the photograph of ${v.id} is forbidden by the guard (${v.rule}): ${v.file} (see data/curated/photo_guard.json)`);
       }
+    }
+  }
+}
+
+// ---- Wikipedia-style Encyclopedia / Guide validation (guide_index.json + site/data/guide/<slug>.json) ----
+{
+  const gi = data["data/guide_index.json"];
+  if (gi) {
+    const slugSet = new Set((gi.items || []).map((x) => x.id));
+    const monIds = new Set(((data["data/monuments.json"]?.features) || []).map((f) => "o:" + String(f.properties?.id)));
+    const relIds = new Set((Array.isArray(data["data/religious.json"]) ? data["data/religious.json"] : []).map((x) => "rl:" + String(x.id)));
+    const plIds = new Set(((data["data/places.json"]?.items) || []).map((x) => "pl:" + String(x.id)));
+    const stIds = new Set(((data["data/street_names.json"]?.streets) || []).map((s) => "st:" + String(s.geom || s.now?.en || "")));
+    const reWiki = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+    for (const item of gi.items || []) {
+      const fp = path.join(SITE, "data", "guide", `${item.id}.json`);
+      if (!fs.existsSync(fp)) { err(`guide/${item.id}.json: missing article file`); continue; }
+      let art;
+      try { art = JSON.parse(fs.readFileSync(fp, "utf8")); } catch (e) { err(`guide/${item.id}.json: invalid JSON`); continue; }
+      if (!art.sources || !art.sources.length || art.sources.some((s) => !s.aq || !s.aq.trim())) {
+        err(`guide/${item.id}.json: missing sourced verbatim quote (aq)`);
+      }
+      const texts = [];
+      for (const lg of ["ru", "en", "ka"]) {
+        if (!art.t?.[lg]?.trim()) err(`guide/${item.id}.json: missing title.${lg}`);
+        if (!art.lead?.[lg]?.trim()) err(`guide/${item.id}.json: missing lead.${lg}`);
+        else texts.push(art.lead[lg]);
+        for (const sc of art.sections || []) {
+          if (!sc.body?.[lg]?.trim()) err(`guide/${item.id}.json: missing section body.${lg}`);
+          else texts.push(sc.body[lg]);
+        }
+      }
+      for (const txt of texts) {
+        let m;
+        while ((m = reWiki.exec(txt)) !== null) {
+          const target = m[1].trim();
+          if (target.startsWith("map:")) {
+            const ref = target.slice(4).trim();
+            if (!monIds.has(ref) && !relIds.has(ref) && !plIds.has(ref) && !stIds.has(ref)) {
+              err(`guide/${item.id}.json: broken map wiki-link [[${target}]]`);
+            }
+          } else if (target.startsWith("year:")) {
+            const yr = parseInt(target.slice(5).trim(), 10);
+            if (!Number.isInteger(yr) || yr < 100 || yr > 2026) {
+              err(`guide/${item.id}.json: out-of-range year wiki-link [[${target}]]`);
+            }
+          } else if (!target.startsWith("arch:")) {
+            if (!slugSet.has(target)) err(`guide/${item.id}.json: broken internal wiki-link [[${target}]]`);
+          }
+        }
+      }
+    }
+  }
+}
+
+// ---- Logic-bug regression guards (religious.json src, themes.json b, [object Object]) ----------------
+{
+  for (const r of data["data/religious.json"] || []) {
+    if (!Array.isArray(r.src) || r.src.some((u) => typeof u !== "string" || !/^https?:\/\//.test(u))) {
+      err(`religious.json ${r.id}: every src entry must be an http(s) URL string`);
+    }
+  }
+  for (const it of data["data/themes.json"]?.items || []) {
+    if (typeof it.b === "string" && (it.b.includes("ocr:") || it.b.includes("gt:"))) {
+      err(`themes.json ${it.id}: raw internal book key in b (${it.b})`);
+    }
+  }
+  for (const f of data["data/historical_districts.json"]?.features || []) {
+    for (const ph of f.properties?.phases || []) {
+      if (typeof ph.src === "string" && (ph.src.includes("ocr:") || ph.src.includes("gt:"))) {
+        err(`historical_districts.json ${f.properties?.id}: raw key in phases.src (${ph.src})`);
+      }
+    }
+  }
+  for (const e of data["data/history_events.json"]?.events || []) {
+    for (const s of e.src || []) {
+      const lbl = typeof s === "string" ? s : s?.label || "";
+      if (lbl.includes("ocr:") || lbl.includes("gt:")) {
+        err(`history_events.json ${e.id}: raw key in src (${lbl})`);
+      }
+    }
+    for (const lg of ["ru", "en", "ka"]) {
+      if (/[\u0900-\u0DFF]/.test(String(e[lg] || ""))) {
+        err(`history_events.json ${e.id}.${lg}: Indic script leak`);
+      }
+    }
+  }
+  for (const rel of ["data/themes.json", "data/religious.json", "data/sculptures.json", "data/places.json", "data/history_events.json"]) {
+    const p = path.join(SITE, rel);
+    if (!fs.existsSync(p)) continue;
+    const raw = fs.readFileSync(p, "utf8");
+    if (raw.includes("[object Object]")) err(`${rel}: contains "[object Object]"`);
+    if (raw.includes('"}```')) err(rel + ': contains leaked fence "}```');
+  }
+  // Regression guards from 2026-12-26 full audit & 1,100-object spot checks:
+  // 1) No mixed Latin+Georgian tokens (except Roman centuries) or Katakana/CJK leaks in descriptive texts
+  const RE_MIX_LAT_KA = /[A-Za-z]+[\u10A0-\u10FF]+|[\u10A0-\u10FF]+[A-Za-z]+/g;
+  const RE_ROMAN_KA = /^[IVXLCDM]+სს?$/;
+  const RE_CJK_KANA = /[\u3040-\u30FF\u4E00-\u9FFF]/;
+  const scanMixedText = (label, val) => {
+    if (typeof val !== "string" || !val) return;
+    if (RE_CJK_KANA.test(val)) err(`${label}: Japanese/CJK character leak`);
+    for (const m of val.match(RE_MIX_LAT_KA) || []) {
+      if (!RE_ROMAN_KA.test(m)) err(`${label}: mixed Latin+Georgian token "${m}"`);
+    }
+  };
+  for (const f of data["data/lost.json"]?.features || []) scanMixedText(`lost.json ${f.properties?.name_ru}`, f.properties?.note_ka);
+  for (const pt of data["data/lost_tours.json"]?.parts || []) {
+    for (const st of pt.stops || []) scanMixedText(`lost_tours.json ${st.id}`, st.desc?.ka);
+  }
+  for (const [mid, mdObj] of Object.entries(data["data/monuments_desc.json"] || {})) {
+    if (mdObj && typeof mdObj === "object") scanMixedText(`monuments_desc.json ${mid}`, mdObj.ka);
+  }
+  // 2) No biological/dictionary Wikipedia stubs on sculptures
+  const RE_GENERIC_WIKI = /(вид хищных млекопитающих|семейства кошачьих|мифические крылатые существа|род растений)/i;
+  for (const s of data["data/sculptures.json"]?.items || []) {
+    scanMixedText(`sculptures.json ${s.id}`, s.d?.ka);
+    if (RE_GENERIC_WIKI.test(String(s.d?.ru || ""))) err(`sculptures.json ${s.id}: generic biological/dictionary Wikipedia stub`);
+  }
+  // 3) No 150-char mid-word OSM truncations in plaques.json ins
+  for (const pq of data["data/plaques.json"]?.items || []) {
+    scanMixedText(`plaques.json ${pq.id}`, pq.d?.ka);
+    const ins = String(pq.ins || "").trim();
+    if (ins.length === 150 && !/[.!?»")”\u2026\d]$/.test(ins)) {
+      err(`plaques.json ${pq.id}: 150-char OSM mid-word truncation in ins`);
     }
   }
 }

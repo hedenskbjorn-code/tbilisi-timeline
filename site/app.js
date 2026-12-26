@@ -199,6 +199,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   map.once("load", () => { const n = document.getElementById("glnote"); if (n) n.remove(); });
   map.getCanvas().addEventListener("webglcontextlost", () => glNote("glFail", false));
   setTimeout(() => { if (!mapLoaded) glNote("glSlow", false); }, 25000);
+  const initGuideSlug = (() => { try { const u = new URL(location.href); return u.searchParams.get("guide") || (location.hash.startsWith("#guide=") ? decodeURIComponent(location.hash.slice(7)) : ""); } catch (e) { return ""; } })();
   function syncUrl() {                           // permalink: ?c=lng,lat,zoom (the year stays in the hash), ?sw=the bar of the comparison
     try {
       const u = new URL(location.href), c = map.getCenter();
@@ -700,6 +701,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     updateMuseums();
     updateBattleMap();
     updatePlaces();
+    updateThemes();
     updateMP("mon");
     updateMP("plq");
     updateMP("mod");
@@ -717,7 +719,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     for (const id of ["districts-line", "districts-label"]) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", dOn);
     if (map.getLayer("districts-label")) map.setLayoutProperty("districts-label", "text-field", ["get", "name_" + lang]);
     const hqOn = layerOn("showHistQuarters");
-    if ($("showHistQuarters") && $("showHistQuarters").parentElement) $("showHistQuarters").parentElement.title = t("histQuartersNote");
+    if ($("showHistQuarters") && $("showHistQuarters").parentElement) $("showHistQuarters").parentElement.title = t().histQuartersNote;
     if (hqOn && typeof ensureHistQuarters === "function") ensureHistQuarters();
     for (const id of ["hist-quarters-fill", "hist-quarters-line", "hist-quarters-label"]) {
       if (!map.getLayer(id)) continue;
@@ -824,6 +826,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     updateMusUi();
     updateBattleMapUi();
     updatePlacesUi();
+    updateThemes();
     updateMPUi();
     $("note").textContent = t().note(undated);
     buildAbout();
@@ -852,12 +855,10 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   // the window "Literature and sources": the list is made by tools/build_bibliography.py from the data of the events
   let biblioData = null;
   async function showBiblio() {
-    if ($("aboutModal") && !$("aboutModal").hidden) $("aboutModal").hidden = true;
+    if ($("aboutModal") && !$("aboutModal").hidden) { $("aboutModal").hidden = true; aboutFocus = null; }
     try {
       if (!biblioData) {
-        const r = await fetch("data/bibliography.json");
-        if (!r.ok) throw new Error(r.status);
-        biblioData = await r.json();
+        biblioData = await getJSON("data/bibliography.json", 1);
       }
     } catch (e) {
       openInfo((body) => infoLine(body, t().biblioFail), false, t().biblioTitle);
@@ -876,14 +877,15 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
           box.appendChild(a);
         }
       };
+      const refText = (x) => (typeof x.ref === "string" ? x.ref : (x.ref?.[lang] || x.ref?.en || x.ref?.ru || ""));
       head(t().biblioBooks);
       for (const b of d.books) {
-        const row = infoLine(body, b.ref + " (" + t().biblioEvents(b.events) + ")");
+        const row = infoLine(body, refText(b) + " (" + t().biblioEvents(b.events) + ")");
         links(row, b.links);
       }
       head(t().biblioConsulted);
       for (const b of d.consulted) {
-        const row = infoLine(body, b.ref);
+        const row = infoLine(body, refText(b));
         links(row, b.links);
       }
       head(t().biblioWeb);
@@ -954,9 +956,16 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   // historical events (invasions, earthquakes, floods, changes of power): icons above the slider; every event has a source (data/history_events.json)
   let histEvents = [];
   // objects named in the 1894 description of Tbilisi (Majd-os-Saltaneh): a small layer, shown 1894-1899
-  let c94 = null;
-  function c94Active() { return c94 && layerOn("show94") && year >= c94.y0 && year < c94.y1; }
+  let c94 = null, c94Loading = null;
+  function ensureC94() {
+    if (c94) return Promise.resolve(c94);
+    if (c94Loading) return c94Loading;
+    c94Loading = getJSON("data/city1894.json", 2).then((d) => { c94 = d; addC94(); return c94; }).catch((e) => { console.error("c94", e && e.message); c94Loading = null; return null; });
+    return c94Loading;
+  }
+  function c94Active() { return c94 && layerOn("showThmTravelers") && year >= c94.y0 && year < c94.y1; }
   function updateC94() {
+    if (layerOn("showThmTravelers") && !c94) ensureC94();
     if (!c94 || !map.getLayer("c94-pt")) return;
     const on = c94Active();
     for (const id of ["c94-pt", "c94-lb"]) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
@@ -968,6 +977,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function addC94() {
     if (!c94 || map.getSource("c94")) return;
+    if (!map.isStyleLoaded()) { map.once("idle", addC94); return; }
     map.addSource("c94", { type: "geojson", data: c94 });
     map.addLayer({ id: "c94-pt", type: "circle", source: "c94", layout: { visibility: "none" }, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 5, 17, 10], "circle-color": "#0b7285", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } });
     map.addLayer({ id: "c94-lb", type: "symbol", source: "c94", minzoom: 14.5, layout: { visibility: "none", "text-field": ["get", "short"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true }, paint: { "text-color": "#0b4a56", "text-halo-color": "#ffffff", "text-halo-width": 2 } });
@@ -991,7 +1001,8 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     k.textContent = L.c94Title;
     el.appendChild(k);
     const w = document.createElement("div");
-    w.textContent = pickName(p.what);
+    const c94Intro = lang === "ru" ? "Из заметок иранского путешественника (1894): " : (lang === "ka" ? "1894 წლის ირანელი მოგზაურის ჩანაწერებიდან: " : "From the 1894 traveler's notes: ");
+    w.textContent = c94Intro + pickName(p.what);
     el.appendChild(w);
     if (p.note && p.note !== "null") { const n = document.createElement("div"); n.className = "small"; n.textContent = pickName(p.note); el.appendChild(n); }
     const ps = document.createElement("div");
@@ -1095,9 +1106,9 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     }
     if ($("roadLabels").checked) {
       const before = map.getLayer("mon") ? "mon" : undefined;
-      for (const id of ids) map.moveLayer(id, before);
+      for (const id of ids) { map.setLayoutProperty(id, "visibility", "visible"); map.moveLayer(id, before); }
     } else {
-      for (const [id, next] of roadOrigin) if (map.getLayer(id)) map.moveLayer(id, next);
+      for (const [id, next] of roadOrigin) if (map.getLayer(id)) { map.setLayoutProperty(id, "visibility", "none"); map.moveLayer(id, next); }
     }
   }
   function addStLabelsLayer() {
@@ -1167,6 +1178,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       }
       const nsItem = nsAll.streets[s.geom || s.now.en];
       if (nsItem) addNamesake(body, nsItem);
+      appendCrosslinks(body, "st:" + (s.geom || s.now.en));
       const objs = objectsNow[s.geom || s.now.en];
       if (objs && objs.length) {                                  // "On the street": by kind, each with the person (the role), the years and the house number
         infoLine(body, L.objTitle + ":", "");
@@ -1388,7 +1400,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     const extra = el && el.closest && el.closest("#moreMenu") ? ["#btnMore"] : [];
     const cands = [el, ...fallbacks.map((q) => document.querySelector(q)), ...extra.map((q) => document.querySelector(q))];
     const target = cands.find((c) => c && c.isConnected && c.offsetParent !== null);
-    if (target) { try { target.focus(); } catch (e) {} }
+    if (target) { try { target.focus({ preventScroll: true }); } catch (e) {} }
   };
   function openInfo(build, sheet, title) {
     ++infoToken;
@@ -1411,7 +1423,8 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       if (f.length) f[0].focus({ preventScroll: true });
     }
   }
-  function closeInfo() { ++infoToken; reopenInfo = null; try { const u = new URL(location.href); if (/^st:/.test(u.searchParams.get("o") || "")) { u.searchParams.delete("o"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {} const was = !$("infoModal").hidden; $("infoModal").hidden = true; if (evMarker) { evMarker.remove(); evMarker = null; } if (was) { giveFocusBack(infoFocus); infoFocus = null; } }
+  let lastInfoFbObj = null;
+  function closeInfo() { ++infoToken; reopenInfo = null; lastInfoFbObj = null; try { const u = new URL(location.href); if (/^st:/.test(u.searchParams.get("o") || "")) { u.searchParams.delete("o"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {} const was = !$("infoModal").hidden; $("infoModal").hidden = true; if (evMarker) { evMarker.remove(); evMarker = null; } try { window.scrollTo(0, 0); } catch (e) {} if (was) { giveFocusBack(infoFocus, "#btnMore"); infoFocus = null; } }
   $("imClose").addEventListener("click", closeInfo);
   // The event sheet lets map gestures through. MapLibre distinguishes a click from a pan.
   map.on("click", (e) => {
@@ -1433,7 +1446,261 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   $("abClose").addEventListener("click", closeAbout);
   $("aboutModal").addEventListener("click", (e) => { if (e.target === $("aboutModal")) closeAbout(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("aboutModal").hidden && $("infoModal").hidden && $("viewModal").hidden && $("fbModal").hidden && !document.querySelector(".modal:not([hidden]):not(#aboutModal)")) closeAbout(); });
-  $("imReport").addEventListener("click", () => { const name = $("imTitle").textContent; closeInfo(); openFeedback({ id: "info", name: name.slice(0, 80), reg: "-" }); });
+  // ---- Wikipedia-style Encyclopedia / Guide (lazy-loaded guide_index.json + per-article guide/<slug>.json) ----
+  let guideIndex = null, guideIndexP = null;
+  const guideCache = new Map();
+  let guideCur = null, guideHist = [], guideSec = "all", guideQ = "", guideFocus = null;
+  const GUIDE_SEC_KEYS = { rites: "guideSecRites", life: "guideSecLife", society: "guideSecSociety", arch: "guideSecArch", epochs: "guideSecEpochs", legends: "guideSecLegends" };
+  function loadGuideIndex() {
+    if (guideIndex) return Promise.resolve(guideIndex);
+    if (!guideIndexP) guideIndexP = getJSON("data/guide_index.json").then((d) => (guideIndex = d)).catch(() => { guideIndexP = null; return null; });
+    return guideIndexP;
+  }
+  function loadGuideArticle(slug) {
+    if (guideCache.has(slug)) return Promise.resolve(guideCache.get(slug));
+    return getJSON(`data/guide/${encodeURIComponent(slug)}.json`).then((d) => { guideCache.set(slug, d); return d; }).catch(() => null);
+  }
+  function guideTitleOf(item) { return (item && item.t && (item.t[lang] || item.t.en || item.t.ru)) || (item && item.id) || ""; }
+  function renderWikiText(el, rawText) {
+    const re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+    let last = 0, m;
+    while ((m = re.exec(rawText || "")) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(rawText.slice(last, m.index)));
+      const target = m[1].trim(), label = (m[2] || target).trim();
+      const btn = document.createElement("button");
+      btn.type = "button";
+      if (target.startsWith("map:")) {
+        const ref = target.slice(4).trim();
+        btn.className = "wlink wlink-map";
+        btn.textContent = "\uD83D\uDCCD\u00A0" + label;
+        btn.addEventListener("click", () => { closeGuide(); openLinked(ref); });
+      } else if (target.startsWith("year:")) {
+        const yr = parseInt(target.slice(5).trim(), 10);
+        btn.className = "wlink wlink-year";
+        btn.textContent = "\u23F3\u00A0" + label;
+        btn.addEventListener("click", () => { closeGuide(); if (yr >= MIN && yr <= MAX) { year = yr; update(); } });
+      } else if (target.startsWith("arch:")) {
+        const an = target.slice(5).trim().toLowerCase();
+        btn.className = "wlink wlink-map";
+        btn.textContent = "\uD83C\uDFDB\u00A0" + label;
+        btn.addEventListener("click", () => {
+          closeGuide();
+          loadCrosslinks().then((cl) => {
+            const ar = (cl && cl.architects || []).find((a) => Object.values(a.n || {}).some((v) => String(v).toLowerCase().includes(an)));
+            if (ar) openArchitectModal(ar);
+          });
+        });
+      } else {
+        btn.className = "wlink";
+        btn.textContent = label;
+        btn.addEventListener("click", () => openGuide(target, true));
+      }
+      el.appendChild(btn);
+      last = re.lastIndex;
+    }
+    if (last < (rawText || "").length) el.appendChild(document.createTextNode(rawText.slice(last)));
+  }
+  function renderGuideCrumbs() {
+    const cr = $("gmCrumbs");
+    cr.textContent = "";
+    if (!guideCur || !guideHist.length) { cr.hidden = true; return; }
+    cr.hidden = false;
+    const trail = [...guideHist.slice(-4), guideCur];
+    trail.forEach((sl, i) => {
+      if (i) cr.appendChild(document.createTextNode(" › "));
+      const it = guideIndex && guideIndex.items.find((x) => x.id === sl);
+      const lbl = guideTitleOf(it) || sl;
+      if (i < trail.length - 1) {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = lbl;
+        b.addEventListener("click", () => { guideHist = guideHist.slice(0, guideHist.indexOf(sl)); openGuide(sl, false); });
+        cr.appendChild(b);
+      } else {
+        const s = document.createElement("span"); s.textContent = lbl; cr.appendChild(s);
+      }
+    });
+  }
+  function renderGuideDirectory() {
+    guideCur = null;
+    $("gmTitle").textContent = t().guideTitle;
+    $("gmBack").hidden = true;
+    $("gmHome").hidden = true;
+    $("gmShare").hidden = true;
+    $("gmToolbar").hidden = false;
+    $("gmCrumbs").hidden = true;
+    $("gmSearch").placeholder = t().guideSearchPh;
+    $("gmSearch").value = guideQ;
+    const secsEl = $("gmSecs"); secsEl.textContent = "";
+    for (const sk of ["all", ...(guideIndex.sections || [])]) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "gmsec" + (guideSec === sk ? " on" : "");
+      b.textContent = sk === "all" ? t().guideAll : (t()[GUIDE_SEC_KEYS[sk]] || sk);
+      b.addEventListener("click", () => { guideSec = sk; renderGuideDirectory(); });
+      secsEl.appendChild(b);
+    }
+    const body = $("gmBody"); body.textContent = ""; body.scrollTop = 0;
+    const q = guideQ.trim().toLowerCase();
+    const filtered = (guideIndex.items || []).filter((it) => {
+      if (guideSec !== "all" && it.sec !== guideSec) return false;
+      if (!q) return true;
+      const hay = [it.id, ...(Object.values(it.t || {})), ...(Object.values(it.lead || {})), ...((it.aliases && Object.values(it.aliases).flat()) || [])].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+    if (!filtered.length) {
+      const p = document.createElement("p"); p.className = "small"; p.textContent = t().guideEmpty; body.appendChild(p); return;
+    }
+    const secOrder = guideSec === "all" ? (guideIndex.sections || []) : [guideSec];
+    for (const sk of secOrder) {
+      const grp = filtered.filter((x) => x.sec === sk);
+      if (!grp.length) continue;
+      const h = document.createElement("div"); h.className = "gm-sec-h"; h.textContent = (t()[GUIDE_SEC_KEYS[sk]] || sk) + ` (${grp.length})`;
+      body.appendChild(h);
+      for (const it of grp) {
+        const card = document.createElement("button"); card.type = "button"; card.className = "gm-card";
+        const tt = document.createElement("div"); tt.className = "gm-card-t";
+        tt.appendChild(document.createTextNode(guideTitleOf(it)));
+        if (it.badge === "legend") {
+          const bg = document.createElement("span"); bg.className = "gm-badge"; bg.textContent = t().guideLegendBadge; tt.appendChild(bg);
+        }
+        const ld = document.createElement("div"); ld.className = "gm-card-l";
+        ld.textContent = ((it.lead && (it.lead[lang] || it.lead.en || it.lead.ru)) || "").replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, "$1").replace(/\[\[([^\]]+)\]\]/g, "$1");
+        card.appendChild(tt); card.appendChild(ld);
+        card.addEventListener("click", () => openGuide(it.id, true));
+        body.appendChild(card);
+      }
+    }
+  }
+  async function renderGuideArticle(slug) {
+    const art = await loadGuideArticle(slug);
+    if (!art) { renderGuideDirectory(); return; }
+    guideCur = slug;
+    $("gmTitle").textContent = guideTitleOf(art);
+    $("gmBack").hidden = !guideHist.length;
+    $("gmHome").hidden = false;
+    $("gmShare").hidden = false;
+    $("gmToolbar").hidden = true;
+    renderGuideCrumbs();
+    const body = $("gmBody"); body.textContent = ""; body.scrollTop = 0;
+    const wrap = document.createElement("article"); wrap.className = "gm-art";
+    if (art.badge === "legend") {
+      const bg = document.createElement("div"); bg.style.marginBottom = "6px";
+      const sp = document.createElement("span"); sp.className = "gm-badge"; sp.textContent = t().guideLegendBadge;
+      bg.appendChild(sp); wrap.appendChild(bg);
+    }
+    const leadEl = document.createElement("div"); leadEl.className = "gm-lead";
+    renderWikiText(leadEl, (art.lead && (art.lead[lang] || art.lead.en || art.lead.ru)) || "");
+    wrap.appendChild(leadEl);
+    const secs = art.sections || [];
+    if (secs.length > 1) {
+      const toc = document.createElement("div"); toc.className = "gm-toc";
+      const tt = document.createElement("div"); tt.className = "gm-toc-t"; tt.textContent = t().guideToc; toc.appendChild(tt);
+      secs.forEach((sc, i) => {
+        const a = document.createElement("a"); a.href = "#";
+        a.textContent = `${i + 1}. ${(sc.h && (sc.h[lang] || sc.h.en || sc.h.ru)) || ""}`;
+        a.addEventListener("click", (ev) => { ev.preventDefault(); const el = wrap.querySelector(`#gm-s-${i}`); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+        toc.appendChild(a);
+      });
+      wrap.appendChild(toc);
+    }
+    secs.forEach((sc, i) => {
+      const h = document.createElement("h3"); h.id = `gm-s-${i}`;
+      h.textContent = (sc.h && (sc.h[lang] || sc.h.en || sc.h.ru)) || "";
+      wrap.appendChild(h);
+      const txt = (sc.body && (sc.body[lang] || sc.body.en || sc.body.ru)) || "";
+      for (const para of txt.split(/\n{2,}/)) {
+        const p = document.createElement("p"); renderWikiText(p, para); wrap.appendChild(p);
+      }
+    });
+    const relSlugs = [...new Set([...(art.see_also || [])])].filter((s) => s !== slug);
+    const backSlugs = (art.backlinks || []).filter((s) => s !== slug && !relSlugs.includes(s));
+    if (relSlugs.length || backSlugs.length || (art.map_refs && art.map_refs.length)) {
+      const rel = document.createElement("div"); rel.className = "gm-rel";
+      const addChips = (title, list, fn) => {
+        if (!list.length) return;
+        const h = document.createElement("div"); h.className = "gm-rel-h"; h.textContent = title; rel.appendChild(h);
+        const row = document.createElement("div"); row.className = "xlink-list";
+        for (const item of list) row.appendChild(fn(item));
+        rel.appendChild(row);
+      };
+      addChips(t().guideSeeAlso, relSlugs, (sl) => {
+        const it = guideIndex && guideIndex.items.find((x) => x.id === sl);
+        const a = document.createElement("button"); a.type = "button"; a.className = "xlink-btn";
+        a.textContent = guideTitleOf(it) || sl;
+        a.addEventListener("click", () => openGuide(sl, true));
+        return a;
+      });
+      addChips(t().guideBacklinks, backSlugs, (sl) => {
+        const it = guideIndex && guideIndex.items.find((x) => x.id === sl);
+        const a = document.createElement("button"); a.type = "button"; a.className = "xlink-btn";
+        a.textContent = guideTitleOf(it) || sl;
+        a.addEventListener("click", () => openGuide(sl, true));
+        return a;
+      });
+      addChips(t().guideMapRefs, art.map_refs || [], (mr) => {
+        const a = document.createElement("button"); a.type = "button"; a.className = "xlink-btn";
+        a.textContent = "\uD83D\uDCCD " + mr;
+        a.addEventListener("click", () => { closeGuide(); openLinked(mr); });
+        return a;
+      });
+      wrap.appendChild(rel);
+    }
+    if (art.sources && art.sources.length) {
+      const sbox = document.createElement("div"); sbox.className = "gm-srcs";
+      const det = document.createElement("details"); det.open = true;
+      const sum = document.createElement("summary"); sum.style.cursor = "pointer"; sum.style.fontWeight = "700"; sum.textContent = `${t().guideSources} (${art.sources.length})`;
+      det.appendChild(sum);
+      for (const sc of art.sources) {
+        const row = document.createElement("div"); row.className = "gm-src-item";
+        const head = document.createElement("div"); head.textContent = `${sc.doc}${sc.page ? `, ${lang === "ru" ? "с." : lang === "ka" ? "გვ." : "p."} ${sc.page}` : ""}`;
+        row.appendChild(head);
+        if (sc.aq) {
+          const q = document.createElement("div"); q.className = "gm-src-q"; q.textContent = `«${sc.aq}»`; row.appendChild(q);
+        }
+        det.appendChild(row);
+      }
+      sbox.appendChild(det); wrap.appendChild(sbox);
+    }
+    body.appendChild(wrap);
+  }
+  async function openGuide(slug = null, pushHist = false) {
+    if ($("guideModal").hidden) guideFocus = document.activeElement;
+    if (pushHist && guideCur && guideCur !== slug) guideHist.push(guideCur);
+    if (!slug) guideHist = [];
+    $("guideModal").hidden = false;
+    if ($("moreMenu")) $("moreMenu").hidden = true;
+    const idx = await loadGuideIndex();
+    if (!idx) { $("gmBody").textContent = "Failed to load encyclopedia."; return; }
+    if (slug) {
+      try { history.replaceState(null, "", location.pathname + location.search + "#guide=" + encodeURIComponent(slug)); } catch (e) {}
+      await renderGuideArticle(slug);
+    } else {
+      try { if (location.hash.startsWith("#guide=")) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      renderGuideDirectory();
+    }
+  }
+  function closeGuide() {
+    const was = !$("guideModal").hidden;
+    $("guideModal").hidden = true;
+    try { if (location.hash.startsWith("#guide=")) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (was) { giveFocusBack(guideFocus, "#btnGuide", "#btnMore"); guideFocus = null; }
+  }
+  if ($("btnGuide")) $("btnGuide").addEventListener("click", () => openGuide(null));
+  if ($("btnGuideMenu")) $("btnGuideMenu").addEventListener("click", () => openGuide(null));
+  if ($("gmClose")) $("gmClose").addEventListener("click", closeGuide);
+  if ($("gmHome")) $("gmHome").addEventListener("click", () => openGuide(null, false));
+  if ($("gmBack")) $("gmBack").addEventListener("click", () => { const prev = guideHist.pop(); openGuide(prev || null, false); });
+  if ($("gmSearch")) $("gmSearch").addEventListener("input", (e) => { guideQ = e.target.value; renderGuideDirectory(); });
+  if ($("gmShare")) $("gmShare").addEventListener("click", () => {
+    if (!guideCur) return;
+    const url = location.origin + location.pathname + "?lang=" + lang + "#guide=" + encodeURIComponent(guideCur);
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    $("gmShare").textContent = "\u2713"; setTimeout(() => { $("gmShare").textContent = "\uD83D\uDD17"; }, 1200);
+  });
+  if ($("guideModal")) {
+    $("guideModal").addEventListener("click", (e) => { if (e.target === $("guideModal")) closeGuide(); });
+    trapModalTab($("guideModal"));
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("guideModal") && !$("guideModal").hidden) closeGuide(); });
+  $("imReport").addEventListener("click", () => { const obj = lastInfoFbObj || { id: "info", name: $("imTitle").textContent.slice(0, 80), reg: "-" }; closeInfo(); openFeedback(obj); });
   $("infoModal").addEventListener("click", (e) => { if (e.target === $("infoModal")) closeInfo(); });
   function trapModalTab(modal) {
     modal.addEventListener("keydown", (e) => {
@@ -1673,6 +1940,101 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       else { await navigator.clipboard.writeText(url); a.textContent = "\u2713"; setTimeout(() => { a.textContent = "\uD83D\uDD17"; }, 1600); }
     } catch (e) { if (e && e.name !== "AbortError") window.prompt(t().linkTitle, url); }
   }
+  let crosslinks = null, crosslinksLoading = null;
+  function loadCrosslinks() {
+    if (crosslinks) return Promise.resolve(crosslinks);
+    if (!crosslinksLoading) crosslinksLoading = getJSON("data/crosslinks.json").then((d) => { crosslinks = d; return d; }).catch(() => null);
+    return crosslinksLoading;
+  }
+  function showArchOnMap(arch) {
+    const pts = (arch.works || []).filter((w) => w.lon && w.lat);
+    if (!pts.length) return;
+    const fc = { type: "FeatureCollection", features: pts.map((w) => ({ type: "Feature", geometry: { type: "Point", coordinates: [w.lon, w.lat] }, properties: { n: w.n[lang] || w.n.en, t: w.t } })) };
+    if (map.getSource("arch-hl")) map.getSource("arch-hl").setData(fc);
+    else {
+      map.addSource("arch-hl", { type: "geojson", data: fc });
+      map.addLayer({ id: "arch-hl-pt", type: "circle", source: "arch-hl", paint: { "circle-radius": 8, "circle-color": "#d9480f", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+      map.on("click", "arch-hl-pt", (e) => { const f = e.features && e.features[0]; if (f && f.properties && f.properties.t) openLinked(f.properties.t); });
+    }
+    const b = new maplibregl.LngLatBounds();
+    pts.forEach((w) => b.extend([w.lon, w.lat]));
+    map.fitBounds(b, { padding: 60, maxZoom: 16, duration: 700 });
+  }
+  function openArchitectModal(arch) {
+    openInfo((body) => {
+      const top = document.createElement("div");
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "chip mini"; btn.textContent = "\uD83D\uDCCD " + (t().archShowAll || "Show on map");
+      btn.addEventListener("click", () => { closeInfo(); showArchOnMap(arch); });
+      top.appendChild(btn);
+      body.appendChild(top);
+      for (const w of arch.works || []) {
+        const row = document.createElement("div"); row.className = "small"; row.style.marginTop = "6px";
+        const a = document.createElement("a"); a.href = "#"; a.textContent = (w.n[lang] || w.n.en) + (w.y ? " (" + w.y + ")" : "");
+        a.addEventListener("click", (ev) => { ev.preventDefault(); closeInfo(); openLinked(w.t); });
+        row.appendChild(a);
+        body.appendChild(row);
+      }
+    }, false, (t().archLabel || "Architect") + ": " + (arch.n[lang] || arch.n.en));
+  }
+  const CL_TO_APP = { rel: "rl", sci: "sc", edu: "ed", mus: "mu", ru: "u" };
+  const APP_TO_CL = { rl: "rel", sc: "sci", ed: "edu", mu: "mus", u: "ru" };
+  const normObjLink = (o, mp) => String(o || "").replace(/^([^:]+):/, (_, p) => (mp[p] || p) + ":");
+  function appendCrosslinks(container, objLink) {
+    if (!objLink) return;
+    const fullObj = objLink.includes(":") ? objLink : "o:" + objLink;
+    const clKey = normObjLink(fullObj, APP_TO_CL);
+    Promise.all([loadCrosslinks(), loadGuideIndex()]).then(([cl, gi]) => {
+      if (!container.isConnected) return;
+      const pids = (cl && cl.byObj && (cl.byObj[objLink] || cl.byObj[fullObj] || cl.byObj[clKey])) || [];
+      const archs = (cl && cl.architects || []).filter((a) => (a.works || []).some((w) => normObjLink(w.t, CL_TO_APP) === fullObj));
+      const gSlugs = (gi && gi.map_to_guide && (gi.map_to_guide[objLink] || gi.map_to_guide[fullObj] || gi.map_to_guide[clKey])) || [];
+      if (!pids.length && !archs.length && !gSlugs.length) return;
+      const box = document.createElement("div"); box.className = "xlink-box";
+      if (gSlugs.length) {
+        const gt = document.createElement("div"); gt.className = "xlink-title"; gt.textContent = "\uD83D\uDCD6 " + (t().guideInCard || "In Encyclopedia");
+        box.appendChild(gt);
+        const glist = document.createElement("div"); glist.className = "xlink-list"; glist.style.marginBottom = (pids.length || archs.length) ? "6px" : "0";
+        for (const sl of gSlugs) {
+          const it = gi.items.find((x) => x.id === sl);
+          const a = document.createElement("a"); a.href = "#guide=" + encodeURIComponent(sl); a.className = "xlink-btn";
+          a.textContent = guideTitleOf(it) || sl;
+          a.addEventListener("click", (ev) => { ev.preventDefault(); openGuide(sl, false); });
+          glist.appendChild(a);
+        }
+        box.appendChild(glist);
+      }
+      if (pids.length) {
+        const ttl = document.createElement("div"); ttl.className = "xlink-title"; ttl.textContent = t().linkedOnMap || "Linked on the map";
+        box.appendChild(ttl);
+        for (const pi of pids.slice(0, 3)) {
+          const pr = cl.persons[pi]; if (!pr) continue;
+          const pSub = document.createElement("div"); pSub.className = "small"; pSub.style.fontWeight = "600"; pSub.textContent = pr.n[lang] || pr.n.en;
+          box.appendChild(pSub);
+          const list = document.createElement("div"); list.className = "xlink-list";
+          for (const rf of (pr.refs || []).filter((r) => normObjLink(r.t, CL_TO_APP) !== fullObj).slice(0, 6)) {
+            const a = document.createElement("a"); a.href = "#"; a.className = "xlink-btn";
+            a.textContent = (rf.n[lang] || rf.n.en) + (rf.y ? " · " + rf.y : "");
+            a.addEventListener("click", (ev) => { ev.preventDefault(); closeInfo(); openLinked(rf.t); });
+            list.appendChild(a);
+          }
+          box.appendChild(list);
+        }
+      }
+      if (archs.length) {
+        const list = document.createElement("div"); list.className = "xlink-list"; list.style.marginTop = "4px";
+        for (const ar of archs) {
+          const a = document.createElement("a"); a.href = "#"; a.className = "xlink-btn";
+          a.textContent = "\uD83C\uDFDB " + (t().archLabel || "Architect") + ": " + (ar.n[lang] || ar.n.en) + " (" + ar.works.length + ")";
+          a.addEventListener("click", (ev) => { ev.preventDefault(); openArchitectModal(ar); });
+          list.appendChild(a);
+        }
+        box.appendChild(list);
+      }
+      container.appendChild(box);
+    });
+  }
+
   function actions(el, openDetails, fbObj) {
     const box = document.createElement("div");
     box.className = "actions";
@@ -1681,7 +2043,9 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     a1.addEventListener("click", (ev) => {
       ev.preventDefault();
       const rp = reopenPopup;
+      const curFb = fbObj;
       openDetails();
+      lastInfoFbObj = curFb || null;
       reopenInfo = rp ? async () => { if (openPop) openPop.remove(); await rp(); const b = document.querySelector(".maplibregl-popup .actions a.fb"); if (b) b.click(); } : null;
     });
     const a2 = document.createElement("a");
@@ -1695,6 +2059,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       a3.addEventListener("click", (ev) => { ev.preventDefault(); shareObject(fbObj.link, a3); });
       box.appendChild(a3);
       el.dataset.obj = fbObj.link;                                              // showPopup puts it into the address bar while the card is open
+      appendCrosslinks(el, fbObj.link);
     }
     el.appendChild(box);
   }
@@ -2163,7 +2528,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     }
     const linkLine = (body, u) => { const d = infoLine(body, "", "small"), a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURI(u); d.appendChild(a); };
     const openMore = st ? () => showStreetCard(st) : () => openInfo((body) => {
-      if (p.note) infoLine(body, p.note);
+      if (p["note_" + lang] || p.note) infoLine(body, p["note_" + lang] || p.note);
       for (const f of projRows) { infoLine(body, (f.n[lang] || f.n.en) + ":"); if (f.src.u) linkLine(body, f.src.u); else infoLine(body, U("enc") + " " + f.src.p, "small"); }
       for (const f of former) {                                    // the sources of the former names: the encyclopedia with the page (text) or the page of a site (link)
         infoLine(body, (f.n[lang] || f.n.en) + ":");
@@ -2395,7 +2760,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   // a stable id of an event for links and the search index: the year and a hash of the English text (tools/build_search_index.py makes the same one); a plain number is the old link (position in the file)
   const eventById = (id) => navEventById(histEvents, id);
   async function openLinked(o, fromResult = false) {
-    o = objectRef(o);
+    o = normObjLink(objectRef(o), CL_TO_APP);
     const [kind, ...r] = o.split(":"), id = r.join(":");
     if (!fromResult && uiMode === "simple" && ["pq", "mn", "md", "sc", "ed", "mu", "ms", "pl", "st", "cat"].includes(kind) && typeof applyUiMode === "function") applyUiMode("expert", false);
     const enable = (box, reveal = true) => {
@@ -2558,7 +2923,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
           a.className = "catlink-chip";
           a.href = "?o=" + encodeURIComponent(ref);
           a.textContent = "\u2197 " + catRefLabel(ref);
-          a.addEventListener("click", (ev) => { ev.preventDefault(); pop.remove(); openLinked(ref, true); });
+          a.addEventListener("click", (ev) => { ev.preventDefault(); pop.remove(); openLinked(ref); });
           row.appendChild(a);
         });
         el.appendChild(row);
@@ -2605,7 +2970,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     const pop = new maplibregl.Popup({ maxWidth, focusAfterOpen: false }).setLngLat(lngLat).setDOMContent(el).addTo(map);
     const bs = makeBackSearchBtn(() => pop.remove());
     if (bs) el.insertBefore(bs, el.querySelector(".pop-grab")?.nextSibling || el.firstChild);
-    pop.getElement().style.zIndex = "3"; // keep the card above both canvases and the divider
+    pop.getElement().style.zIndex = "6"; // keep the card above side/filters panels and map controls, below top bar/search/modals
     addCatalogLinks(pop, el);
     addNearby(pop, el, lngLat);
     openPop = pop;
@@ -2830,7 +3195,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     document.querySelectorAll("[data-i]").forEach((el) => { if (typeof t()[el.dataset.i] === "string") el.textContent = t()[el.dataset.i]; });
   } catch (e) { /* applyLang will do it */ }
   setLoading("loadMap");
-  prefetchJSON(["education", "plans", "monuments", "city_area", "views", "names_i18n", "urban", "water", "transport", "transport_events", "history_events", "population", "science", "religious", "city1894", "street_names", "street_geom", "admin", "admin_old", "districts", "district_history", "settlements", "lost"].map((n) => "data/" + n + ".json"));
+  prefetchJSON(["education", "plans", "monuments", "city_area", "views", "names_i18n", "urban", "water", "transport", "transport_events", "history_events", "population", "science", "religious", "street_names", "street_geom", "admin", "admin_old", "districts", "district_history", "settlements", "lost"].map((n) => "data/" + n + ".json"));
 
   // the lazy layers (places, monuments, plaques, modernism) are loaded when their box is ticked or the search is opened; here they are loaded quietly when the first screen is drawn and the browser is idle (not on a slow
   // connection or with the data saver), so that the search finds their objects at once. The tests (?e2e) keep them lazy, ?idleload=1 switches this on for the test of this very thing.
@@ -2950,8 +3315,8 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       add("tr-casing", "line", LINE, { "line-cap": "round" }, { "line-color": "#3d2b10", "line-width": 5.5 });
       add("tr-line", "line", LINE, { "line-cap": "round" }, { "line-color": kindColor, "line-width": ["match", ["get", "kind"], "railway", 2, "avenue", 3, "road", 2.2, "tram", 1.3, 3.5], "line-offset": ["match", ["get", "kind"], "tram", 4, 0], "line-opacity": trAlpha });
       add("tr-ticks", "line", LINE, { "line-cap": "butt" }, { "line-color": "#5a2d0c", "line-width": 5, "line-offset": 4, "line-dasharray": [0.25, 1.1], "line-opacity": trAlpha });
-      add("tr-pt", "circle", POINT, {}, { "circle-radius": 7, "circle-color": "#fff", "circle-stroke-color": metroColor, "circle-stroke-width": 2 });
-      add("tr-pt-m", "symbol", POINT, { "text-field": "M", "text-font": ["Noto Sans Bold"], "text-size": 10, "text-allow-overlap": true, "text-ignore-placement": true }, { "text-color": metroColor });
+      add("tr-pt", "circle", POINT, {}, { "circle-radius": 7, "circle-color": "#fff", "circle-stroke-color": ["match", ["get", "kind"], "railway", "#343a40", metroColor], "circle-stroke-width": 2 });
+      add("tr-pt-m", "symbol", POINT, { "text-field": ["match", ["get", "kind"], "railway", "", "M"], "text-font": ["Noto Sans Bold"], "text-size": 10, "text-allow-overlap": true, "text-ignore-placement": true }, { "text-color": metroColor });
       add("tr-funic", "line", LINE, { "line-cap": "butt" }, { "line-color": "#7048e8", "line-width": 2.2, "line-dasharray": [5, 1.2] });
       add("tr-cable", "line", LINE, { "line-cap": "butt" }, { "line-color": "#7048e8", "line-width": 2.4, "line-dasharray": [3, 1.2, 0.5, 1.2] });
       for (const id of TR_IDS.filter((x) => x !== "tr-casing" && x !== "tr-ticks" && x !== "tr-pt-m")) {
@@ -2964,13 +3329,15 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       map.on("click", (e) => {
         if (e.originalEvent && e.originalEvent._ttHit) return;
         const near = (r) => [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
-        const hits = visibleFeatures(e.point, near(5), ["tr-line", "tr-pt", "tr-funic", "tr-cable"].filter((id) => map.getLayer(id)));
+        const trIds = ["tr-line", "tr-pt", "tr-funic", "tr-cable"].filter((id) => map.getLayer(id));
+        const hits = visibleFeatures(e.point, near(5), trIds);
         if (!hits.length) return;
         const exact = POINT_LAYERS.filter((id) => map.getLayer(id));
         if (exact.length && visibleFeatures(e.point, e.point, exact).length) return;      // a point object right under the click has its own card
+        if (!visibleFeatures(e.point, e.point, trIds).length && visibleFeatures(e.point, e.point, ["hist-quarters-fill"]).length) return;
         if (!claimClick(e)) return;
         const rank = (f) => { const i = TR_PRIO.indexOf(f.properties.kind); return i < 0 ? 99 : i; };
-        hits.sort((x, y) => rank(x) - rank(y));
+        hits.sort((x, y) => (((y.geometry && y.geometry.type) === "Point") - ((x.geometry && x.geometry.type) === "Point")) || (rank(x) - rank(y)));
         if (e.originalEvent) e.originalEvent.__trHit = true;
         transportPopup(hits[0].properties, e.lngLat);
       });
@@ -2987,7 +3354,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       if (!$("search").hidden) renderSearch();
     } catch (e) { console.error("museums", e && e.message); museums = []; }
     try { religious = await getJSON("data/religious.json", 1); addReligious(); loadReligiousOsm(); } catch (e) { console.error("religious", e && e.message); religious = []; }
-    try { c94 = await getJSON("data/city1894.json", 2); addC94(); } catch (e) { console.error("c94", e && e.message); c94 = null; }
+    if (layerOn("showThmTravelers")) ensureC94();
     try { stNames = (await getJSON("data/street_names.json", 2)).streets; stGeom = await getJSON("data/street_geom.json", 2); addStLabelsLayer(); updateStNames(); } catch (e) { stNames = []; }
     let admin = { type: "FeatureCollection", features: [] };
     try { admin = await getJSON("data/admin.json"); } catch (e) {}
@@ -3029,13 +3396,49 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
           map.on("mouseenter", "hist-quarters-fill", () => { map.getCanvas().style.cursor = "pointer"; });
           map.on("mouseleave", "hist-quarters-fill", () => { map.getCanvas().style.cursor = ""; });
           map.on("click", "hist-quarters-fill", (e) => {
+            const ptL = POINT_LAYERS.filter((id) => map.getLayer(id));
+            if ((ptL.length && visibleFeatures(e.point, e.point, ptL).length) || !claimClick(e)) return;
             const f = e.features && e.features[0];
             if (!f) return;
             const p = f.properties || {};
-            const nm = p["name_" + lang] || p.name_ru || p.name_en || "";
-            const desc = p["desc_" + lang] || p.desc_ru || p.desc_en || "";
-            const html = `<div style="max-width:290px;font-size:13px;line-height:1.45"><b>${esc(nm)}</b>${p.period ? ` <span style="opacity:.7">(${esc(p.period)})</span>` : ""}<div style="margin-top:4px">${esc(desc)}</div>${p.source ? `<div style="margin-top:6px;font-size:11.5px;opacity:.8"><b>${esc(p.source)}</b>${p.quote ? `: «${esc(p.quote)}»` : ""}</div>` : ""}<div style="margin-top:6px;font-size:11px;opacity:.68">${esc(t("histQuartersNote"))}</div></div>`;
-            new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(e.lngLat).setHTML(html).addTo(map);
+            let phases = [];
+            try { phases = typeof p.phases === "string" ? JSON.parse(p.phases) : (p.phases || []); } catch (err) {}
+            const renderHq = () => {
+              reopenPopup = renderHq;
+              const nm = p["name_" + lang] || p.name_ru || p.name_en || "";
+              const desc = p["desc_" + lang] || p.desc_ru || p.desc_en || "";
+              const per = p["period_" + lang] || p.period;
+              const popEl = document.createElement("div");
+              popEl.style.cssText = "max-width:290px;font-size:13px;line-height:1.45";
+              const mk = (tag, txt, css) => { const el = document.createElement(tag); if (txt) el.textContent = txt; if (css) el.style.cssText = css; return el; };
+              popEl.append(mk("b", nm));
+              if (per) popEl.append(mk("span", " (" + per + ")", "opacity:.7"));
+              if (desc) popEl.append(mk("div", desc, "margin-top:4px"));
+              if (p.source) { const s = mk("div", "", "margin-top:6px;font-size:11.5px;opacity:.8"); s.append(mk("b", p.source), p.quote ? ": «" + p.quote + "»" : ""); popEl.append(s); }
+              popEl.append(mk("div", t().histQuartersNote, "margin-top:6px;font-size:11px;opacity:.68"));
+              if (phases.length) {
+                const showPh = () => {
+                  reopenInfo = showPh;
+                  const nmL = p["name_" + lang] || p.name_ru || p.name_en || "";
+                  const descL = p["desc_" + lang] || p.desc_ru || p.desc_en || "";
+                  openInfo((body) => {
+                    infoLine(body, descL);
+                    infoLine(body, (t().hqPhases || "Chronology") + ":", "small");
+                    for (const ph of phases) {
+                      const txt = (ph.y ? ph.y + " · " : "") + (ph[lang] || ph.ru || ph.en || "");
+                      infoLine(body, "• " + txt + (ph.src ? " (" + ph.src + ")" : ""));
+                    }
+                  }, false, nmL);
+                };
+                const ab = document.createElement("div"); ab.className = "actions";
+                const a = document.createElement("a"); a.href = "#"; a.className = "fb"; a.textContent = t().infoBtn;
+                a.addEventListener("click", (ev) => { ev.preventDefault(); showPh(); });
+                ab.appendChild(a);
+                popEl.appendChild(ab);
+              }
+              showPopup("320px", e.lngLat, popEl);
+            };
+            renderHq();
           });
         }
         hqLoaded = true;
@@ -3175,8 +3578,10 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     buildTicks(); buildEpochBand();
     applyLang();
     try {                                              // a link with ?o=<id> opens that object card
-      const oid = new URL(location.href).searchParams.get("o");
+      const u = new URL(location.href);
+      const oid = u.searchParams.get("o");
       if (oid && /^(?:\d+$|[a-z]{1,3}:)/.test(oid)) openLinked(objectRef(oid));
+      if (initGuideSlug) openGuide(initGuideSlug, false);
     } catch (e) {}
     dataReady = true;
     loadChangelog();
@@ -3185,11 +3590,15 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   });
 
   window.addEventListener("hashchange", () => {
+    if ((location.hash || "").startsWith("#guide=")) {
+      openGuide(decodeURIComponent(location.hash.slice(7)), false);
+      return;
+    }
     const hy = parseInt((location.hash || "").slice(1), 10);
     if (hy >= MIN && hy <= MAX && hy !== year) { year = hy; update(); }
   });
   $("slider").addEventListener("input", (e) => { const y = v2y(+e.target.value); if (y !== year) { year = y; sliding = true; try { update(); } finally { sliding = false; } } });
-  for (const id of ["showPlan", "showStLabels", "roadLabels", "show94", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showBnd", "showAdmin", "showDistricts", "showHistQuarters", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
+  for (const id of ["showPlan", "showStLabels", "roadLabels", "showRel", "showSci", "showEdu", "showMus", "showBattleMap", "showBnd", "showAdmin", "showDistricts", "showHistQuarters", "showSettle", "showWater", "showDensity", "showTrMetro", "showTrTram", "showTrRail", "showTrRoad", "showTrCable", "showStreets", "showSwipe", "showHere", "showLost", "showGhost", "showResid", "showPublic", "showDef", "showOtherB", "showNoPhoto"]) $(id).addEventListener("change", update);
   $("op").addEventListener("input", (e) => {
     $("opv").textContent = e.target.value + "%";
     if ($("sbOp")) $("sbOp").value = e.target.value;
@@ -3214,10 +3623,10 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   const PRESETS = {
     hist: null,
-    arch: { showPlan: false, showResid: true, showPublic: true, showDef: true, showOtherB: true, showRel: true, showSci: true, showEdu: false, showMus: true, showMon: true, showPlq: true, showMod: true, showLost: false, showGhost: false, showBnd: false, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
-    lost: { showPlan: true, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: false, showPlq: false, showMod: false, showLost: true, showGhost: true, showBnd: true, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: false, showStLabels: false, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
-    trans: { showPlan: false, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: false, showPlq: false, showMod: false, showLost: false, showGhost: false, showBnd: false, showAdmin: true, showDistricts: true, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: true, showTrTram: true, showTrRail: true, showTrRoad: true, showTrCable: true },
-    people: { showPlan: false, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: true, showPlq: true, showMod: false, showLost: false, showGhost: false, showBnd: false, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, show94: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
+    arch: { showPlan: false, showResid: true, showPublic: true, showDef: true, showOtherB: true, showRel: true, showSci: true, showEdu: false, showMus: true, showMon: true, showPlq: true, showMod: true, showLost: false, showGhost: false, showBnd: false, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
+    lost: { showPlan: true, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: false, showPlq: false, showMod: false, showLost: true, showGhost: true, showBnd: true, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: false, showStLabels: false, showStreets: false, showPlaces: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
+    trans: { showPlan: false, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: false, showPlq: false, showMod: false, showLost: false, showGhost: false, showBnd: false, showAdmin: true, showDistricts: true, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, showBattles: false, showBattleMap: false, showTrMetro: true, showTrTram: true, showTrRail: true, showTrRoad: true, showTrCable: true },
+    people: { showPlan: false, showResid: false, showPublic: false, showDef: false, showOtherB: false, showRel: false, showSci: false, showEdu: false, showMus: false, showMon: true, showPlq: true, showMod: false, showLost: false, showGhost: false, showBnd: false, showAdmin: false, showDistricts: false, showSettle: false, showWater: true, showDensity: false, roadLabels: true, showStLabels: true, showStreets: false, showPlaces: false, showBattles: false, showBattleMap: false, showTrMetro: false, showTrTram: false, showTrRail: false, showTrRoad: false, showTrCable: false },
   };
   function syncPresets() {
     const atDef = filtersAtDefault();
@@ -3227,7 +3636,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       const p = PRESETS[b.dataset.preset];
       const active = p === null
         ? atDef && !swOn
-        : !swOn && (!p.showPlan || opVal > 0) && Object.entries(p).every(([id, val]) => { const e = $(id); return !e || e.checked === val; });
+        : !swOn && (!p.showPlan || opVal > 0) && !$("showHistQuarters")?.checked && !activeThemes().length && Object.entries(p).every(([id, val]) => { const e = $(id); return !e || e.checked === val; });
       b.setAttribute("aria-pressed", active ? "true" : "false");
     }
   }
@@ -3248,6 +3657,11 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       el.checked = val;
       el.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    for (const el of document.querySelectorAll('#filters input[type=checkbox][id="showHistQuarters"], #filters input[type=checkbox][id^="showThm"]')) {
+      if (!el.checked) continue;
+      el.checked = false;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     syncFilterUi();
   }
   const groupSyncs = [];
@@ -3256,8 +3670,8 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     for (const fn of groupSyncs) fn();
     syncPresets();
     if (typeof syncSimpleBar === "function") syncSimpleBar();
-    const rb = $("filtersReset");
-    if (rb) rb.disabled = filtersAtDefault();
+    const cbAll = $("filtersClear");
+    if (cbAll) cbAll.disabled = !Array.from(document.querySelectorAll("#filters input[type=checkbox][id]")).some((el) => el.checked);
     for (const sec of document.querySelectorAll("#filters details.fsec")) {
       const cnt = sec.querySelector(".cnt");
       if (!cnt) continue;
@@ -3310,12 +3724,20 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     sync();
     if (new URLSearchParams(location.search).has("e2e") && !new URLSearchParams(location.search).has("groups")) tg.click();       // the tests of the layers work with the boxes: the groups are open there (?groups=1 keeps them closed, as for a visitor)
   }
-  $("filtersReset").addEventListener("click", resetFilters);
+  function clearAllFilters() {
+    for (const el of document.querySelectorAll("#filters input[type=checkbox][id]")) {
+      if (!el.checked) continue;
+      el.checked = false;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    syncFilterUi();
+  }
+  $("filtersClear").addEventListener("click", clearAllFilters);
   for (const sec of document.querySelectorAll("#filters details.fsec")) {
     const id = sec.dataset.sec;
     if (id in secState) sec.open = !!secState[id];
     else if (window.innerWidth <= 900) sec.open = id === "f-base";
-    if (id === "f-adv" && new URLSearchParams(location.search).has("e2e") && !new URLSearchParams(location.search).has("groups")) sec.open = true;
+    if (id !== "f-base" && new URLSearchParams(location.search).has("e2e") && !new URLSearchParams(location.search).has("groups")) sec.open = true;
     sec.querySelector("summary").addEventListener("click", () => {
       const next = !sec.open;
       // on a phone one block is open at a time (the panel would be a long strip); the counters in the titles still tell what is on inside the closed ones. Only a click of the visitor does it: the tour opens blocks itself
@@ -4384,7 +4806,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     }
     map.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: placeFeats() } });
     const AREA_PAL = ["#e03131", "#1971c2", "#2f9e44", "#f08c00", "#7048e8", "#0c8599", "#c2255c", "#5c940d", "#d9480f", "#364fc7"];
-    map.addSource("places-area", { type: "geojson", data: { type: "FeatureCollection", features: places.items.filter((c) => c.g).map((c, idx) => ({ type: "Feature", geometry: c.g, properties: { id: c.id, kind: c.k, col: c.k === "area" ? PL_COLOR.area : AREA_PAL[idx % AREA_PAL.length] } })) } });
+    map.addSource("places-area", { type: "geojson", data: { type: "FeatureCollection", features: places.items.filter((c) => c.g).map((c, idx) => ({ type: "Feature", geometry: c.g, properties: { id: c.id, kind: c.k, from: c.from != null ? c.from : (PL_NATURAL.has(c.k) ? -99999 : MAX), col: c.k === "area" ? PL_COLOR.area : AREA_PAL[idx % AREA_PAL.length] } })) } });
     map.addLayer({ id: "places-area-fill", type: "fill", source: "places-area", layout: { visibility: "none" }, paint: { "fill-color": ["get", "col"], "fill-opacity": 0.10 } });
     map.addLayer({ id: "places-area-line", type: "line", source: "places-area", layout: { visibility: "none" }, paint: { "line-color": ["get", "col"], "line-width": 2, "line-opacity": 0.9 } });
     map.addLayer({ id: "places-pt", type: "symbol", source: "places", layout: { visibility: "none",
@@ -4418,7 +4840,8 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     const row = $("rowPlaceAreas");
     if (row) row.hidden = !$("showPlaces").checked;
     if (!map.getLayer("places-area-fill")) return;
-    const f = $("showPlaceAreas").checked ? null : ["==", ["get", "kind"], "area"];
+    const yf = ["<=", ["get", "from"], year];
+    const f = $("showPlaceAreas").checked ? yf : ["all", ["==", ["get", "kind"], "area"], yf];
     for (const id of ["places-area-fill", "places-area-line"]) map.setFilter(id, f);
   }
   function updatePlacesUi() {
@@ -4457,9 +4880,10 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     el.appendChild(h3);
     const add = (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = txt; el.appendChild(d); return d; };
     add(PU("kind_" + c.k), "k");
-    if (c.a) add(c.a[lang] || c.a.en);
+    const desc = c.a || c.d;
+    if (desc) add(desc[lang] || desc.en || desc.ru);
     const e = add("", "");
-    if (!c.a && !c.e) e.remove();                                   // a place that exists only for its folk name
+    if (!desc && !c.e) e.remove();                                   // a place that exists only for its folk name
     else if (c.e) { const kk = document.createElement("span"); kk.className = "k"; kk.textContent = PU("etym") + ": "; e.appendChild(kk); e.appendChild(document.createTextNode(c.e[lang] || c.e.en)); }
     else if (c.ne) e.remove();                                      // an entry for which the question of the etymology is not asked (the former hippodrome)
     else { e.className = "small"; e.textContent = PU("no_etym"); }
@@ -4469,11 +4893,11 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     if (c.ph) cardPhotos(el, { ph: c.ph, name: { [lang]: placeName(c) } });
     if (c.ap) add(PU("approx"), "small");                           // a district of several streets: the point is on one of them
     for (const [fld, key] of [["o", "old_name"], ["al", "alt_name"]]) if (c[fld]) { const x = add("", ""), kk = document.createElement("span"); kk.className = "k"; kk.textContent = PU(key) + ": "; x.appendChild(kk); x.appendChild(document.createTextNode([...new Set([c[fld][lang], c[fld].ka, c[fld].ru, c[fld].en].filter(Boolean))].join(" / "))); }
-    if (c.pk) add(PU("park_note"), "small");                        // a park or garden that only OpenStreetMap names: note about the source
+    if (c.pk && !desc) add(PU("park_note"), "small");                 // a park or garden that only OpenStreetMap names: note about the source
     const s = add("", "src");
     s.appendChild(document.createTextNode(PU("src") + ": "));
     const srcLabel = (u, l) => { const h = new URL(u).hostname; return /wikipedia\.org$/.test(h) ? "Wikipedia (" + (l || h.split(".")[0]) + ")" : h.replace(/^www\./, ""); };
-    const links = (c.a || c.pk) ? [[c.s.u, c.s.l]] : [];                      // the page of the description (a place that exists only for its folk name has none: the pages of its names are in the folk block)
+    const links = (desc || c.pk) && c.s && c.s.u ? [[c.s.u, c.s.l]] : []; // the page of the description (a place that exists only for its folk name has none: the pages of its names are in the folk block)
     if (c.s.eq && c.s.eq.u && c.s.eq.u !== c.s.u) links.push([c.s.eq.u, c.s.eq.l]);
     for (const x of (c.s.eq && c.s.eq.more) || []) if (!links.some((l) => l[0] === x.u)) links.push([x.u, x.l]);               // the origin of the name may come from another page than the description
     if (c.wp) links.push([c.wp, new URL(c.wp).hostname.split(".")[0]]);                  // the article that the OSM tag names (a link only)
@@ -4483,12 +4907,12 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     if (!links.length && !c.s.b) s.remove();
     actions(el, () => openInfo((body) => {
       infoLine(body, placeName(c) + ":");
-      if (c.a) infoLine(body, PU("quote") + " (" + c.s.l + "): “" + c.s.aq + "”", "small");
+      if (desc && c.s && c.s.aq) infoLine(body, PU("quote") + " (" + c.s.l + "): “" + c.s.aq + "”", "small");
       for (const x of c.f || []) for (const q of x.s) infoLine(body, PU("folk") + " «" + (x.n[lang] || x.n.ka || x.n.ru || x.n.en) + "» — " + PU("quote") + " (" + q.l + "): “" + q.q + "”", "small");
       if (c.s.eq) infoLine(body, PU("etym") + " — " + PU("quote") + " (" + c.s.eq.l + (c.s.eq.p ? ", " + PU("enc") + " " + c.s.eq.p : "") + "): “" + c.s.eq.q + "”", "small");
       for (const x of (c.s.eq && c.s.eq.more) || []) infoLine(body, PU("quote") + " (" + x.l + "): “" + x.q + "”", "small");      // the meaning of every part of a name has its own quote
       for (const x of (c.x && c.x.q) || []) infoLine(body, PU("quote") + " (" + x.l + "): “" + x.q + "”", "small");
-      for (const u of new Set([(c.a || c.pk) ? c.s.u : null, c.wp, ...(c.f || []).flatMap((x) => x.s.map((q) => q.u)), c.s.eq && c.s.eq.u, ...(((c.s.eq && c.s.eq.more) || []).map((x) => x.u))].filter(Boolean))) { const d = infoLine(body, "", "small"), l = document.createElement("a"); l.href = u; l.target = "_blank"; l.rel = "noopener"; l.textContent = decodeURI(u); d.appendChild(l); }
+      for (const u of new Set([(desc || c.pk) && c.s ? c.s.u : null, c.wp, ...(c.f || []).flatMap((x) => x.s.map((q) => q.u)), c.s.eq && c.s.eq.u, ...(((c.s.eq && c.s.eq.more) || []).map((x) => x.u))].filter(Boolean))) { const d = infoLine(body, "", "small"), l = document.createElement("a"); l.href = u; l.target = "_blank"; l.rel = "noopener"; l.textContent = decodeURI(u); d.appendChild(l); }
       infoLine(body, PU("attr"), "small");
       infoLine(body, "OpenStreetMap contributors (ODbL): geometry");
     }), { id: c.id, name: c.n.en, reg: "-", link: "pl:" + c.id });
@@ -4745,11 +5169,102 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     if (key === "plq" && c.ins) add(U("inscription") + ": " + ((c.inst && c.inst[lang]) || c.ins), "small");
     mpPhoto(el, c, d, U, mpName(key, c), add);
     const wl = [lang, "en", "ka", "ru"].find((l2) => c.w && c.w[l2]);
-    if (wl) { const x = add("", "src"), a = document.createElement("a"); a.href = c.w[wl]; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Wikipedia (" + wl + ")"; x.appendChild(a); }
+    if (wl) {
+      const x = add("", "src"), a = document.createElement("a");
+      if (!c.dw && c.d) x.appendChild(document.createTextNode(t().wikiExtraBooks || ""));
+      a.href = c.w[wl]; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Wikipedia (" + wl + ")";
+      x.appendChild(a);
+    }
     actions(el, () => openInfo((body) => { infoLine(body, mpName(key, c) + ":"); for (const q of c.dq || []) infoLine(body, U("quote") + " (" + q.l + "): “" + q.q + "”", "small"); infoLine(body, U("attr"), "small"); infoLine(body, "OpenStreetMap contributors (ODbL): geometry"); }), { id: (key === "mon" ? "MON:" : "PLQ:") + c.id, name: c.n.en || "", reg: "-", link: (key === "mon" ? "mn:" : "pq:") + c.id });
     showPopup("320px", lngLat, el);
   }
   for (const id of ["showMon", "showMonUndated", "showPlq", "showPlqUndated", "showMod"]) $(id).addEventListener("change", () => id === "showMod" ? update() : updateMP(id.startsWith("showMon") ? "mon" : "plq"));
+  const THM_META = {
+    noble: { id: "showThmNoble", col: "#8e44ad", key: "showThmNoble" },
+    church_state: { id: "showThmChurch", col: "#b8860b", key: "showThmChurch" },
+    catholic: { id: "showThmCatholic", col: "#1971c2", key: "showThmCatholic" },
+    german: { id: "showThmGerman", col: "#2b8a3e", key: "showThmGerman" },
+    italian: { id: "showThmItalian", col: "#12b886", key: "showThmItalian" },
+    medieval: { id: "showThmMedieval", col: "#c92a2a", key: "showThmMedieval" },
+    travelers: { id: "showThmTravelers", col: "#0c8599", key: "showThmTravelers" },
+    city_life: { id: "showThmCity", col: "#e67700", key: "showThmCity" },
+    archaeology: { id: "showThmArchaeology", col: "#795548", key: "showThmArchaeology" },
+    muslim: { id: "showThmMuslim", col: "#087f5b", key: "showThmMuslim" },
+    zoroastrian: { id: "showThmZoroastrian", col: "#e8590c", key: "showThmZoroastrian" },
+    pre_christian: { id: "showThmPreChristian", col: "#5f3dc4", key: "showThmPreChristian" },
+    armenian: { id: "showThmArmenian", col: "#c2255c", key: "showThmArmenian" },
+    russian: { id: "showThmRussian", col: "#364fc7", key: "showThmRussian" },
+    legends: { id: "showThmLegends", col: "#495057", key: "showThmLegends" },
+  };
+  let themesData = null, themesLoading = null;
+  function activeThemes() { return Object.entries(THM_META).filter(([, m]) => layerOn(m.id)).map(([k]) => k); }
+  function ensureThemes() {
+    if (themesData) return Promise.resolve(themesData);
+    if (themesLoading) return themesLoading;
+    themesLoading = getJSON("data/themes.json").then((d) => { themesData = d; addThemes(); updateThemes(); }).catch((e) => { console.error("themes", e && e.message); themesLoading = null; });
+    return themesLoading;
+  }
+  function addThemes() {
+    if (!themesData || !themesData.items.length || map.getSource("themes")) return;
+    if (!map.isStyleLoaded()) { map.once("idle", addThemes); return; }
+    for (const [k, m] of Object.entries(THM_META)) {
+      const ico = "thm-" + k;
+      if (!map.hasImage(ico)) map.addImage(ico, makeMapIcon("sq", m.col), { pixelRatio: 2 });
+    }
+    const feats = themesData.items.map((c) => ({ type: "Feature", geometry: { type: "Point", coordinates: [c.lon, c.lat] }, properties: { id: c.id, th: c.th, y: c.y != null ? c.y : -99999 } }));
+    map.addSource("themes", { type: "geojson", data: { type: "FeatureCollection", features: feats } });
+    map.addLayer({ id: "themes-pt", type: "symbol", source: "themes", layout: { visibility: "none", "icon-image": ["concat", "thm-", ["get", "th"]], "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.85, 17, 1.2], "icon-allow-overlap": true } });
+    onLayerClick("themes-pt", (e) => {
+      if (!claimClick(e)) return;
+      const f = e.features && e.features[0], c = f && themesData.items.find((x) => x.id === f.properties.id);
+      if (c) popupTheme(c, e.lngLat);
+    });
+    map.on("mouseenter", "themes-pt", () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", "themes-pt", () => { map.getCanvas().style.cursor = ""; });
+    updateThemes();
+  }
+  function updateThemes() {
+    const act = activeThemes();
+    if (act.length && !themesData) ensureThemes();
+    if (themesData && !map.getSource("themes")) addThemes();
+    if (!map.getLayer("themes-pt")) return;
+    map.setLayoutProperty("themes-pt", "visibility", act.length ? "visible" : "none");
+    if (act.length) {
+      map.moveLayer("themes-pt");
+      map.setFilter("themes-pt", ["all", ["in", ["get", "th"], ["literal", act]], ["<=", ["get", "y"], year]]);
+    }
+  }
+  function popupTheme(c, lngLat) {
+    reopenPopup = () => popupTheme(c, lngLat);
+    const el = document.createElement("div"); el.className = "pop";
+    const titleTxt = (c.t && (c.t[lang] || c.t.en || c.t.ru)) || t()[THM_META[c.th].key];
+    const h3 = document.createElement("h3"); h3.textContent = titleTxt + (c.y != null ? ` (${c.y})` : ""); el.appendChild(h3);
+    const thBadge = document.createElement("div"); thBadge.className = "k"; thBadge.textContent = t()[THM_META[c.th].key]; el.appendChild(thBadge);
+    const txt = c.d[lang] || c.d.en || c.d.ru || "";
+    for (const para of txt.split(/\n{2,}/)) { const p = document.createElement("div"); p.style.marginBottom = "6px"; p.textContent = para; el.appendChild(p); }
+    if (c.ap) { const ap = document.createElement("div"); ap.className = "small"; ap.textContent = t().thmApprox; el.appendChild(ap); }
+    const src = document.createElement("div"); src.className = "src";
+    const srcWord = lang === "ru" ? "Источник" : (lang === "ka" ? "წყარო" : "Source");
+    if (c.u) {
+      const a = document.createElement("a"); a.href = c.u; a.target = "_blank"; a.rel = "noopener";
+      const h = new URL(c.u).hostname.replace(/^www[.]/, "");
+      a.textContent = srcWord + ": " + h;
+      src.appendChild(a);
+    } else if (c.b) {
+      src.textContent = srcWord + ": " + c.b;
+    }
+    if (src.textContent || src.childNodes.length) el.appendChild(src);
+    actions(el, () => openInfo((body) => {
+      infoLine(body, h3.textContent + ":");
+      infoLine(body, c.d[lang] || c.d.en || c.d.ru);
+      if (c.q) infoLine(body, "“" + c.q + "”", "small");
+      if (c.b) infoLine(body, srcWord + ": " + c.b, "small");
+      if (c.u) infoLine(body, c.u, "small");
+    }), { name: h3.textContent, id: "thm:" + c.id });
+    showPopup("320px", lngLat, el);
+  }
+  for (const m of Object.values(THM_META)) if ($(m.id)) $(m.id).addEventListener("change", () => { updateThemes(); if (m.id === "showThmTravelers") updateC94(); });
+
   $("showPlaces").addEventListener("change", updatePlaces);
   $("showPlaceAreas").addEventListener("change", applyPlaceAreas);
   $("showSci").addEventListener("change", updateScience);
@@ -5000,7 +5515,16 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       ul.appendChild(li);
       return;
     }
-    if (!searchRows.length) { const li = document.createElement("li"); li.className = "sn"; li.textContent = L.searchNone; ul.appendChild(li); return; }
+    if (!searchRows.length && (!crosslinks || !q || q.length < 2)) { const li = document.createElement("li"); li.className = "sn"; li.textContent = L.searchNone; ul.appendChild(li); return; }
+    if (!crosslinks && q && q.length >= 2) loadCrosslinks().then((cl) => { if (cl && !$("search").hidden) renderSearch(); });
+    if (crosslinks && q && q.length >= 2) {
+      const ql = q.toLowerCase();
+      const archHits = (crosslinks.architects || []).filter((ar) => [ar.n.ru, ar.n.en, ar.n.ka].some((nm) => nm && nm.toLowerCase().includes(ql))).slice(0, 3);
+      for (const ar of archHits) {
+        searchRows = [{ kind: "cmd", icon: "\uD83C\uDFDB", label: (L.archLabel || "Architect") + ": " + (ar.n[lang] || ar.n.en) + " (" + ar.works.length + ")", run: () => openArchitectModal(ar) }, ...searchRows];
+      }
+      if (!searchRows.length) { const li = document.createElement("li"); li.className = "sn"; li.textContent = L.searchNone; ul.appendChild(li); return; }
+    }
     searchRows.forEach((r, i) => {
       const li = document.createElement("li"), a = document.createElement("div"), b = document.createElement("div");
       b.className = "st";

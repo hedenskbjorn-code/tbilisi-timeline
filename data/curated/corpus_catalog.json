@@ -1,0 +1,135 @@
+{
+  "_note": "Deterministic book URL/biblio_id catalog derived from tools/build_bibliography.py",
+  "docs": {
+    "gt:data/raw/books_text/en/lang_1955_georgian_numismatics.txt": {
+      "biblio_id": "lang1955",
+      "url": "https://archive.org/details/lang-1955-georgian-numismatics",
+      "source_key": "lang1955"
+    },
+    "gt:data/raw/books_text/en/lang_giorgi_the_brilliant_1314_1346.txt": {
+      "biblio_id": "lang_giorgi",
+      "url": "https://archive.org/details/GeorgiaInTheReignOfGiorgiTheBrilliant1314-1346",
+      "source_key": "lang_giorgi"
+    },
+    "gt:data/raw/books_text/en/wardrop_1888_kingdom_of_georgia.txt": {
+      "biblio_id": "wardrop",
+      "url": "https://www.gutenberg.org/ebooks/48403",
+      "source_key": "wardrop"
+    },
+    "gt:data/raw/books_text/fa/iran_ve_gorjestan_tarih.txt": {
+      "biblio_id": "irgor",
+      "url": "https://archive.org/details/abu-abdurahman-kurdi-f_barid_20180203_1115",
+      "source_key": "irgor"
+    },
+    "gt:data/raw/books_text/fr/baye_1900_tiflis_souvenirs.txt": {
+      "biblio_id": "baye",
+      "url": "https://archive.org/details/BSG_8MSUP605",
+      "source_key": "baye"
+    },
+    "gt:data/raw/books_text/fr/brosset_1849_histoire_de_la_georgie.txt": {
+      "biblio_id": "brosset",
+      "url": "https://archive.org/details/bub_gb_TmtpAAAAMAAJ",
+      "source_key": "brosset"
+    },
+    "gt:data/raw/books_text/fr/brosset_1850_rapports_archeologiques.txt": {
+      "biblio_id": "brosset",
+      "url": "https://archive.org/details/bub_gb_TmtpAAAAMAAJ",
+      "source_key": "brosset"
+    },
+    "gt:data/raw/books_text/he/Hebrewbooks_org_46832.txt": {
+      "biblio_id": "tcherny",
+      "url": "https://www.hebrewbooks.org/46832",
+      "source_key": "tcherny"
+    },
+    "gt:data/raw/books_text/it/ferri_1704_istoria_missioni_teatini.txt": {
+      "biblio_id": "ferri",
+      "url": "https://archive.org/details/bub_gb_wAjrlgBz4hIC",
+      "source_key": "ferri"
+    },
+    "gt:data/raw/books_text/it/lamberti_1654_relatione_colchide_mengrella.txt": {
+      "biblio_id": "lamberti",
+      "url": "https://archive.org/details/bub_gb_tYxmx3czaloC",
+      "source_key": "lamberti"
+    },
+    "gt:data/raw/books_text/it/woytinsky_1920_la_georgia.txt": {
+      "biblio_id": "woytinsky",
+      "url": "https://archive.org/details/lageorgiaunaver00schrgoog",
+      "source_key": "woytinsky"
+    },
+    "gt:data/raw/books_text/ru/dubrovin_1886_t2.txt": {
+      "biblio_id": "dubrovin",
+      "url": "https://archive.org/details/dubrovinnfistorijavojnyivladychestvaru0",
+      "source_key": "dubrovin"
+    },
+    "gt:data/raw/books_text/ru/dubrovin_1886_t3.txt": {
+      "biblio_id": "dubrovin",
+      "url": "https://archive.org/details/dubrovinnfistorijavojnyivladychestvaru0",
+      "source_key": "dubrovin"
+    },
+    "gt:data/raw/books_text/ru/dubrovin_1886_t4.txt": {
+      "biblio_id": "dubrovin",
+      "url": "https://archive.org/details/dubrovinnfistorijavojnyivladychestvaru0",
+      "source_key": "dubrovin"
+    },
+    "gt:data/raw/books_text/ru/dvoryanskie_rody_t4_georgia_1998.txt": {
+      "biblio_id": "rody",
+      "url": "https://archive.org/details/4-1998_202212",
+      "source_key": "rody"
+    },
+    "gt:data/raw/books_text/ru/ioseliani_1866_opisanie_drevnostei_tiflisa.txt": {
+      "biblio_id": "ioseliani",
+      "url": "https://archive.org/details/sat_and_21_yahoo",
+      "source_key": "ioseliani"
+    },
+    "gt:data/raw/books_text/ru/kartlis_tskhovreba_ru.txt": {
+      "biblio_id": "kartlis",
+      "url": "https://archive.org/details/KartlisCxovreba",
+      "source_key": "kartlis"
+    },
+    "gt:data/raw/books_text/ru/kavkazskii_kalendar_1856.txt": {
+      "biblio_id": "calendar",
+      "url": "https://archive.org/details/kavkazskijkalendarna1856god51",
+      "source_key": "calendar"
+    },
+    "gt:data/raw/books_text/ru/kavkazskii_kalendar_1886.txt": {
+      "biblio_id": "calendar",
+      "url": "https://archive.org/details/kavkazskijkalendarna1856god51",
+      "source_key": "calendar"
+    },
+    "gt:data/raw/books_text/ru/putevoditel_kavkazskii_voenno_istoricheskii_muzei.txt": {
+      "biblio_id": "museum",
+      "url": null,
+      "source_key": "museum"
+    },
+    "gt:data/raw/books_text/ru/togoshvili_2014_t1_2.txt": {
+      "biblio_id": "togoshvili",
+      "url": "https://archive.org/details/izbrannye_trudy_po_kavkazovedeniiu_tom_1_2",
+      "source_key": "togoshvili"
+    },
+    "gt:data/raw/books_text/ru/ves_kavkaz_1908.txt": {
+      "biblio_id": "allcaucasus",
+      "url": null,
+      "source_key": "allcaucasus"
+    },
+    "gt:data/raw/books_text/ru/zeidlits_1871_sbornik_svedenii_o_kavkaze.txt": {
+      "biblio_id": "zeidlits",
+      "url": "https://archive.org/details/sborniksviedien00komigoog",
+      "source_key": "zeidlits"
+    },
+    "gt:data/raw/books_text/tr/evliya_celebi_1896_seyahatname_c2.txt": {
+      "biblio_id": "evliya",
+      "url": "https://archive.org/details/evliyaelebisey02evliuoft",
+      "source_key": "evliya"
+    },
+    "gt:data/raw/books_text/yi/abramovitch_1925_teror_in_rusland_un_gruzye.txt": {
+      "biblio_id": "abramovitch",
+      "url": "https://archive.org/details/nybc202101",
+      "source_key": "abramovitch"
+    },
+    "gt:data/raw/books_text/yi/pomerantz_1943_kavkaz.txt": {
+      "biblio_id": "pomerantz",
+      "url": "https://archive.org/details/nybc209214",
+      "source_key": "pomerantz"
+    }
+  }
+}

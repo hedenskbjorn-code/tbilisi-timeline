@@ -22,6 +22,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GEORGIA_ROOT = os.path.abspath(os.path.join(ROOT, "..", "georgia-timeline"))
 DB = os.path.join(ROOT, "data", "db", "corpus.sqlite")
+CATALOG_PATH = os.path.join(ROOT, "data", "curated", "corpus_catalog.json")
 DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")
 SKIP_PARTS = ("node_modules", "__pycache__", ".git" + os.sep, os.sep + "snapshots" + os.sep)
 SKIP_NAME = re.compile(r"firefly|finance|vypisk|выписк|statement", re.I)  # owner rule: no financial data
@@ -39,17 +40,41 @@ CREATE INDEX IF NOT EXISTS idx_page_doc ON page(doc_id, page);
 CREATE TABLE IF NOT EXISTS lead (                                   -- local-model leads: NOT verified
   id INTEGER PRIMARY KEY, page_id INTEGER REFERENCES page(id) ON DELETE CASCADE, run TEXT, kind TEXT,
   src TEXT, src_offset INTEGER, src_page TEXT, quote TEXT);
+CREATE TABLE IF NOT EXISTS page_year (
+  page_id INTEGER NOT NULL REFERENCES page(id) ON DELETE CASCADE,
+  year INTEGER NOT NULL,
+  PRIMARY KEY (page_id, year)
+);
+CREATE INDEX IF NOT EXISTS idx_page_year ON page_year(year, page_id);
 CREATE VIRTUAL TABLE IF NOT EXISTS page_fts USING fts5(text_norm, content='', contentless_delete=1, tokenize='trigram');
 """
 
-CYR = str.maketrans({"ѣ": "е", "Ѣ": "Е", "і": "и", "І": "И", "ѳ": "ф", "Ѳ": "Ф"})
+CYR = str.maketrans({
+    "ѣ": "е", "Ѣ": "Е", "і": "и", "І": "И", "ѳ": "ф", "Ѳ": "Ф",
+    "ё": "е", "Ё": "Е",
+    "ჱ": "ე", "ჲ": "ი", "ჳ": "უ", "ჴ": "ხ", "ჵ": "ო",
+})
+RE_YEAR_IDX = re.compile(r"(?<!\d)(?:[3-9]\d{2}|1\d{3}|20[0-2]\d)(?!\d)")
+CATALOG = {}
+
+
+def load_catalog():
+    global CATALOG
+    if os.path.exists(CATALOG_PATH):
+        try:
+            CATALOG = json.load(open(CATALOG_PATH, encoding="utf-8")).get("docs", {})
+        except Exception:
+            CATALOG = {}
+    else:
+        CATALOG = {}
 
 
 def norm(t):
     t = unicodedata.normalize("NFC", t)
-    t = re.sub(r"(\w)-[ \t]*\n[ \t]*(\w)", r"\1\2", t)            # hyphenated line breaks
+    t = re.sub(r"(\w)[\-\u2010-\u2014\u00AD][ \t]*\n[ \t]*(\w)", r"\1\2", t)   # hyphen/dash line breaks
+    t = re.sub(r"(?<!\d)(\w)[–—][ \t]+(\w)", r"\1\2", t)                      # mid-line OCR dash splits (not year ranges)
     t = t.translate(CYR)
-    t = re.sub(r"(?<=[а-яёА-ЯЁ])[ъЪ]\b", "", t)                      # pre-1917 final hard sign
+    t = re.sub(r"(?<=[а-яёА-ЯЁ])[ъЪ]\b", "", t)                               # pre-1917 final hard sign
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -97,10 +122,17 @@ def put(db, name, kind, path, pages, title=None, url=None, prefix=None, leads=No
     cur = db.execute("insert into doc(name,kind,path,lang,title,url,source_key_prefix,sha256,n_pages,built_at) values(?,?,?,?,?,?,?,?,?,datetime('now'))",
                      (name, kind, path, lang_of(pages[0][1] + pages[-1][1]), title, url, prefix, sha, len(pages)))
     did = cur.lastrowid
+    normed = [norm(t) for _, t in pages]
+    is_prim = kind in ("book", "press", "web")
     for k, (n, t) in enumerate(pages):
-        tn = norm(t); raw = t.strip()
+        tn = normed[k]; raw = t.strip()
         pid = db.execute("insert into page(doc_id,page,text_raw,text_norm) values(?,?,?,?)", (did, n, raw, None if tn == raw else tn)).lastrowid
-        db.execute("insert into page_fts(rowid,text_norm) values(?,?)", (pid, tn))
+        fts_text = tn + (" " + normed[k + 1][:300] if k + 1 < len(normed) else "")
+        db.execute("insert into page_fts(rowid,text_norm) values(?,?)", (pid, fts_text))
+        if is_prim:
+            yrs = {(int(y),) for y in RE_YEAR_IDX.findall(tn)}
+            if yrs:
+                db.executemany("insert or ignore into page_year(page_id,year) values(?,?)", [(pid, y[0]) for y in yrs])
         if leads: db.execute("insert into lead(page_id,run,kind,src,src_offset,src_page,quote) values(?,?,?,?,?,?,?)", (pid, *leads[k]))
     return "replaced" if row else "new"
 
@@ -135,18 +167,26 @@ def do_ocr(db, stats):
             text = read(p); parts = re.split(r"^=====PAGE (\d+)=====\s*$", text, flags=re.M)
             if len(parts) > 1: pages = [(int(parts[i]), parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
             else: pages = [(1, text)]
-            r = put(db, "ocr:" + n[:-4], kind_of_ocr(n), os.path.relpath(p, ROOT), pages, title=n[:-4], prefix=n[:-4]); stats[r] = stats.get(r, 0) + 1
+            dname = "ocr:" + n[:-4]
+            cat = CATALOG.get(dname, {})
+            r = put(db, dname, kind_of_ocr(n), os.path.relpath(p, ROOT), pages, title=n[:-4], url=cat.get("url"), prefix=cat.get("source_key") or n[:-4]); stats[r] = stats.get(r, 0) + 1
         elif os.path.isdir(p) and n not in merged:
             pf = sorted(glob.glob(os.path.join(p, "p*.txt")))
             pages = []
             for f in pf:
                 m = re.search(r"p(\d+)\.txt$", f)
                 if m: pages.append((int(m.group(1)), read(f)))
-            if pages: r = put(db, "ocr:" + n, kind_of_ocr(n), os.path.relpath(p, ROOT), pages, title=n, prefix=n); stats[r] = stats.get(r, 0) + 1
+            if pages:
+                dname = "ocr:" + n
+                cat = CATALOG.get(dname, {})
+                r = put(db, dname, kind_of_ocr(n), os.path.relpath(p, ROOT), pages, title=n, url=cat.get("url"), prefix=cat.get("source_key") or n); stats[r] = stats.get(r, 0) + 1
 
 
 def strip_html(t):
-    t = re.sub(r"(?is)<(script|style).*?</\1>", " ", t); t = re.sub(r"(?s)<[^>]+>", " ", t); return html.unescape(t)
+    t = re.sub(r"(?is)<!--.*?-->", " ", t)
+    t = re.sub(r"(?is)<(script|style|noscript|svg).*?</\1>", " ", t)
+    t = re.sub(r"(?s)<[^>]+>", " ", t)
+    return html.unescape(t)
 
 
 def do_web(db, stats):
@@ -233,7 +273,9 @@ def do_gt(db, stats):
             pages = list(enumerate(chunks(t), 1))
         rel = os.path.relpath(p, GEORGIA_ROOT).replace(os.sep, "/")
         stem = os.path.splitext(os.path.basename(p))[0]
-        r = put(db, "gt:" + rel, "book", p, pages, title=os.path.basename(p), prefix=stem)
+        dname = "gt:" + rel
+        cat = CATALOG.get(dname, {})
+        r = put(db, dname, "book", p, pages, title=os.path.basename(p), url=cat.get("url"), prefix=cat.get("source_key") or stem)
         stats[r] = stats.get(r, 0) + 1
 
 
@@ -256,6 +298,7 @@ def main():
         print("--rebuild: deleting", DB); os.remove(DB)
     db = sqlite3.connect(DB); db.execute("pragma foreign_keys=on"); db.execute("pragma journal_mode=wal")
     db.executescript(SCHEMA)
+    load_catalog()
     SEEN_DOCS.clear()
     t0 = time.time()
     for name, fn in (("ocr", do_ocr), ("web", do_web), ("reports", do_reports), ("leads", do_leads), ("gt", do_gt)):

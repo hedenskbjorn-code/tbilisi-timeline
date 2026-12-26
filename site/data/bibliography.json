@@ -1,10 +1,14 @@
 {
  "updated": "2026-11-20",
- "events": 384,
+ "events": 482,
  "books": [
   {
    "id": "istoria2012",
-   "ref": "«საქართველოს ისტორია» (ოთხტომეული) / Асатиани Н., Отхмезури Г., Самсонадзе М., Джамбурия Г. История Грузии. Т. II–IV. 2012.",
+   "ref": {
+    "ru": "Асатиани Н., Отхмезури Г., Самсонадзе М., Джамбурия Г. История Грузии (четырёхтомник). Т. II–IV. 2012.",
+    "en": "Asatiani N., Otkhmezuri G., Samsonadze M., Jamburia G. History of Georgia (4 vols.). Vol. II–IV. 2012.",
+    "ka": "ასათიანი ნ., ოთხმეზური გ., სამსონაძე მ., ჯამბურია გ. „საქართველოს ისტორია“ (ოთხტომეული). ტ. II–IV. 2012."
+   },
    "links": [
     {
      "t": "ka.wikisource",
@@ -15,7 +19,11 @@
   },
   {
    "id": "kartlis",
-   "ref": "«Картлис Цховреба». Русский перевод. Тбилиси, 2008.",
+   "ref": {
+    "ru": "«Картлис Цховреба». Русский перевод. Тбилиси, 2008.",
+    "en": "“Kartlis Tskhovreba”. Russian translation. Tbilisi, 2008.",
+    "ka": "„ქართლის ცხოვრება“. რუსული თარგმანი. თბილისი, 2008."
+   },
    "links": [
     {
      "t": "scan",
@@ -26,13 +34,21 @@
   },
   {
    "id": "kacharava1973",
-   "ref": "Ю. Качарава, А. Киквидзе, П. Ратиани, А. Сургуладзе. История Грузии (учебное пособие). Тбилиси: Ганатлеба, 1973.",
+   "ref": {
+    "ru": "Качарава Ю., Киквидзе А., Ратиани П., Сургуладзе А. История Грузии (учебное пособие). Тбилиси: Ганатлеба, 1973.",
+    "en": "Kacharava Yu., Kikvidze A., Ratiani P., Surguladze A. Istoriya Gruzii [History of Georgia] (study guide). Tbilisi: Ganatleba, 1973.",
+    "ka": "ი. კაჭარავა, ა. კიკვიძე, პ. რატიანი, ა. სურგულაძე. საქართველოს ისტორია (სასწავლო სახელმძღვანელო). თბილისი: განათლება, 1973."
+   },
    "links": [],
    "events": 18
   },
   {
    "id": "ioseliani",
-   "ref": "П. Иосселиани. Описание древностей города Тифлиса. 1866.",
+   "ref": {
+    "ru": "Иосселиани, П. Описание древностей города Тифлиса. 1866.",
+    "en": "Iosseliani, P. Opisanie drevnostey goroda Tiflis [Description of the Antiquities of the City of Tiflis]. 1866.",
+    "ka": "იოსელიანი პ. ტფილისის სიძველეთა აღწერა. 1866."
+   },
    "links": [
     {
      "t": "scan",
@@ -43,13 +59,21 @@
   },
   {
    "id": "mus2012",
-   "ref": "დ. მუსხელიშვილი, მ. სამსონაძე, ა. დაუშვილი. საქართველოს ისტორია უძველესი დროიდან 2009 წლამდე. თბილისი, 2012.",
+   "ref": {
+    "ru": "Д. Мусхелишвили, М. Самсонадзе, А. Даушвили. История Грузии с древнейших времен до 2009 года. Тбилиси, 2012.",
+    "en": "D. Muskhelishvili, M. Samsonadze, A. Daushvili. History of Georgia from Ancient Times to 2009. Tbilisi, 2012.",
+    "ka": "დ. მუსხელიშვილი, მ. სამსონაძე, ა. დაუშვილი. საქართველოს ისტორია უძველესი დროიდან 2009 წლამდე. თბილისი, 2012."
+   },
    "links": [],
    "events": 14
   },
   {
    "id": "calendar",
-   "ref": "Кавказский календарь на 1856 год; Кавказский календарь на 1886 год.",
+   "ref": {
+    "ru": "Кавказский календарь на 1856 год; Кавказский календарь на 1886 год.",
+    "en": "Kavkazskiy kalendar na 1856 god [Caucasian Calendar for 1856]; Kavkazskiy kalendar na 1886 god [Caucasian Calendar for 1886].",
+    "ka": "კავკასიის კალენდარი 1856 წლისთვის; კავკასიის კალენდარი 1886 წლისთვის."
+   },
    "links": [
     {
      "t": "1856",
@@ -64,13 +88,21 @@
   },
   {
    "id": "floods",
-   "ref": "А. Амиранашвили, Ц. Басилашвили, Э. Элизбарашвили, О. Варазанашвили. Катастрофические паводки в окрестностях Тбилиси. Труды Института гидрометеорологии.",
+   "ref": {
+    "ru": "А. Амиранашвили, Ц. Басилашвили, Э. Элизбарашвили, О. Варазанашвили. Катастрофические паводки в окрестностях Тбилиси. Труды Института гидрометеорологии.",
+    "en": "A. Amiranashvili, Ts. Basilashvili, E. Elizbarashvili, O. Varazanashvili. Katastroficheskie pavodki v okrestnostyakh Tbilisi [Catastrophic floods in the vicinity of Tbilisi]. Trudy Instituta gidrometeorologii [Proceedings of the Institute of Hydrometeorology].",
+    "ka": "ა. ამირანაშვილი, ც. ბასილაშვილი, ე. ელისბარაშვილი, ო. ვარაზანაშვილი. კატასტროფული წყალდიდობები თბილისის შემოგარენში. ჰიდრომეტეოროლოგიის ინსტიტუტის შრომები."
+   },
    "links": [],
    "events": 11
   },
   {
    "id": "dubrovin",
-   "ref": "Н. Ф. Дубровин. История войны и владычества русских на Кавказе. Т. II–IV. 1886.",
+   "ref": {
+    "ru": "Н. Ф. Дубровин. История войны и владычества русских на Кавказе. Т. II–IV. 1886.",
+    "en": "N. F. Dubrovin. Istoriya voyny i vladychestva russkikh na Kavkaze [History of the War and Dominion of the Russians in the Caucasus]. Vol. II–IV. 1886.",
+    "ka": "ნ. ფ. დუბროვინი. ისტორია ომისა და რუსთა ბატონობისა კავკასიაში [Istoriya voyny i vladychestva russkikh na Kavkaze]. ტ. II–IV. 1886."
+   },
    "links": [
     {
      "t": "т. II",
@@ -89,13 +121,21 @@
   },
   {
    "id": "allcaucasus",
-   "ref": "Весь Кавказъ. Сборник (Тифлис), Административный отдел; год 1903 взят из прежних ссылок проекта, на прочитанных страницах он не указан.",
+   "ref": {
+    "ru": "Весь Кавказъ. Сборник (Тифлис), Административный отдел; год 1903 взят из прежних ссылок проекта, на прочитанных страницах он не указан.",
+    "en": "Ves' Kavkaz. Sbornik (Tiflis), Administrative Department; the year 1903 was taken from previous project references and is not indicated on the pages read.",
+    "ka": "„მთელი კავკასია“ (Ves Kavkaz). კრებული (ტიფლისი), ადმინისტრაციული განყოფილება; 1903 წელი აღებულია პროექტის წინა ბმულებიდან, წაკითხულ გვერდებზე მითითებული არ არის."
+   },
    "links": [],
    "events": 8
   },
   {
    "id": "irgor",
-   "ref": "Сборник статей на фарси «Взаимное историческое и культурное влияние Ирана и Грузии» (تأثیر متقابل تاریخی و فرهنگی ایران و گرجستان).",
+   "ref": {
+    "ru": "Сборник статей на фарси «Взаимное историческое и культурное влияние Ирана и Грузии» (تأثیر متقابل تاریخی و فرهنگی ایران و گرجستان).",
+    "en": "Collection of articles in Persian, \"Mutual Historical and Cultural Influence of Iran and Georgia\" (تأثیر متقابل تاریخی و فرهنگی ایران و گرجستان).",
+    "ka": "სპარსულენოვანი სტატიების კრებული „ირანისა და საქართველოს ურთიერთისტორიული და კულტურული გავლენა“ (تأثیر متقابل تاریخی و فرهنگی ایران و گرجستان)."
+   },
    "links": [
     {
      "t": "scan",
@@ -106,7 +146,11 @@
   },
   {
    "id": "lang_giorgi",
-   "ref": "D. M. Lang. Georgia in the Reign of Giorgi the Brilliant (1314–1346). Bulletin of the School of Oriental and African Studies, 1955.",
+   "ref": {
+    "ru": "Д. М. Лэнг. Грузия в правление Георгия Блистательного (1314–1346). Bulletin of the School of Oriental and African Studies, 1955.",
+    "en": "D. M. Lang. Georgia in the Reign of Giorgi the Brilliant (1314–1346). Bulletin of the School of Oriental and African Studies, 1955.",
+    "ka": "დ. მ. ლენგი. საქართველო გიორგი ბრწყინვალის მეფობაში (1314–1346). Bulletin of the School of Oriental and African Studies, 1955."
+   },
    "links": [
     {
      "t": "scan",
@@ -117,7 +161,11 @@
   },
   {
    "id": "lang1955",
-   "ref": "D. M. Lang. Studies in the Numismatic History of Georgia in Transcaucasia. American Numismatic Society, 1955.",
+   "ref": {
+    "ru": "Д. М. Лэнг. Studies in the Numismatic History of Georgia in Transcaucasia. American Numismatic Society, 1955.",
+    "en": "D. M. Lang. Studies in the Numismatic History of Georgia in Transcaucasia. American Numismatic Society, 1955.",
+    "ka": "დ. მ. ლენგი. Studies in the Numismatic History of Georgia in Transcaucasia. American Numismatic Society, 1955."
+   },
    "links": [
     {
      "t": "scan",
@@ -128,7 +176,11 @@
   },
   {
    "id": "potto",
-   "ref": "В. А. Потто. Кавказская война. Т. 1–2.",
+   "ref": {
+    "ru": "В. А. Потто. Кавказская война. Т. 1–2.",
+    "en": "V. A. Potto. Kavkazskaya voyna [The Caucasian War]. Vol. 1–2.",
+    "ka": "ვ. ა. პოტო. კავკასიის ომი [Kavkazskaya voyna]. ტ. 1–2."
+   },
    "links": [
     {
      "t": "т. 1 (переизд. 1994)",
@@ -143,13 +195,21 @@
   },
   {
    "id": "earthquakes",
-   "ref": "О. Варазанашвили, Н. Церетели, Э. Церетели. Historical Earthquakes in Georgia (up to 1900). Тбилиси, 2011.",
+   "ref": {
+    "ru": "Варазанашвили О., Церетели Н., Церетели Э. Исторические землетрясения в Грузии (до 1900 г.). Тбилиси, 2011.",
+    "en": "Varazanashvili O., Tsereteli N., Tsereteli E. Historical Earthquakes in Georgia (up to 1900). Tbilisi, 2011.",
+    "ka": "ვარაზანაშვილი ო., წერეთელი ნ., წერეთელი ე. საქართველოს ისტორიული მიწისძვრები (1900 წლამდე). თბილისი, 2011."
+   },
    "links": [],
    "events": 6
   },
   {
    "id": "woytinsky",
-   "ref": "V. Woytinsky. La Georgia (una vera democrazia). 1920.",
+   "ref": {
+    "ru": "В. Войтинский. La Georgia (una vera democrazia). 1920.",
+    "en": "V. Woytinsky. La Georgia (una vera democrazia). 1920.",
+    "ka": "ვ. ვოიტინსკი. La Georgia (una vera democrazia). 1920."
+   },
    "links": [
     {
      "t": "scan",
@@ -159,25 +219,37 @@
    "events": 5
   },
   {
-   "id": "bakradze",
-   "ref": "Д. Бакрадзе, Н. Берзенов. Тифлисъ въ историческомъ и этнографическомъ отношенiяхъ. Тифлис, 1870.",
-   "links": [],
-   "events": 5
-  },
-  {
    "id": "dumas",
-   "ref": "А. Дюма. Кавказ (Le Caucase), 1859.",
+   "ref": {
+    "ru": "А. Дюма. Кавказ (Le Caucase), 1859.",
+    "en": "A. Dumas. Le Caucase (The Caucasus), 1859.",
+    "ka": "ა. დიუმა. Le Caucase (კავკასია), 1859."
+   },
    "links": [
     {
      "t": "Le Caucase (оригинал)",
      "u": "https://archive.org/details/lecaucasejournal00duma"
     }
    ],
-   "events": 3
+   "events": 5
+  },
+  {
+   "id": "bakradze",
+   "ref": {
+    "ru": "Д. Бакрадзе, Н. Берзенов. Тифлисъ въ историческомъ и этнографическомъ отношенiяхъ. Тифлис, 1870.",
+    "en": "D. Bakradze, N. Berzenov. Tiflis v istoricheskom i etnograficheskom otnosheniyakh [Tiflis in historical and ethnographic relations]. Tiflis, 1870.",
+    "ka": "დ. ბაქრაძე, ნ. ბერზენოვი. ტიფლისი ისტორიული და ეთნოგრაფიული თვალსაზრისით [Tiflis v istoricheskom i etnograficheskom otnosheniyakh]. თიფლისი, 1870."
+   },
+   "links": [],
+   "events": 5
   },
   {
    "id": "togoshvili",
-   "ref": "Тогошвили. Избранные труды по кавказоведению. Т. 1–2. 2014.",
+   "ref": {
+    "ru": "Тогошвили. Избранные труды по кавказоведению. Т. 1–2. 2014.",
+    "en": "Togoshvili. Izbrannye trudy po kavkazovedeniyu [Selected Works on Caucasian Studies]. Vol. 1–2. 2014.",
+    "ka": "თოგოშვილი. შერჩეული ნაშრომები კავკასიისმეტყველების შესახებ [Izbrannye trudy po kavkazovedeniyu]. ტ. 1–2. 2014."
+   },
    "links": [
     {
      "t": "scan",
@@ -188,13 +260,21 @@
   },
   {
    "id": "ben1999",
-   "ref": "ა. ბენდიანიშვილი. საქართველოს ისტორია 1801–1921. თბილისი, 1999.",
+   "ref": {
+    "ru": "Бендианишвили А. История Грузии 1801–1921. Тбилиси, 1999.",
+    "en": "Bendianishvili A. Sakartvelos istoria 1801–1921 [History of Georgia 1801–1921]. Tbilisi, 1999.",
+    "ka": "ა. ბენდიანიშვილი. საქართველოს ისტორია 1801–1921. თბილისი, 1999."
+   },
    "links": [],
    "events": 3
   },
   {
    "id": "vakhushti",
-   "ref": "ვახუშტი ბატონიშვილი. აღწერა აწინდელისა ქართლისა (აღწერა ტფილისისა) / Вахушти Багратиони. Описание города Тбилиси.",
+   "ref": {
+    "ru": "Вахушти Батонишвили (Багратиони). Описание нынешней Картли (Описание города Тбилиси).",
+    "en": "Vakhushti Batonishvili (Bagrationi). Aghtsera atsindelisa Kartlisa (Description of Present-day Kartli / Description of Tbilisi).",
+    "ka": "ვახუშტი ბატონიშვილი. აღწერა აწინდელისა ქართლისა (აღწერა ტფილისისა)."
+   },
    "links": [
     {
      "t": "ka.wikisource",
@@ -205,19 +285,31 @@
   },
   {
    "id": "school9",
-   "ref": "საქართველოს ისტორია, IX კლასი (სასკოლო სახელმძღვანელო). თბილისი: ილიაუნის გამომცემლობა.",
+   "ref": {
+    "ru": "История Грузии, IX класс (школьный учебник). Тбилиси: Издательство имени Илии.",
+    "en": "History of Georgia, 9th Grade (School Textbook). Tbilisi: Ilia State University Press.",
+    "ka": "საქართველოს ისტორია, IX კლასი (სასკოლო სახელმძღვანელო). თბილისი: ილიაუნის გამომცემლობა."
+   },
    "links": [],
    "events": 3
   },
   {
    "id": "history2006",
-   "ref": "საქართველოს ისტორია, ტ. I. თბილისი: თსუ გამომცემლობა, 2006 (History of Georgia, vol. 1).",
+   "ref": {
+    "ru": "История Грузии, т. I. Тбилиси: Издательство ТГУ, 2006 (საქართველოს ისტორია, ტ. I).",
+    "en": "History of Georgia, vol. 1. Tbilisi: TSU Publishing House, 2006 (საქართველოს ისტორია, ტ. I).",
+    "ka": "საქართველოს ისტორია, ტ. I. თბილისი: თსუ გამომცემლობა, 2006."
+   },
    "links": [],
    "events": 3
   },
   {
    "id": "brosset",
-   "ref": "M.-F. Brosset. Histoire de la Géorgie (1849); Rapports sur un voyage archéologique dans la Géorgie et dans l'Arménie (1850); М.-Ф. Броссе. История Грузии, грузинский перевод, т. II, 1900.",
+   "ref": {
+    "ru": "Броссе М.-Ф. Histoire de la Géorgie (1849); Rapports sur un voyage archéologique dans la Géorgie et dans l'Arménie (1850); М.-Ф. Броссе. История Грузии, грузинский перевод, т. II, 1900.",
+    "en": "Brosset M.-F. Histoire de la Géorgie (1849); Rapports sur un voyage archéologique dans la Géorgie et dans l'Arménie (1850); M.-F. Brosset. Istoriya Gruzii [History of Georgia], Georgian translation, vol. II, 1900.",
+    "ka": "ბროსე მ.-ფ. Histoire de la Géorgie (1849); Rapports sur un voyage archéologique dans la Géorgie et dans l'Arménie (1850); საქართველოს ისტორია, ქართული თარგმანი, ტ. II, 1900."
+   },
    "links": [
     {
      "t": "Histoire, 1849",
@@ -232,7 +324,11 @@
   },
   {
    "id": "rody",
-   "ref": "Дворянские роды Грузии. Т. 4. 1998.",
+   "ref": {
+    "ru": "Дворянские роды Грузии. Т. 4. 1998.",
+    "en": "Noble Families of Georgia. Vol. 4. 1998.",
+    "ka": "საქართველოს თავადაზნაურული გვარები. ტ. 4. 1998."
+   },
    "links": [
     {
      "t": "scan",
@@ -243,7 +339,11 @@
   },
   {
    "id": "uckebani",
-   "ref": "სალიტერატურონი ნაწილნი ტფილისის უწყებათანი (Литературные части Тифлисских ведомостей), 1832, № 2–3.",
+   "ref": {
+    "ru": "«Литературные части Тифлисских ведомостей» (სალიტერატურონი ნაწილნი ტფილისის უწყებათანი), 1832, № 2–3.",
+    "en": "“Literary Parts of Tiflis Vedomosti” (Saliteraturoni natsilni Tpilisis utskebatani), 1832, No. 2–3.",
+    "ka": "„სალიტერატურონი ნაწილნი ტფილისის უწყებათანი“, 1832, № 2–3."
+   },
    "links": [
     {
      "t": "№ 1",
@@ -270,7 +370,11 @@
   },
   {
    "id": "baye",
-   "ref": "J. de Baye. Tiflis. Souvenirs d'une mission. Paris, 1900.",
+   "ref": {
+    "ru": "Ж. де Бай. Tiflis. Souvenirs d'une mission (Тифлис. Воспоминания о миссии). Париж, 1900.",
+    "en": "J. de Baye. Tiflis. Souvenirs d'une mission [Tiflis. Memories of a mission]. Paris, 1900.",
+    "ka": "ჟ. დე ბეი. ტფილისი. მისიის მოგონებები (Tiflis. Souvenirs d'une mission). პარიზი, 1900."
+   },
    "links": [
     {
      "t": "scan",
@@ -281,7 +385,11 @@
   },
   {
    "id": "wardrop",
-   "ref": "O. Wardrop. The Kingdom of Georgia. London, 1888.",
+   "ref": {
+    "ru": "О. Уордроп. The Kingdom of Georgia (Царство Грузия). Лондон, 1888.",
+    "en": "Wardrop, O. The Kingdom of Georgia. London, 1888.",
+    "ka": "ვარდროპი, ო. The Kingdom of Georgia. ლონდონი, 1888."
+   },
    "links": [
     {
      "t": "Project Gutenberg",
@@ -292,7 +400,11 @@
   },
   {
    "id": "majd",
-   "ref": "Маджд ос-Салтане. Описание города Тбилиси (1894). Грузинский перевод и комментарии М. Мамацашвили. Тбилиси: Мецниереба, 1971.",
+   "ref": {
+    "ru": "Маджд ос-Салтане. Описание города Тбилиси (1894). Грузинский перевод и комментарии М. Мамацашвили. Тбилиси: Мецниереба, 1971.",
+    "en": "Majd os-Saltane. Description of the city of Tbilisi (1894). Georgian translation and commentaries by M. Mamatsashvili. Tbilisi: Metsniereba, 1971.",
+    "ka": "მაჯდ ოს-სალთანე. ქალაქ თბილისის აღწერა (1894). ქართული თარგმანი და კომენტარები მ. მამაცაშვილისა. თბილისი: მეცნიერება, 1971."
+   },
    "links": [
     {
      "t": "scan",
@@ -303,7 +415,11 @@
   },
   {
    "id": "museum",
-   "ref": "Путеводитель по Кавказскому военно-историческому музею. Тифлис.",
+   "ref": {
+    "ru": "Путеводитель по Кавказскому военно-историческому музею. Тифлис.",
+    "en": "Guide to the Caucasian Military-Historical Museum. Tiflis.",
+    "ka": "კავკასიის სამხედრო-ისტორიული მუზეუმის გზამკვლევი. თბილისი."
+   },
    "links": [],
    "events": 1
   }
@@ -311,7 +427,11 @@
  "consulted": [
   {
    "id": "ferri",
-   "ref": "B. Ferri. Istoria delle missioni de' chierici regolari teatini. 1704.",
+   "ref": {
+    "ru": "Б. Ферри. Istoria delle missioni de' chierici regolari teatini (История миссий регулярных клириков-театинцев). 1704.",
+    "en": "B. Ferri. Istoria delle missioni de' chierici regolari teatini. 1704.",
+    "ka": "ბ. ფერი. თეატინელ რეგულარულ კლირიკოსთა მისიების ისტორია (Istoria delle missioni de' chierici regolari teatini). 1704."
+   },
    "links": [
     {
      "t": "scan",
@@ -322,7 +442,11 @@
   },
   {
    "id": "lamberti",
-   "ref": "A. Lamberti. Relatione della Colchide hoggi detta Mengrellia. 1654.",
+   "ref": {
+    "ru": "А. Ламберти. Relatione della Colchide hoggi detta Mengrellia (Описание Колхиды, ныне называемой Мегрелией). 1654.",
+    "en": "A. Lamberti. Relatione della Colchide hoggi detta Mengrellia. 1654.",
+    "ka": "ა. ლამბერტი. კოლხეთის, ანუ სამეგრელოს აღწერა (Relatione della Colchide hoggi detta Mengrellia). 1654."
+   },
    "links": [
     {
      "t": "scan",
@@ -333,7 +457,11 @@
   },
   {
    "id": "tcherny",
-   "ref": "יוסף יהודה טשארני. ספר המסעות בארץ קוקז ובמדינות אשר מעבר לקוקז (Й. Я. Чёрный, Книга путешествий по Кавказу и Закавказью), Санкт-Петербург, 1884.",
+   "ref": {
+    "ru": "Й. Я. Чёрный. Книга путешествий по Кавказу и Закавказью (ספר המסעות בארץ קוקז ובמדינות אשר מעבר לקוקז), Санкт-Петербург, 1884.",
+    "en": "Y. Ya. Cherny. Book of Travels in the Caucasus and Transcaucasia (Sefer Ha-Masa’ot Be-Eretz Kavkaz), Saint Petersburg, 1884.",
+    "ka": "ი. ი. ჩერნი. კავკასიასა და ამიერკავკასიაში მოგზაურობის წიგნი (ספר המסעות בארץ קוקז), სანქტ-პეტერბურგი, 1884."
+   },
    "links": [
     {
      "t": "hebrewbooks",
@@ -344,7 +472,11 @@
   },
   {
    "id": "abramovitch",
-   "ref": "R. Abramovitsh. Der ṭeror gegen sotsyalisṭen in Rusland un in Gruzye. 1925 (на идише).",
+   "ref": {
+    "ru": "Абрамович Р. Der ṭeror gegen sotsyalisṭen in Rusland un in Gruzye. 1925 (на идише).",
+    "en": "Abramovitsh, R. Der ṭeror gegen sotsyalisṭen in Rusland un in Gruzye. 1925 (in Yiddish).",
+    "ka": "აბრამოვიჩი, რ. Der ṭeror gegen sotsyalisṭen in Rusland un in Gruzye. 1925 (იდიშზე)."
+   },
    "links": [
     {
      "t": "scan",
@@ -355,7 +487,11 @@
   },
   {
    "id": "pomerantz",
-   "ref": "A. Pomerantz. Ḳavḳaz. 1943 (на идише).",
+   "ref": {
+    "ru": "А. Померанц. Ḳavḳaz. 1943 (на идише).",
+    "en": "A. Pomerantz. Ḳavḳaz. 1943 (in Yiddish).",
+    "ka": "ა. პომერანცი. Ḳavḳaz. 1943 (იდიშზე)."
+   },
    "links": [
     {
      "t": "scan",
@@ -366,7 +502,11 @@
   },
   {
    "id": "zeidlits",
-   "ref": "Сборник сведений о Кавказе. 1871.",
+   "ref": {
+    "ru": "Сборник сведений о Кавказе. 1871.",
+    "en": "Sbornik svedeniy o Kavkaze [Collection of Information about the Caucasus]. 1871.",
+    "ka": "კავკასიის შესახებ ცნობათა კრებული (Zeidlitz). 1871."
+   },
    "links": [
     {
      "t": "scan",
@@ -377,7 +517,11 @@
   },
   {
    "id": "evliya",
-   "ref": "Evliya Çelebi. Seyahatname. Cilt 2 (Istanbul, 1896).",
+   "ref": {
+    "ru": "Эвлия Челеби. Seyahatname. Том 2 (Стамбул, 1896).",
+    "en": "Evliya Çelebi. Seyahatname. Vol. 2 (Istanbul, 1896).",
+    "ka": "ევლია ჩელები. Seyahatname. ტომი 2 (სტამბოლი, 1896)."
+   },
    "links": [
     {
      "t": "scan",
@@ -388,7 +532,11 @@
   },
   {
    "id": "kutateladze",
-   "ref": "თ. ქუთათელაძე. საცხოვრებელი და საზოგადოებრივი შენობების ინტერიერების მონუმენტურ-დეკორატიული ფერწერა თბილისში XIX–XX საუკუნეების მიჯნაზე (Т. Кутателадзе. Монументально-декоративная живопись интерьеров жилых и общественных зданий Тбилиси XIX–XX веков; диссертация, Грузинский технический университет, 2015; таблица зданий с. 88–96, страница «Парадные Тбилиси»).",
+   "ref": {
+    "ru": "Т. Кутателадзе. Монументально-декоративная живопись интерьеров жилых и общественных зданий Тбилиси на рубеже XIX–XX веков (диссертация, Грузинский технический университет, 2015; таблица зданий с. 88–96, страница «Парадные Тбилиси»).",
+    "en": "T. Kutateladze. Monumental and Decorative Painting of Residential and Public Building Interiors in Tbilisi at the Turn of the 19th–20th Centuries (PhD thesis, Georgian Technical University, 2015; building table pp. 88–96, “Tbilisi Entrances” page).",
+    "ka": "თ. ქუთათელაძე. საცხოვრებელი და საზოგადოებრივი შენობების ინტერიერების მონუმენტურ-დეკორატიული ფერწერა თბილისში XIX–XX საუკუნეების მიჯნაზე (დისერტაცია, საქართველოს ტექნიკური უნივერსიტეტი, 2015; შენობათა ცხრილი გვ. 88–96, გვერდი „თბილისის სადარბაზოები“)."
+   },
    "links": [
     {
      "t": "pdf",
@@ -399,7 +547,11 @@
   },
   {
    "id": "register_heritage",
-   "ref": "საქართველოს კულტურული მემკვიდრეობის უძრავი ძეგლების სახელმწიფო რეესტრი (Государственный реестр недвижимых памятников культурного наследия Грузии).",
+   "ref": {
+    "ru": "Государственный реестр недвижимых памятников культурного наследия Грузии (საქართველოს კულტურული მემკვიდრეობის უძრავი ძეგლების სახელმწიფო რეესტრი).",
+    "en": "State Register of Immovable Cultural Heritage Monuments of Georgia (საქართველოს კულტურული მემკვიდრეობის უძრავი ძეგლების სახელმწიფო რეესტრი).",
+    "ka": "საქართველოს კულტურული მემკვიდრეობის უძრავი ძეგლების სახელმწიფო რეესტრი."
+   },
    "links": [
     {
      "t": "memkvidreoba.gov.ge",
@@ -410,13 +562,21 @@
   },
   {
    "id": "streets_enc2008",
-   "ref": "თბილისი. ქუჩები, გამზირები, მოედნები: ენციკლოპედიური ცნობარი (Тбилиси: улицы, проспекты, площади). თბილისი: ქართული ენციკლოპედია, 2008.",
+   "ref": {
+    "ru": "Тбилиси. Улицы, проспекты, площади: Энциклопедический справочник (თბილისი. ქუჩები, გამზირები, მოედნები: ენციკლოპედიური ცნობარი). Тбилиси: ქართული ენციკლოპედია, 2008.",
+    "en": "Tbilisi. Streets, Avenues, Squares: Encyclopedic Reference (თბილისი. ქუჩები, გამზირები, მოედნები: ენციკლოპედიური ცნობარი). Tbilisi: Kartuli Entsiklopedia, 2008.",
+    "ka": "თბილისი. ქუჩები, გამზირები, მოედნები: ენციკლოპედიური ცნობარი. თბილისი: ქართული ენციკლოპედია, 2008."
+   },
    "links": [],
    "events": 0
   },
   {
    "id": "chitaia_tom2",
-   "ref": "გიორგი ჩიტაია. შრომები, ტომი II (Г. Читая. Труды, том II: этнография, цеха-амкары, Мцхета). თბილისი, 2000.",
+   "ref": {
+    "ru": "Г. Читая. Труды, том II (этнография, цеха-амкары, Мцхета). Тбилиси, 2000.",
+    "en": "Chitaia, G. Works, Vol. II (Ethnography, Guilds-Amkary, Mtskheta). Tbilisi, 2000.",
+    "ka": "ჩიტაია, გ. შრომები, ტომი II. თბილისი, 2000."
+   },
    "links": [
     {
      "t": "dspace.nplg",
@@ -427,7 +587,11 @@
   },
   {
    "id": "chitaia_tom3",
-   "ref": "გიორგი ჩიტაია. შრომები, ტომი III (Г. Читая. Труды, том III: этнография и история культуры). თბილისი, 2001.",
+   "ref": {
+    "ru": "Г. Читая. Труды, том III (этнография и история культуры). Тбилиси, 2001.",
+    "en": "G. Chitaia. Works, Vol. III (Ethnography and History of Culture). Tbilisi, 2001.",
+    "ka": "ჩიტაია გ. შრომები, ტომი III. თბილისი, 2001."
+   },
    "links": [
     {
      "t": "dspace.nplg",
@@ -438,7 +602,11 @@
   },
   {
    "id": "chitaia_tom4",
-   "ref": "გიორგი ჩიტაია. შრომები, ტომი IV (Г. Читая. Труды, том IV: традиционные жилища и ремёсла). თბილისი, 2001.",
+   "ref": {
+    "ru": "Г. Читая. Труды, том IV (традиционные жилища и ремёсла). Тбилиси, 2001.",
+    "en": "G. Chitaia. Works, Vol. IV (Traditional Dwellings and Crafts). Tbilisi, 2001.",
+    "ka": "გ. ჩიტაია. შრომები, ტომი IV (ტრადიციული საცხოვრებლები და ხელოსნობა). თბილისი, 2001."
+   },
    "links": [
     {
      "t": "dspace.nplg",
@@ -449,7 +617,11 @@
   },
   {
    "id": "chitaia_tom5",
-   "ref": "გიორგი ჩიტაია. შრომები, ტომი V (Г. Читая. Труды, том V: музей под открытым небом и этнография). თბილისი, 2001.",
+   "ref": {
+    "ru": "Г. Читая. Труды, том V (музей под открытым небом и этнография). Тбилиси, 2001.",
+    "en": "G. Chitaia. Works, Vol. V (Open-air Museum and Ethnography). Tbilisi, 2001.",
+    "ka": "გ. ჩიტაია. შრომები, ტომი V (მუზეუმი ღია ცის ქვეშ და ეთნოგრაფია). თბილისი, 2001."
+   },
    "links": [
     {
      "t": "dspace.nplg",
@@ -460,13 +632,21 @@
   },
   {
    "id": "apakidze_cities_1963",
-   "ref": "ანდრია აფაქიძე. ძველი საქართველოს ქალაქები (А. Апакидзе. Города Древней Грузии: Мцхета, Армазцихе-Багинети). თბილისი, 1963.",
+   "ref": {
+    "ru": "Апакидзе А. Города Древней Грузии: Мцхета, Армазцихе-Багинети. Тбилиси, 1963.",
+    "en": "Apakidze A. Cities of Ancient Georgia: Mtskheta, Armaztsikhe-Bagineti. Tbilisi, 1963.",
+    "ka": "ა. აფაქიძე. ძველი საქართველოს ქალაქები: მცხეთა, არმაზციხე-ბაგინეთი. თბილისი, 1963."
+   },
    "links": [],
    "events": 0
   },
   {
    "id": "lost_heroes_mosaics_2014",
-   "ref": "Lost Heroes of Tbilisi. Soviet Period Mosaics (GeoAIR, 2014).",
+   "ref": {
+    "ru": "Потерянные герои Тбилиси. Мозаики советского периода (GeoAIR, 2014).",
+    "en": "Lost Heroes of Tbilisi. Soviet Period Mosaics (GeoAIR, 2014).",
+    "ka": "თბილისის დაკარგული გმირები. საბჭოთა პერიოდის მოზაიკები (GeoAIR, 2014)."
+   },
    "links": [
     {
      "t": "dspace.nplg",
@@ -477,25 +657,41 @@
   },
   {
    "id": "sharipov_pantheons_2026",
-   "ref": "Ю. В. Шарипов. Пантеоны Тбилиси. Издательские решения, 2026. 224 с. ISBN 978-5-0070-6573-3.",
+   "ref": {
+    "ru": "Шарипов Ю. В. Пантеоны Тбилиси. Издательские решения, 2026. 224 с. ISBN 978-5-0070-6573-3.",
+    "en": "Sharipov Yu. V. Pantheons of Tbilisi. Izdatelskie resheniya, 2026. 224 p. ISBN 978-5-0070-6573-3.",
+    "ka": "შარიპოვი იუ. ვ. თბილისის პანთეონები. Izdatelskie resheniya, 2026. 224 გვ. ISBN 978-5-0070-6573-3."
+   },
    "links": [],
    "events": 0
   },
   {
    "id": "didube1994",
-   "ref": "მამულიშვილთა სავანე (Дидубийский пантеон). თბილისი, 1994.",
+   "ref": {
+    "ru": "Дидубийский пантеон (მამულიშვილთა სავანე). Тбилиси, 1994.",
+    "en": "Mamulishvilta Savane (Didubian Pantheon). Tbilisi, 1994.",
+    "ka": "მამულიშვილთა სავანე (დიდუბის პანთეონი). თბილისი, 1994."
+   },
    "links": [],
    "events": 0
   },
   {
    "id": "necropolis1961",
-   "ref": "ქართველ მოღვაწეთა ნეკროპოლი, წიგნი I (Некрополь грузинских деятелей, кн. I). თბილისი, 1961.",
+   "ref": {
+    "ru": "Некрополь грузинских деятелей, кн. I (ქართველ მოღვაწეთა ნეკროპოლი). Тбилиси, 1961.",
+    "en": "Kartvel Moghvatsata Nekropoli, Vol. I (Necropolis of Georgian Figures). Tbilisi, 1961.",
+    "ka": "ქართველ მოღვაწეთა ნეკროპოლი, წიგნი I. თბილისი, 1961."
+   },
    "links": [],
    "events": 0
   },
   {
    "id": "georgian_soviet_sculpture_1975",
-   "ref": "Грузинская советская скульптура. Тбилиси, 1975.",
+   "ref": {
+    "ru": "Грузинская советская скульптура. Тбилиси, 1975.",
+    "en": "Georgian Soviet Sculpture. Tbilisi, 1975.",
+    "ka": "ქართული საბჭოთა სკულპტურა. თბილისი, 1975."
+   },
    "links": [],
    "events": 0
   }

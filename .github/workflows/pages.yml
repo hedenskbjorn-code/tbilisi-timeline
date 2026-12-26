@@ -65,7 +65,7 @@ jobs:
       matrix:
         include:
           - shard: 1
-            files: tests/e2e/basemap.test.mjs tests/e2e/battles_map.test.mjs tests/e2e/close_outside.test.mjs tests/e2e/filters.test.mjs tests/e2e/groups.test.mjs tests/e2e/header.test.mjs
+            files: tests/e2e/basemap.test.mjs tests/e2e/battles_map.test.mjs tests/e2e/close_outside.test.mjs tests/e2e/filters.test.mjs tests/e2e/groups.test.mjs tests/e2e/guide.test.mjs tests/e2e/header.test.mjs
           - shard: 2
             files: tests/e2e/idle_load.test.mjs tests/e2e/layers.test.mjs tests/e2e/lazy_retry.test.mjs tests/e2e/modernism.test.mjs tests/e2e/monuments.test.mjs tests/e2e/object_link.test.mjs tests/e2e/audit_fixes.test.mjs
           - shard: 3

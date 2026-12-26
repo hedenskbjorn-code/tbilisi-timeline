@@ -55,6 +55,9 @@ def integrity(db, kb):
     check("knowledge.sqlite schema >= 2.3 (триггеры claim_fts)", ver is not None and tuple(map(int, ver[0].split("."))) >= (2, 3), str(ver))
     tr = {r[0] for r in kb.execute("select name from sqlite_master where type='trigger'")}
     check("триггеры claim_fts_ai/au/ad на месте", {"claim_fts_ai", "claim_fts_au", "claim_fts_ad"} <= tr)
+    has_py = db.execute("select count(*) from sqlite_master where type='table' and name='page_year'").fetchone()[0] > 0
+    n_py = db.execute("select count(*) from page_year").fetchone()[0] if has_py else 0
+    check("индекс page_year существует и заполнен", has_py and n_py > 0, f"строк {n_py}")
 
 
 def lead_check(db):
@@ -147,7 +150,8 @@ def golden(db):
     for c in json.load(open(GOLDEN, encoding="utf-8")):
         if c["type"] == "text":
             qs = c["q"] if isinstance(c["q"], list) else [c["q"]]
-            rows = db.execute("select d.name,d.family,p.page from page_fts join page p on p.id=page_fts.rowid join doc d on d.id=p.doc_id where page_fts match ? limit 200", (" AND ".join(q(x) for x in qs),)).fetchall()
+            lim = 5000 if c.get("min_families") else 200
+            rows = db.execute("select d.name,d.family,p.page from page_fts join page p on p.id=page_fts.rowid join doc d on d.id=p.doc_id where page_fts match ? limit ?", (" AND ".join(q(x) for x in qs), lim)).fetchall()
         else:
             rows = [(h["doc"], None, h["page"]) for h in person_hits(db, c.get("ka"), c.get("ru"), limit=200)]
         docs = {r[0] for r in rows}

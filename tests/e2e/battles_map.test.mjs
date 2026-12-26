@@ -24,7 +24,7 @@ test("off by default and turns on with #showBattleMap", async () => {
   const vis0 = await page.evaluate(() => window.TT_E2E.map.getLayoutProperty("battle-pt", "visibility"));
   assert.equal(vis0, "none");
 
-  await page.evaluate(() => { const f = document.getElementById("filters"); if (f.hidden) document.getElementById("btnFilters").click(); const d = document.querySelector('details[data-sec="f-adv"]'); if (d && !d.open) d.open = true; });
+  await page.evaluate(() => { const f = document.getElementById("filters"); if (f.hidden) document.getElementById("btnFilters").click(); const d = document.querySelector('details[data-sec="f-events"]'); if (d && !d.open) d.open = true; });
   await page.check("#showBattleMap");
   await page.waitForTimeout(250);
   const vis1 = await page.evaluate(() => window.TT_E2E.map.getLayoutProperty("battle-pt", "visibility"));

@@ -32,25 +32,25 @@ test("the box of the outlines: off by default, hidden while the layer of places 
   assert.equal(await ev(() => document.getElementById("showPlaceAreas").checked), false);
   assert.equal(await ev(() => document.getElementById("rowPlaceAreas").hidden), true, "hidden while the layer is off");
   assert.equal(await ev(() => getComputedStyle(document.getElementById("rowPlaceAreas")).display), "none");
-  await ev(() => { if (document.getElementById("filters").hidden) document.getElementById("btnFilters").click(); document.querySelector('#filters details[data-sec="f-adv"]').open = true; });
+  await ev(() => { if (document.getElementById("filters").hidden) document.getElementById("btnFilters").click(); document.querySelector('#filters details[data-sec="f-city"]').open = true; });
   await tick(page, "#showPlaces", true);
   await page.waitForFunction(() => window.TT_E2E.map.getLayer("places-area-fill"), null, { timeout: 20000 });
   assert.equal(await ev(() => document.getElementById("rowPlaceAreas").hidden), false, "shown with the layer");
-  assert.equal(await ev(() => !!document.getElementById("rowPlaceAreas").closest("details[data-sec=f-adv]")), true, "in the fine-tuning section");
+  assert.equal(await ev(() => !!document.getElementById("rowPlaceAreas").closest("details[data-sec=f-city]")), true, "in the city section");
 });
 
 test("the outlines of quarters and squares are drawn only when the box is on; the outline of the hippodrome always goes with the layer", async () => {
   const flt = () => ev(() => JSON.stringify(window.TT_E2E.map.getFilter("places-area-fill")));
   const fltLine = () => ev(() => JSON.stringify(window.TT_E2E.map.getFilter("places-area-line")));
-  assert.equal(await flt(), JSON.stringify(["==", ["get", "kind"], "area"]), "only the areas of the past while the box is off");
+  assert.equal(await flt(), JSON.stringify(["all", ["==", ["get", "kind"], "area"], ["<=", ["get", "from"], 1990]]), "only the areas of the past while the box is off");
   assert.equal(await fltLine(), await flt());
   await page.check("#showPlaceAreas");
-  assert.ok([null, undefined, "null", undefined].includes(await ev(() => window.TT_E2E.map.getFilter("places-area-fill") ?? null)) || (await flt()) === "null", "every outline when the box is on");
+  assert.equal(await flt(), JSON.stringify(["<=", ["get", "from"], 1990]), "every outline (up to year) when the box is on");
   const kinds = await ev(() => window.TT_E2E.map.getSource("places-area").serialize().data.features.map((f) => f.properties.kind));
   const n = (k) => kinds.filter((x) => x === k).length;
   assert.ok(n("district") >= 40 && n("square") >= 15 && n("area") >= 1, `outlines: ${n("district")} quarters, ${n("square")} squares, ${n("area")} areas`);
   await page.uncheck("#showPlaceAreas");
-  assert.equal(await flt(), JSON.stringify(["==", ["get", "kind"], "area"]));
+  assert.equal(await flt(), JSON.stringify(["all", ["==", ["get", "kind"], "area"], ["<=", ["get", "from"], 1990]]));
 });
 
 test("every outline has a colour of the palette and the neighbouring districts differ", async () => {
@@ -75,6 +75,6 @@ test("the note about the hippodrome stands on the card of the hippodrome only", 
 
 test("Reset filters puts the box of the outlines off again", async () => {
   await page.check("#showPlaceAreas");
-  await page.click("#filtersReset", { force: true });
+  await page.click('#fpresets button[data-preset="hist"]', { force: true });
   assert.equal(await ev(() => document.getElementById("showPlaceAreas").checked), false);
 });

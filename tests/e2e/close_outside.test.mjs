@@ -106,3 +106,51 @@ test("phone Bazaleti sheet survives a pan and closes with its pin on a backgroun
     assert.equal(await page.locator(".evpinwrap").count(), 0);
   } finally { await ctx.close(); }
 });
+
+test("phone: closing bibliography restores visible top controls and timebar", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+  try {
+    await ctx.route(u => !["127.0.0.1", "localhost"].includes(u.hostname), r => r.abort());
+    const page = await ctx.newPage();
+    await page.goto(server.url + "/?e2e=1&base=off&nostats=1&lang=ru#1960");
+    await waitReady(page);
+    await page.tap("#btnMore");
+    await page.waitForSelector("#moreMenu:not([hidden])");
+    await page.tap("#btnAbout");
+    await page.waitForSelector("#aboutModal:not([hidden])");
+    assert.equal(await vis(page, "#authorNote"), true, "authorNote should be visible in #aboutModal");
+    await page.tap("#about summary");
+    await page.tap("#btnBiblio");
+    await page.waitForSelector("#infoModal:not([hidden])");
+    await page.waitForFunction(() => (document.querySelectorAll("#imBody div").length > 5));
+    await page.evaluate(() => {
+      const box = document.querySelector("#infoModal .modalbox");
+      if (box) box.scrollTop = box.scrollHeight;
+    });
+    await page.tap("#imClose");
+    await page.waitForSelector("#infoModal[hidden]", { state: "attached", timeout: 3000 });
+    const state = await page.evaluate(() => {
+      const inView = (sel) => {
+        const e = document.querySelector(sel);
+        if (!e || e.hidden) return false;
+        const r = e.getBoundingClientRect();
+        const st = getComputedStyle(e);
+        return st.display !== "none" && st.visibility !== "hidden" && r.width > 2 && r.height > 2 && r.top >= 0 && r.bottom <= window.innerHeight;
+      };
+      return {
+        scrollY: window.scrollY,
+        infoHidden: document.getElementById("infoModal").hidden,
+        aboutHidden: document.getElementById("aboutModal").hidden,
+        top: inView("#top"),
+        more: inView("#btnMore"),
+        timebar: inView("#timebar")
+      };
+    });
+    assert.equal(state.scrollY, 0);
+    assert.equal(state.infoHidden, true);
+    assert.equal(state.aboutHidden, true);
+    assert.equal(state.top, true);
+    assert.equal(state.more, true);
+    assert.equal(state.timebar, true);
+  } finally { await ctx.close(); }
+});

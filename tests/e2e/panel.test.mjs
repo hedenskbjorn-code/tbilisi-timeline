@@ -22,7 +22,7 @@ const open = async (width = 1280) => {
 test("transport is a group: the master box and five boxes filter the lines by kind", async () => {
   page = await open();
   const ev = (f, a) => page.evaluate(f, a);
-  const st = () => ev(() => { const g = document.querySelector(".gm[data-gm=tr]"), m = g.querySelector(".gmaster"); return { kids: [...g.querySelectorAll(".gmkids input")].map((c) => c.id + ":" + c.checked), master: m.checked, half: m.indeterminate, inHist: !!g.closest("details[data-sec=f-adv]") }; });
+  const st = () => ev(() => { const g = document.querySelector(".gm[data-gm=tr]"), m = g.querySelector(".gmaster"); return { kids: [...g.querySelectorAll(".gmkids input")].map((c) => c.id + ":" + c.checked), master: m.checked, half: m.indeterminate, inHist: !!g.closest("details[data-sec=f-city]") }; });
   const s0 = await st();
   assert.equal(s0.inHist, true, "the group is in the fine-tuning section");
   assert.deepEqual(s0.kids, ["showTrMetro:true", "showTrTram:true", "showTrRail:true", "showTrRoad:true", "showTrCable:true"]);
@@ -52,11 +52,11 @@ test("the photograph controls are in #fquick inside fine-tuning, places legend i
   const r = await page.evaluate(() => {
     const f = document.getElementById("filters"), q = document.getElementById("fquick");
     return {
-      inAdv: !!q && !!q.closest("details[data-sec=f-adv]"),
+      inAdv: !!q && !!q.closest("details[data-sec=f-build]"),
       before: !!q && q.compareDocumentPosition(f.querySelector("details.fsec")) & Node.DOCUMENT_POSITION_FOLLOWING,
       kids: q ? [...q.querySelectorAll("[id]")].map((e) => e.id) : [],
-      places: !!document.getElementById("showPlaces").closest("details[data-sec=f-adv]"),
-      legend: !!document.getElementById("placesLegend").closest("details[data-sec=f-adv]"),
+      places: !!document.getElementById("showPlaces").closest("details[data-sec=f-city]"),
+      legend: !!document.getElementById("placesLegend").closest("details[data-sec=f-city]"),
       shown: q ? getComputedStyle(q).display : null,
     };
   });
@@ -83,25 +83,25 @@ test("on a phone a click of the visitor opens one block and closes the others; o
   page = await open(390);
   const secs = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll("#filters details.fsec")].map((d) => [d.dataset.sec, d.open])));
   const click = (s) => page.evaluate((s) => document.querySelector(`details[data-sec=${s}] > summary`).click(), s).then(() => page.waitForTimeout(80));
-  assert.deepEqual(await secs(), { "f-base": true, "f-adv": false });
+  assert.deepEqual(await secs(), { "f-base": true, "f-build": false, "f-city": false, "f-events": false, "f-themes": false });
   await click("f-base");
-  assert.deepEqual(await secs(), { "f-base": false, "f-adv": false });
-  await click("f-adv");
-  assert.deepEqual(await secs(), { "f-base": false, "f-adv": true });
-  await click("f-adv");                                                   // closing the open one leaves none open
-  assert.deepEqual(await secs(), { "f-base": false, "f-adv": false });
+  assert.deepEqual(await secs(), { "f-base": false, "f-build": false, "f-city": false, "f-events": false, "f-themes": false });
+  await click("f-build");
+  assert.deepEqual(await secs(), { "f-base": false, "f-build": true, "f-city": false, "f-events": false, "f-themes": false });
+  await click("f-build");                                                   // closing the open one leaves none open
+  assert.deepEqual(await secs(), { "f-base": false, "f-build": false, "f-city": false, "f-events": false, "f-themes": false });
   // a script (the tour) opens a block: nothing else is closed
-  await page.evaluate(() => { document.querySelector("details[data-sec=f-adv]").open = true; document.querySelector("details[data-sec=f-base]").open = true; });
+  await page.evaluate(() => { document.querySelector("details[data-sec=f-build]").open = true; document.querySelector("details[data-sec=f-base]").open = true; });
   await page.waitForTimeout(150);
-  assert.deepEqual(await secs(), { "f-base": true, "f-adv": true });
+  assert.deepEqual(await secs(), { "f-base": true, "f-build": true, "f-city": false, "f-events": false, "f-themes": false });
   // the counters stay in the titles of the closed blocks
-  assert.match(await page.evaluate(() => document.querySelector("details[data-sec=f-adv] .cnt").textContent), /^\d+\/\d+$/);
+  assert.match(await page.evaluate(() => document.querySelector("details[data-sec=f-build] .cnt").textContent), /^\d+\/\d+$/);
   await page.ctx.close();
   // a wide screen keeps what it did: all the blocks may be open together
   page = await open(1280);
-  await page.evaluate(() => document.querySelector("details[data-sec=f-adv] > summary").click());
+  await page.evaluate(() => document.querySelector("details[data-sec=f-build] > summary").click());
   await page.waitForTimeout(80);
-  assert.deepEqual(await secs(), { "f-base": true, "f-adv": true });
+  assert.deepEqual(await secs(), { "f-base": true, "f-build": true, "f-city": false, "f-events": false, "f-themes": false });
   await page.ctx.close();
 });
 
