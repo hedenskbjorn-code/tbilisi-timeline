@@ -1,9 +1,9 @@
 // Service worker of the site: (1) the application shell works without network (the last seen data too), (2) accepts a photo shared to the site from the share menu of the phone
 // (Web Share Target: POST ./share-target) and leaves it for the page to pick up. Heavy things (tiles, photos, topographic maps) are never cached here.
-const VERSION = "tt-5bb23c63";
+const VERSION = "tt-b63586d7";
 const SHARE_CACHE = "tt-share";
 const BASE = self.registration.scope;                                  // ends with "/"
-const SHELL = ["index.html", "boot.js?v=16700ace", "app.js?v=bf407024", "js/nav.js?v=879e8265", "js/net.js?v=7e4c70e3", "js/plans.js?v=2282229a", "js/timeline.js?v=54a1da95", "js/tour.js?v=8a5fd491", "js/icons.js?v=c536c09c", "js/swipe.js?v=4ae9cad3", "js/photos.js?v=fa3d451d", "js/passports.js?v=e3bd8a26", "js/rulers.js?v=6ef7ec8f", "js/search.js?v=2bfa466f", "i18n.js?v=043130fb", "photo.js?v=42c7bb80", "pwa.js?v=8fd80544", "support.js?v=a8a0688f", "stats.js?v=d4621ad4", "config.js?v=36f6eee6", "style.css?v=27905472", "translit.js?v=b5808863", "vendor/maplibre-gl.js?v=e877fe22", "vendor/maplibre-gl.css?v=576b085f", "manifest.webmanifest", "img/pwa/icon-192.png", "data/manifest.json"];
+const SHELL = ["index.html", "boot.js?v=16700ace", "app.js?v=6202662f", "js/nav.js?v=879e8265", "js/net.js?v=7e4c70e3", "js/plans.js?v=2282229a", "js/timeline.js?v=54a1da95", "js/tour.js?v=8a5fd491", "js/icons.js?v=c536c09c", "js/swipe.js?v=4ae9cad3", "js/photos.js?v=fa3d451d", "js/passports.js?v=e3bd8a26", "js/rulers.js?v=6ef7ec8f", "js/search.js?v=2bfa466f", "js/card.js?v=a01607c3", "i18n.js?v=1b957cf8", "photo.js?v=42c7bb80", "pwa.js?v=8fd80544", "support.js?v=a8a0688f", "stats.js?v=d4621ad4", "config.js?v=36f6eee6", "style.css?v=26011513", "translit.js?v=b5808863", "vendor/maplibre-gl.js?v=e877fe22", "vendor/maplibre-gl.css?v=576b085f", "manifest.webmanifest", "img/pwa/icon-192.png", "data/manifest.json"];
 const CORE_DATA = ["data/plans.json", "data/monuments.json", "data/tour.json"];
 const BASE_PATH = new URL(BASE).pathname;
 const INDEX = new URL("index.html", BASE);

@@ -610,6 +610,34 @@
       "basis": "Визуально проверена миниатюра Commons: панорамный вид всей крепости Нарикала над Абанотубани; Category:Narikala, Category:Abanotubani, Tbilisi; автор nika baramia, Public domain.",
       "by": "gemini",
       "date": "2026-12-25"
+    },
+    {
+      "id": "reg4935",
+      "file": "File:Tbilisi-Rustaveli-12-IMEL-Biltmore-Hotel-2019-gje.jpg",
+      "basis": "Commons Category:IMEL Building, Tbilisi (desc: Rustaveli Avenue in Tbilisi); visually verified thumbnail showing IMEL colonnade with THE BILTMORE entrance and glass tower behind.",
+      "by": "claude",
+      "date": "2026-12-26"
+    },
+    {
+      "id": "4935",
+      "file": "File:Tbilisi-Rustaveli-12-IMEL-Biltmore-Hotel-2019-gje.jpg",
+      "basis": "Commons Category:IMEL Building, Tbilisi (desc: Rustaveli Avenue in Tbilisi); visually verified thumbnail showing IMEL colonnade with THE BILTMORE entrance and glass tower behind.",
+      "by": "claude",
+      "date": "2026-12-26"
+    },
+    {
+      "id": "tbilisi-airport",
+      "file": "File:Tbilisi airport building 1938.jpg",
+      "basis": "Commons Category:Tbilisi International Airport (Public domain 1938 archive photo); visually verified terminal facade.",
+      "by": "claude",
+      "date": "2026-12-26"
+    },
+    {
+      "id": "tbilisi-airport",
+      "file": "File:Tbilisi Airport railway station.jpg",
+      "basis": "Commons Category:Tbilisi Airport railway station (M. PINARCI, CC BY-SA 3.0); visually verified airport rail station pavilion.",
+      "by": "claude",
+      "date": "2026-12-26"
     }
   ],
   "blocklist": [

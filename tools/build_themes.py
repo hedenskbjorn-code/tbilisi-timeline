@@ -52,6 +52,7 @@ BOOK_TITLES = {
     "ocr:beridze_1801_1917_t2_1963": "В. Беридзе. Архитектура Тбилиси 1801–1917, т. 2 (1963)",
     "ocr:beridze_suburbs_1977": "Т. Беридзе. Пригороды старого Тбилиси (1977)",
     "ocr:chichinadze_katolikta_1903": "З. Чичинадзе. История католиков в Грузии (1903)",
+    "ocr:chitaia_tom3_2001": "Г. Читая. Труды, т. 3 (2001)",
     "ocr:dumas_1858_kavkaz": "А. Дюма. Кавказ (1859)",
     "ocr:esadze": "С. Эсадзе. Историческая записка об управлении Кавказом",
     "ocr:gs_pdf_literature_history_iv": "История грузинской литературы, т. 4",
@@ -70,6 +71,9 @@ BOOK_TITLES = {
     "ocr:t_beridze_da_aghmotsenda_tbilisi_1977": "Т. Беридзе. И возник Тбилиси (1977)",
     "ocr:t_beridze_dzveli_tbilisis_suratebi_1980": "Т. Беридзе. Картины старого Тбилиси (1980)",
     "ocr:tbilisi_history_vol1_1990": "История Тбилиси, т. 1 (1990)",
+    "web:georgianencyclopedia_delisi": "Энциклопедия «Грузия», ст. «Делиси»",
+    "web:1tv_rustaveli_2026": "Первый канал (1tv.ge), 2026",
+    "web:publika_tsereteli_2023": "Publika.ge (07.05.2023)",
 }
 
 

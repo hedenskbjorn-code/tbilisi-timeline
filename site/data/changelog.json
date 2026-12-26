@@ -1,5 +1,113 @@
 [
  {
+  "version": "1.18.0",
+  "date": "2026-12-26",
+  "items": [
+   {
+    "ru": "Добавлена тематическая подборка «Еврейский Тбилиси» (Большая синагога, музей им. Д. Баазова, Иерусалимская площадь, ул. Д. Баазова) и карточки о многонациональном укладе старого города.",
+    "en": "Added the \"Jewish Tbilisi\" thematic collection (Great Synagogue, David Baazov Museum, Jerusalem Square, David Baazov St) and cards on Old Tbilisi's multi-ethnic coexistence.",
+    "ka": "დაემატა თემატური კოლექცია „ებრაული თბილისი“ (დიდი სინაგოგა, დ. ბააზოვის მუზეუმი, იერუსალიმის მოედანი, დ. ბააზოვის ქ.) და ძველი ქალაქის მრავალეროვნული თანაარსებობის ბარათები.",
+    "t": "new"
+   },
+   {
+    "ru": "Исправлено склонение и имя на карточке памятника Арсену Одзелашвили в Мцхете (`MON:OSM_n2101210150`).",
+    "en": "Fixed Russian declension and full name on the Arsena Odzelashvili monument card in Mtskheta (`MON:OSM_n2101210150`).",
+    "ka": "დაზუსტდა არსენა ოძელაშვილის ძეგლის ბარათის რუსული ფორმა მცხეთაში (`MON:OSM_n2101210150`).",
+    "t": "fix"
+   },
+   {
+    "ru": "Перенесена отметка паводка Вере 5 июля 1960 года из парка Ваке в долину Вере к зоопарку и шёлковой фабрике, обновлено примечание к событию 2015 года.",
+    "en": "Moved the 5 July 1960 Vere flood marker from Vake Park to the Vere valley near the zoo and silk factory, and updated the 2015 flood note.",
+    "ka": "1960 წლის 5 ივლისის ვერეს წყალდიდობის ნიშნული ვაკის პარკიდან ზოოპარკისა და აბრეშუმის ფაბრიკის მიდამოში გადატანილია, განახლდა 2015 წლის შენიშვნა.",
+    "t": "fix"
+   },
+   {
+    "ru": "Дополнена карточка собора Самеба историей конкурса 1989 года (арх. А. Миндиашвили), народных пожертвований и благотворительности.",
+    "en": "Expanded the Sameba Cathedral card with the 1989 design competition (architect A. Mindiashvili), public donations and charitable funding history.",
+    "ka": "სამების საკათედრო ტაძრის ბარათს დაემატა 1989 წლის კონკურსის (არქ. ა. მინდიაშვილი), სახალხო შემოწირულობებისა და ქველმოქმედების ისტორია.",
+    "t": "fix"
+   },
+   {
+    "t": "fix",
+    "ru": "Исправлено русское название района «Воронцови» (`osm-r18466650`).",
+    "en": "Fixed the Russian label of the Vorontsovi district (`osm-r18466650`).",
+    "ka": "დაზუსტდა ვორონცოვის უბნის რუსული სახელწოდება (`osm-r18466650`)."
+   },
+   {
+    "t": "fix",
+    "ru": "Дополнена карточка «Бывшая церковь Св. Архангела Михаила» (`REL:reg24799`): указана перестройка здания 1898 г. в жилой дом в XX в. и отсутствие статуса в реестре.",
+    "en": "Clarified the 'Former Church of St. Michael the Archangel' card (`REL:reg24799`): converted into a residential house in the 20th century, no protected status in the register.",
+    "ka": "დაზუსტდა წმ. მიქაელ მთავარანგელოზის ყოფილი ეკლესიის ბარათი (`REL:reg24799`): 1898 წ. შენობა XX საუკუნეში საცხოვრებელ სახლად გადაკეთდა და რეესტრში სტატუსის გარეშეა."
+   },
+   {
+    "t": "fix",
+    "ru": "Обогащены археологические карточки (Делиси, Дидубе, Авчала, Трелигореби, Дедацихе, сад 300 Арагвинцев, пр. Руставели 7, Карвасла, Синагога): добавлены руководители раскопок, перечни находок и датировки.",
+    "en": "Enriched archaeology cards (Delisi, Didube, Avchala, Treligorebi, Dedatsikhe, 300 Aragveli Park, 7 Rustaveli Ave, Karvasla, Synagogue) with excavation leaders, artifact lists and dates.",
+    "ka": "შევსებულია არქეოლოგიური ბარათები (დელისი, დიდუბე, ავჭალა, თრელიგორები, დედაციხე, 300 არაგველის ბაღი, რუსთაველის №7, ქარვასლა, სინაგოგა) ხელმძღვანელებით, ნაპოვნი მასალითა და დათარიღებით."
+   },
+   {
+    "t": "new",
+    "ru": "Добавлена карточка о раскопках средневековой керамической мастерской X–XII вв. на проспекте Руставели во время реабилитации 2026 года (`thm:arch_rustaveli_2026`).",
+    "en": "Added a card on the 2026 Rustaveli Avenue rehabilitation discovery of a 10th–12th century medieval pottery workshop (`thm:arch_rustaveli_2026`).",
+    "ka": "დაემატა ბარათი 2026 წელს რუსთაველის გამზირის რეაბილიტაციისას აღმოჩენილი X–XII სს. კერამიკის სახელოსნოს შესახებ (`thm:arch_rustaveli_2026`)."
+   },
+   {
+    "t": "fix",
+    "ru": "Дополнена карточка синагоги «Бейт Рахель» (`REL:osmw202263649`): история постройки 1910 г., реставрация 1970-х, землетрясение 2001 г. и реконструкция 2009 г.",
+    "en": "Expanded the Beit Rachel Synagogue card (`REL:osmw202263649`): 1910 origins, 1970s repairs, 2001 earthquake damage and 2009 reconstruction.",
+    "ka": "შევსებულია სინაგოგა „ბეით რახელის“ ბარათი (`REL:osmw202263649`): 1910 წ. აშენება, 1970-იანი წლების რესტავრაცია, 2001 წ. მიწისძვრა და 2009 წ. რეკონსტრუქცია."
+   },
+   {
+    "t": "new",
+    "ru": "Добавлена карточка о склепах XIX–XX вв., обнаруженных при реабилитации проспекта Акакия Церетели в 2023 г. (`thm:arch_tsereteli_2023`).",
+    "en": "Added a card on the 19th–20th c. burial vaults uncovered during the 2023 Akaki Tsereteli Avenue rehabilitation (`thm:arch_tsereteli_2023`).",
+    "ka": "დაემატა ბარათი 2023 წ. წერეთლის გამზირის რეაბილიტაციისას აღმოჩენილ XIX–XX სს. აკლდამებზე (`thm:arch_tsereteli_2023`)."
+   },
+   {
+    "t": "fix",
+    "ru": "Переведены на русский и грузинский языки имена всех архитекторов в карточках советского модернизма.",
+    "en": "Localized all architect names across Soviet modernism building cards into Russian and Georgian.",
+    "ka": "საბჭოთა მოდერნიზმის შენობების ბარათებში ყველა არქიტექტორის სახელი ითარგმნა რუსულ და ქართულ ენებზე."
+   },
+   {
+    "t": "fix",
+    "ru": "Дополнена карточка гостиницы «Иверия» (`MOD:md-hotel-iveria`): этапы 1992–2004 гг., выкуп под управление Radisson и реконструкция 2006–2009 гг. по проекту бюро Graft.",
+    "en": "Expanded the Hotel Iveria card (`MOD:md-hotel-iveria`): 1992–2004 refugee period, Radisson takeover and 2006–2009 rebuild by Graft.",
+    "ka": "შევსებულია სასტუმრო „ივერიის“ ბარათი (`MOD:md-hotel-iveria`): 1992–2004 წწ., Radisson-ის მართვა და 2006–2009 წწ. რეკონსტრუქცია ბიურო Graft-ის პროექტით."
+   },
+   {
+    "t": "fix",
+    "ru": "Дополнена карточка Национального архива Грузии (`SCI:reg16063`): архитектор В. Гаджибейли, этапы проектирования и постройки (1952–1967) и прежнее размещение фондов.",
+    "en": "Expanded the National Archives of Georgia card (`SCI:reg16063`): architect V. Hajibeili, 1952–1967 design/construction phases and earlier locations.",
+    "ka": "შევსებულია საქართველოს ეროვნული არქივის ბარათი (`SCI:reg16063`): არქიტექტორი ვ. ჰაჯიბეილი, 1952–1967 წწ. მშენებლობა და ადრინდელი მდებარეობა."
+   },
+   {
+    "t": "fix",
+    "ru": "Дополнена карточка здания ИМЭЛ и отеля «Билтмор» (`SCI:reg4935`): добавлены фото башни, инвесторы (Capital Vostok, Dhabi Group, ~$140 млн), этапы 2007–2016 гг. и причины выдачи разрешения 2011 г.",
+    "en": "Expanded the IMELI Building & Biltmore Hotel card (`SCI:reg4935`): added tower photo, investors (Capital Vostok, Dhabi Group, ~$140M), 2007–2016 phases and 2011 permit context.",
+    "ka": "შევსებულია იმელის შენობისა და სასტუმრო „ბილტმორის“ ბარათი (`SCI:reg4935`): დაემატა ფოტო, ინვესტორები, 2007–2016 წწ. ეტაპები და 2011 წ. ნებართვის კონტექსტი."
+   },
+   {
+    "t": "new",
+    "ru": "Добавлен Международный аэропорт Тбилиси им. Шота Руставели (`tbilisi-airport`) с этапами 1938–2017 гг., архитекторами и фотографиями.",
+    "en": "Added Shota Rustaveli Tbilisi International Airport (`tbilisi-airport`) with 1938–2017 construction phases, architects and photos.",
+    "ka": "დაემატა შოთა რუსთაველის სახელობის თბილისის საერთაშორისო აეროპორტი (`tbilisi-airport`) 1938–2017 წწ. ეტაპებით, არქიტექტორებითა და ფოტოებით."
+   },
+   {
+    "t": "fix",
+    "ru": "Исправлена кнопка «Утраченное» в упрощённом режиме: теперь уже утраченные здания отображаются и при выборе 2026 года.",
+    "en": "Fixed the Lost Buildings button in simple mode so already-demolished buildings remain visible in 2026.",
+    "ka": "გასწორდა ღილაკი „დაკარგული“ მარტივ რეჟიმში: დაკარგული შენობები ახლა 2026 წელსაც ჩანს რუკაზე."
+   },
+   {
+    "t": "new",
+    "ru": "Единый дизайн и компонент карточек (`site/js/card.js`, `style.css`): все 15 типов карточек (здания, места, утраченное, темы, памятники, транспорт, кварталы, Мцхета) переведены на общий формат, единые кнопки и тёмную тему.",
+    "en": "Unified card design system (`site/js/card.js`, `style.css`): migrated all 15 popup card types (buildings, places, lost, themes, monuments, transport, quarters, Mtskheta) to a single layout, unified buttons, and dark mode.",
+    "ka": "ბარათების ერთიანი დიზაინ-სისტემა (`site/js/card.js`, `style.css`): ყველა 15 ტიპის ბარათი გადაყვანილია საერთო ფორმატზე, ერთიან ღილაკებსა და მუქ თემაზე."
+   }
+  ]
+ },
+ {
   "version": "1.17.0",
   "date": "2026-12-26",
   "items": [

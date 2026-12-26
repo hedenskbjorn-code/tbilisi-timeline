@@ -8,6 +8,7 @@ import { MAX_PHOTOS, photoSrc, initPhotoBox } from "./js/photos.js?v=fa3d451d";
 import { createPassports } from "./js/passports.js?v=e3bd8a26";
 import { activePowerForYear as rulersForYear, rankRulerEvents } from "./js/rulers.js?v=6ef7ec8f";
 import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search.js?v=2bfa466f";
+import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./js/card.js?v=a01607c3";
 (() => {
   "use strict";
   // The timeline starts in the 2nd century CE (Armaziskhevi / Mtskheta antiquities; Tbilisi fortress ~364); the long early period is
@@ -990,36 +991,21 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   function popupC94(p, lngLat) {
     reopenPopup = () => popupC94(p, lngLat);
     const L = t();
-    const el = document.createElement("div");
-    el.className = "pop";
     const nm = typeof p.name === "string" ? JSON.parse(p.name) : p.name;
-    const h3 = document.createElement("h3");
-    h3.textContent = nm[lang] || nm.en;
-    el.appendChild(h3);
-    const k = document.createElement("div");
-    k.className = "k";
-    k.textContent = L.c94Title;
-    el.appendChild(k);
-    const w = document.createElement("div");
+    const { el, addBlock } = createCard({ category: L.c94Title, catColor: CAT_COLOR.c94, title: nm[lang] || nm.en });
     const c94Intro = lang === "ru" ? "Из заметок иранского путешественника (1894): " : (lang === "ka" ? "1894 წლის ირანელი მოგზაურის ჩანაწერებიდან: " : "From the 1894 traveler's notes: ");
-    w.textContent = c94Intro + pickName(p.what);
-    el.appendChild(w);
-    if (p.note && p.note !== "null") { const n = document.createElement("div"); n.className = "small"; n.textContent = pickName(p.note); el.appendChild(n); }
-    const ps = document.createElement("div");
-    ps.className = "small";
-    ps.textContent = L.c94Pos + ": " + pickName(p.pos) + " (" + (L.c94Conf[p.conf] || p.conf) + ")";
-    el.appendChild(ps);
-    const sr = document.createElement("div");
-    sr.className = "small";
+    addBlock(c94Intro + pickName(p.what));
+    if (p.note && p.note !== "null") addBlock(pickName(p.note), "small");
+    addBlock(L.c94Pos + ": " + pickName(p.pos) + " (" + (L.c94Conf[p.conf] || p.conf) + ")", "small");
+    const sr = addBlock("", "src");
     const a = document.createElement("a");
     a.href = c94.src_url; a.target = "_blank"; a.rel = "noopener"; a.textContent = pickName(c94.source) + ", " + pickName(p.page);
     sr.appendChild(document.createTextNode(L.c94Src + ": "));
     sr.appendChild(a);
-    el.appendChild(sr);
     if (p.reg) appendPassport(el, p.reg);
     appendBuildingExtras(el, "94:" + p.id, p);
     actions(el, null, fbRef("C94", p.id ?? p.num, el));
-    showPopup("320px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
   let popData = null;
   function updatePop() {
@@ -2166,21 +2152,16 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   function settlePopup(p, lngLat) {
     reopenPopup = () => settlePopup(p, lngLat);
     const L = t();
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = p["name_" + lang] || p.name_en;
-    el.appendChild(h3);
-    const add = (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = txt; el.appendChild(d); };
+    const { el, addBlock } = createCard({ category: L.showSettle, catColor: CAT_COLOR.hq, title: p["name_" + lang] || p.name_en });
     const j = p.joined === null || p.joined === undefined || p.joined === "null" ? null : Number(p.joined);
-    add(j ? L.settleJoined(j, p.from && p.from !== "null" ? (L.settleFrom[p.from] || p.from) : "") : L.settleUnknown);
-    add(L.settleNow(year, j ? j <= year : null));
-    if (p.note && p.note !== "null") add(p.note, "k small");
-    add(L.settleGeom[p.geom] || "", "k small");
-    if (p.conflict === true || p.conflict === "true") add(L.settleConflict, "k small");
-    add(L.settleSrc, "k small");
+    addBlock(j ? L.settleJoined(j, p.from && p.from !== "null" ? (L.settleFrom[p.from] || p.from) : "") : L.settleUnknown, "card-body");
+    addBlock(L.settleNow(year, j ? j <= year : null), "small");
+    if (p.note && p.note !== "null") addBlock(p.note, "k small");
+    addBlock(L.settleGeom[p.geom] || "", "k small");
+    if (p.conflict === true || p.conflict === "true") addBlock(L.settleConflict, "k small");
+    addBlock(L.settleSrc, "src");
     actions(el, null, fbRef("SET", p.id ?? p.name, el));
-    showPopup("300px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
 
   let lostFeats = [];
@@ -2196,7 +2177,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function updateLost() {
     if (!map.getLayer("lost-dot")) return;
-    const on = layerOn("showLost"), ghost = layerOn("showGhost");
+    const on = layerOn("showLost"), ghost = layerOn("showGhost") || (uiMode !== "expert" && simpleLost);
     map.setLayoutProperty("lost-dot", "visibility", on ? "visible" : "none");
     if (!on) return;
     const feats = lostFeats;
@@ -2211,18 +2192,17 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   function lostPopup(p, lngLat) {
     reopenPopup = () => lostPopup(p, lngLat);
     const L = t();
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = p["name_" + lang] || p.name_ru || p.name_en || "—";
-    el.appendChild(h3);
-    const add = (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = txt; el.appendChild(d); return d; };
     const rng = (a, b) => (a === null || a === undefined || a === "null" ? "?" : (b === null || b === undefined || b === "null" || b === a ? String(a) : a + "–" + b));
-    add((L.lostKinds[p.kind] || p.kind) + " · " + (L.lostWhy[p.why] || p.why));
-    add(L.lostBuilt + ": " + rng(p.b0, p.b1) + " · " + L.lostLost + ": " + rng(p.l0, p.l1));
+    const { el, addRow, addBlock } = createCard({
+      category: (L.lostKinds[p.kind] || p.kind) + " · " + (L.lostWhy[p.why] || p.why),
+      catColor: CAT_COLOR.lost,
+      title: p["name_" + lang] || p.name_ru || p.name_en || "—",
+    });
+    addRow(L.lostBuilt, rng(p.b0, p.b1));
+    addRow(L.lostLost, rng(p.l0, p.l1));
+    if (p.repl && p.repl !== "null") addRow(L.lostRepl, p["repl_" + lang] || p.repl);
     const st = lostState(p);
-    if (st) add(year + ": " + L.lostState[st], "k small");
-    if (p.repl && p.repl !== "null") add(L.lostRepl + ": " + (p["repl_" + lang] || p.repl));
+    if (st) addBlock(year + ": " + L.lostState[st], "k small");
     let srcs = [];
     try { srcs = JSON.parse(p.src || "[]"); } catch (e) {}
     addWiki(el, p);
@@ -2238,7 +2218,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
         srcs.slice(0, 4).forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = (i || wl ? ", " : "") + decodeURIComponent(u.split("/")[2].replace("www.", "")); d.appendChild(a); });
       }
     }), { id: "lost", name: p.name_ru || p.name_en, reg: "-" });
-    showPopup("320px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
 
   function updateWater() {
@@ -2256,17 +2236,12 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   function waterPopup(p, lngLat) {
     reopenPopup = () => waterPopup(p, lngLat);
     const L = t();
-    const el = document.createElement("div");
-    el.className = "pop";
     const isRes = p.t === "res";
-    const h3 = document.createElement("h3");
-    h3.textContent = isRes ? L.waterRes : L.waterLake;
-    el.appendChild(h3);
-    const add = (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = txt; el.appendChild(d); };
-    add(isRes ? L.waterTxtRes(year) : L.waterTxtLake(year));
-    add(L.waterSrc, "k small");
+    const { el, addBlock } = createCard({ category: L.showWater, catColor: CAT_COLOR.transport, title: isRes ? L.waterRes : L.waterLake });
+    addBlock(isRes ? L.waterTxtRes(year) : L.waterTxtLake(year), "card-body");
+    addBlock(L.waterSrc, "src");
     actions(el, null, fbRef("WATER", p.id ?? (isRes ? "res" : "lake"), el));
-    showPopup("300px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
 
   let views = [];
@@ -2479,34 +2454,36 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     const myReopen = () => transportPopup(p, lngLat);
     reopenPopup = myReopen;
     const L = t();
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
     const nowName = p["name_" + lang] || p.name_en || p.name_ru || "—";
-    h3.textContent = nowName;
-    el.appendChild(h3);
-    const add = (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = txt; el.appendChild(d); };
     let former = [], MU = {};
     if (p.kind === "metro_station") {                              // the name of the selected year first, the list of the former names below
       const M = await loadMetroNames();
       if (tok !== transportTok || reopenPopup !== myReopen) return;
       former = M.stations[p.id] || [];
       MU = M.ui || {};
-      const old = former.find((f) => f.to.length && year < Math.min(...f.to) && (f.from == null || year >= f.from));
-      if (old) { h3.textContent = old.n[lang] || old.n.en; add((MU.now ? MU.now[lang] || MU.now.en : "now") + ": " + nowName, "small"); }
     }
+    const old = former.find((f) => f.to.length && year < Math.min(...f.to) && (f.from == null || year >= f.from));
     const st = (p.kind === "avenue" || p.kind === "road") && stNames ? stNames.find((s) => (s.geom || s.now.en) === p.name_en) : null;
     const stNow = st ? (st.now[lang] || st.now.en) : nowName;
-    if (st) h3.textContent = stNow;
     const stIv = st && st.iv.find((x) => year >= x[0] && year < x[1] && x[2]);
-    if (stIv) { h3.textContent = pickName(stIv[2]); add((lang === "ru" ? "сейчас" : lang === "ka" ? "ახლა" : "now") + ": " + stNow, "small"); }
-    add((L.trKinds[p.kind] || p.kind) + " · " + L.trPeriod(+p.y0, +p.y1, +p.y2, +p.y3));
+    let title = st ? stNow : nowName;
+    let subtitle = "";
+    if (old) {
+      title = old.n[lang] || old.n.en;
+      subtitle = (MU.now ? MU.now[lang] || MU.now.en : "now") + ": " + nowName;
+    } else if (stIv) {
+      title = pickName(stIv[2]);
+      subtitle = (lang === "ru" ? "сейчас" : lang === "ka" ? "ახლა" : "now") + ": " + stNow;
+    }
+    const { el, addRow, addBlock } = createCard({ category: L.trKinds[p.kind] || p.kind, catColor: CAT_COLOR.transport, title, subtitle });
+    const add = (txt, cls) => addBlock(txt, cls || "");
+    addRow(L.date || "Period", L.trPeriod(+p.y0, +p.y1, +p.y2, +p.y3));
+    if (p.r62) addRow(L.trRoutes62, p.r62);                       // the numbers of the routes that name the street in the list of 1962 / 1986
+    if (p.r86) addRow(L.trRoutes86, p.r86);
     if (st) {
       for (const iv of st.iv) if (iv[2]) add("• " + iv[0] + "–" + (iv[1] >= 9999 ? "" : iv[1]) + " · " + pickName(iv[2]), "small");
       if (st.undated && st.undated.length) add(L.stUndated + ": " + st.undated.map((u) => pickName(u)).join("; "), "small");
     }
-    if (p.r62) add(L.trRoutes62 + ": " + p.r62);                       // the numbers of the routes that name the street in the list of 1962 / 1986
-    if (p.r86) add(L.trRoutes86 + ": " + p.r86);
     let srcs = [];
     try { srcs = JSON.parse(p.src || "[]"); } catch (e) {}
     const U = (k) => (MU[k] && (MU[k][lang] || MU[k].en)) || "";
@@ -2522,7 +2499,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     for (const f of projRows) add("• " + U(f.k) + ": " + (f.n[lang] || f.n.en), "small");
     if (p.kind === "metro_station" && (metroNames.planned || []).length) {                  // the list of the stations that were planned and not built
       const d = document.createElement("div"), a = document.createElement("a");
-      d.className = "small"; a.href = "#"; a.textContent = U("planned_btn");
+      d.className = "small"; a.href = "#"; a.className = "cbtn"; a.textContent = U("planned_btn");
       a.addEventListener("click", (ev) => { ev.preventDefault(); openPlannedStations(); });
       d.appendChild(a); el.appendChild(d);
     }
@@ -2542,7 +2519,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       infoLine(body, "OpenStreetMap contributors (ODbL): geometry");
     });
     actions(el, openMore, { id: p.id, name: p.name_en, reg: "-", link: st ? "st:" + (st.geom || st.now.en) : p.kind === "metro_station" ? "ms:" + p.id : "" });
-    withSearchBack(fromResult, () => showPopup("300px", lngLat, el));
+    withSearchBack(fromResult, () => showPopup(CARD_WIDTH, lngLat, el));
   }
 
   let streetsLoaded = false;
@@ -3042,42 +3019,27 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     if (window.TT_closePanels) window.TT_closePanels();          // a phone: the card takes the place of the open panel
     reopenPopup = () => popup(p, lngLat);
     const L = t();
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
     const nmInfo = window.GeoTr ? window.GeoTr.nameInfo(p.name, lang, p.wp) : { text: p.name, src: "orig" };
     const shownName = nmInfo.text;
-    h3.textContent = shownName || "—";
-    el.appendChild(h3);
-    if (p.name && shownName !== p.name) {                       // Georgian original under the translated name
-      const o = document.createElement("div");
-      o.className = "k small";
-      o.textContent = L.trOrig + ": " + p.name;
-      el.appendChild(o);
-    }
-    const row = (k, v) => {
-      if (v === null || v === undefined || v === "" || v === "null") return;
-      const d = document.createElement("div");
-      const kk = document.createElement("span");
-      kk.className = "k";
-      kk.textContent = k + ": ";
-      d.appendChild(kk);
-      d.appendChild(document.createTextNode(v));
-      el.appendChild(d);
-    };
-    row(L.address, window.GeoTr ? window.GeoTr.address(p.address, lang) : p.address);
-    row(L.cls, (L.classes[p.cls] || p.cls) + " · " + (p.national ? L.national : p.monument ? L.monument : L.object));
-    if (p.fo) { row(L.func, L.types[p.fn]); row(L.func0, L.types[p.fo]); }
-    else row(L.func0, L.types[p.fn]);
-    if (p.ruin === true || p.ruin === "true") row(L.ruinRow, L.ruinTxt);
-    row(L.date, p.display_date || (window.GeoTr ? window.GeoTr.date(p.raw_date, lang) : p.raw_date));
-    if (p.unc === true || p.unc === "true") row("⚠", L.unc);
+    const { el, addRow } = createCard({
+      category: p.national ? L.national : p.monument ? L.monument : L.object,
+      catColor: CAT_COLOR.reg,
+      title: shownName || "—",
+      subtitle: p.name && shownName !== p.name ? L.trOrig + ": " + p.name : "",
+    });
+    addRow(L.address, window.GeoTr ? window.GeoTr.address(p.address, lang) : p.address);
+    addRow(L.cls, (L.classes[p.cls] || p.cls) + " · " + (p.national ? L.national : p.monument ? L.monument : L.object));
+    if (p.fo) { addRow(L.func, L.types[p.fn]); addRow(L.func0, L.types[p.fo]); }
+    else addRow(L.func0, L.types[p.fn]);
+    if (p.ruin === true || p.ruin === "true") addRow(L.ruinRow, L.ruinTxt);
+    addRow(L.date, p.display_date || (window.GeoTr ? window.GeoTr.date(p.raw_date, lang) : p.raw_date));
+    if (p.unc === true || p.unc === "true") addRow("⚠", L.unc);
     const descBox = document.createElement("div");
     el.appendChild(descBox);
     const fillMonDesc = (d) => {
       const rec = d && d[String(p.id)];
       const txt = rec && (rec[lang] || rec.en || rec.ru || rec.ka);
-      if (txt && !descBox.hasChildNodes()) { const x = document.createElement("div"); x.className = "small"; x.textContent = txt; descBox.appendChild(x); }
+      if (txt && !descBox.hasChildNodes()) { const x = document.createElement("div"); x.className = "card-body small"; x.textContent = txt; descBox.appendChild(x); }
     };
     const curDesc = getMonDesc();
     if (curDesc) fillMonDesc(curDesc);
@@ -3096,7 +3058,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     }), { id: p.id, name: p.name, reg: p.reg, link: String(p.id) });
     addPhotoLink(el, "mon:" + p.id, !p.ph);
     el.dataset.obj = String(p.id);
-    setObjParam(p.id, showPopup("300px", lngLat, el));
+    setObjParam(p.id, showPopup(CARD_WIDTH, lngLat, el));
     addNamesakeTo(el, "M" + p.id);
   }
 
@@ -3408,14 +3370,20 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
               const nm = p["name_" + lang] || p.name_ru || p.name_en || "";
               const desc = p["desc_" + lang] || p.desc_ru || p.desc_en || "";
               const per = p["period_" + lang] || p.period;
-              const popEl = document.createElement("div");
-              popEl.style.cssText = "max-width:290px;font-size:13px;line-height:1.45";
-              const mk = (tag, txt, css) => { const el = document.createElement(tag); if (txt) el.textContent = txt; if (css) el.style.cssText = css; return el; };
-              popEl.append(mk("b", nm));
-              if (per) popEl.append(mk("span", " (" + per + ")", "opacity:.7"));
-              if (desc) popEl.append(mk("div", desc, "margin-top:4px"));
-              if (p.source) { const s = mk("div", "", "margin-top:6px;font-size:11.5px;opacity:.8"); s.append(mk("b", p.source), p.quote ? ": «" + p.quote + "»" : ""); popEl.append(s); }
-              popEl.append(mk("div", t().histQuartersNote, "margin-top:6px;font-size:11px;opacity:.68"));
+              const { el: popEl, addBlock, addPhases } = createCard({
+                category: t().showHistQuarters,
+                catColor: CAT_COLOR.hq,
+                title: nm,
+                subtitle: per || "",
+              });
+              if (desc) addBlock(desc);
+              addPhases(phases, lang, t().hqPhases || "Chronology");
+              if (p.source) {
+                const s = addBlock("", "src");
+                const b = document.createElement("b"); b.textContent = p.source;
+                s.append(b, p.quote ? ": «" + p.quote + "»" : "");
+              }
+              addBlock(t().histQuartersNote, "small k");
               if (phases.length) {
                 const showPh = () => {
                   reopenInfo = showPh;
@@ -3436,7 +3404,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
                 ab.appendChild(a);
                 popEl.appendChild(ab);
               }
-              showPopup("320px", e.lngLat, popEl);
+              showPopup(CARD_WIDTH, e.lngLat, popEl);
             };
             renderHq();
           });
@@ -3555,16 +3523,12 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
         const h3 = document.createElement("h3"); h3.textContent = `${L.monument || "Objects"} (${hits.length})`;
         el.appendChild(h3);
         for (const pr of hits) {
-          const btn = document.createElement("button");
-          btn.type = "button"; btn.className = "pick-item";
-          btn.style.cssText = "display:block;width:100%;text-align:left;padding:5px 7px;margin:3px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:12px";
           const nm = window.GeoTr ? (window.GeoTr.nameInfo(pr.name, lang, pr.wp).text || pr.name) : pr.name;
-          btn.textContent = (nm || pr.id) + (pr.address ? " — " + (window.GeoTr ? window.GeoTr.address(pr.address, lang) : pr.address) : "") + (pr.ye ? ` (${pr.ye})` : "");
-          btn.addEventListener("click", () => popup(pr, e.lngLat));
-          el.appendChild(btn);
+          const label = (nm || pr.id) + (pr.address ? " — " + (window.GeoTr ? window.GeoTr.address(pr.address, lang) : pr.address) : "") + (pr.ye ? ` (${pr.ye})` : "");
+          el.appendChild(makePickItem(label, () => popup(pr, e.lngLat)));
         }
         actions(el, null, { id: hits[0].id, name: hits[0].name, reg: hits[0].reg, link: String(hits[0].id) });
-        showPopup("290px", e.lngLat, el);
+        showPopup(PICK_WIDTH, e.lngLat, el);
       };
       renderMonPick();
     };
@@ -4399,36 +4363,25 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupSci(c, lngLat) {
     reopenPopup = () => popupSci(c, lngLat);
-    const L = t(), el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = c.name[lang] || c.name.en;
-    el.appendChild(h3);
-    const row = (k, v) => { if (!v) return; const d = document.createElement("div"), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; d.appendChild(kk); d.appendChild(document.createTextNode(v)); el.appendChild(d); };
-    const rr = document.createElement("div");
-    rr.className = "k";
-    rr.textContent = L.sciKinds[c.kind] || c.kind;
-    el.appendChild(rr);
-    row(L.sciFounded, c.founded);
-    row(L.sciBuilt, c.built);
-    if (c.undated) row(L.sciFrom, L.relUndated);
-    else if (!String(c.founded || "").includes(String(c.from))) row(L.sciFrom, String(c.from));
-    if (c.addr) row(L.relAddr, c.addr[lang] || c.addr.en);
-    if (c.approx) row(L.relApprox, "\u2248");
-    if (c.sf && year < c.sf) row("\u25CB", L.sciFaint);
+    const L = t();
+    const { el, addRow, addBlock } = createCard({ category: L.sciKinds[c.kind] || c.kind, catColor: CAT_COLOR.sci, title: c.name[lang] || c.name.en });
+    addRow(L.sciFounded, c.founded);
+    addRow(L.sciBuilt, c.built);
+    if (c.undated) addRow(L.sciFrom, L.relUndated);
+    else if (!String(c.founded || "").includes(String(c.from))) addRow(L.sciFrom, String(c.from));
+    if (c.addr) addRow(L.relAddr, c.addr[lang] || c.addr.en);
+    if (c.approx) addRow(L.relApprox, "\u2248");
+    if (c.sf && year < c.sf) addRow("\u25CB", L.sciFaint);
     cardPhotos(el, c);
-    const n = document.createElement("div");
-    n.className = "small";
-    n.textContent = c.note[lang] || c.note.en;
-    el.appendChild(n);
-    const s = document.createElement("div");
-    s.className = "src";
+    addBlock(c.note[lang] || c.note.en, "card-body small");
+    relatedPassport(el, "sc:" + c.id, c.rid);
+    const s = addBlock("", "src");
     s.appendChild(document.createTextNode(L.sciSrc + ": "));
     if (!c.src.length) s.appendChild(document.createTextNode(L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid)));
     c.src.forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURIComponent(u.replace("https://", "")).slice(0, 60); if (i) s.appendChild(document.createTextNode(" \u00B7 ")); s.appendChild(a); });
-    el.appendChild(s);
+    appendBuildingExtras(el, "sc:" + c.id, c);
     actions(el, null, fbRef("SCI", c.id, el));
-    showPopup("340px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
     addNamesakeTo(el, "SCI:" + c.id);
   }
 
@@ -4481,32 +4434,20 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupEdu(c, lngLat) {
     reopenPopup = () => popupEdu(c, lngLat);
-    const L = t(), el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = c.name[lang] || c.name.en;
-    el.appendChild(h3);
-    const row = (k, v) => { if (!v) return; const d = document.createElement("div"), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; d.appendChild(kk); d.appendChild(document.createTextNode(v)); el.appendChild(d); };
-    const rr = document.createElement("div");
-    rr.className = "k";
-    rr.textContent = L.eduKinds[c.kind] || c.kind;
-    el.appendChild(rr);
-    row(L.sciBuilt, c.undated ? L.relUndated : c.built);
-    if (c.approx) row(L.relApprox, "\u2248");
-    if (!c.undated) row(L.sciFrom, String(c.from));
-    if (c.addr) row(L.relAddr, c.addr[lang] || c.addr.en);
+    const L = t();
+    const { el, addRow, addBlock } = createCard({ category: L.eduKinds[c.kind] || c.kind, catColor: CAT_COLOR.edu, title: c.name[lang] || c.name.en });
+    addRow(L.sciBuilt, c.undated ? L.relUndated : c.built);
+    if (c.approx) addRow(L.relApprox, "\u2248");
+    if (!c.undated) addRow(L.sciFrom, String(c.from));
+    if (c.addr) addRow(L.relAddr, c.addr[lang] || c.addr.en);
     cardPhotos(el, c);
-    const n = document.createElement("div");
-    n.className = "small";
-    n.textContent = c.note[lang] || c.note.en;
-    el.appendChild(n);
-    const s = document.createElement("div");
-    s.className = "src";
+    addBlock(c.note[lang] || c.note.en, "card-body small");
+    relatedPassport(el, "ed:" + c.id, c.rid);
+    const s = addBlock("", "src");
     s.appendChild(document.createTextNode(L.sciSrc + ": " + L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid)));
-    el.appendChild(s);
     appendBuildingExtras(el, "ed:" + c.id, c);
     actions(el, null, fbRef("EDU", c.id, el));
-    showPopup("340px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
     addNamesakeTo(el, "EDU:" + c.id);
   }
   // museums and house-museums (data/museums.json); points that appear in the year of founding or building
@@ -4633,35 +4574,23 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupMus(c, lngLat) {
     reopenPopup = () => popupMus(c, lngLat);
-    const L = t(), el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = c.name[lang] || c.name.en;
-    el.appendChild(h3);
-    const row = (k, v) => { if (!v) return; const d = document.createElement("div"), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; d.appendChild(kk); d.appendChild(document.createTextNode(v)); el.appendChild(d); };
-    const rr = document.createElement("div");
-    rr.className = "k";
-    rr.textContent = L.musKinds[c.kind] || c.kind;
-    el.appendChild(rr);
-    row(L.sciFounded, c.founded);
-    row(L.sciBuilt, c.built);
-    if (c.undated) row(L.sciFrom, L.relUndated);
-    else if (!String(c.founded || "").includes(String(c.from))) row(L.sciFrom, String(c.from));
-    if (c.addr) row(L.relAddr, c.addr[lang] || c.addr.en);
+    const L = t();
+    const { el, addRow, addBlock } = createCard({ category: L.musKinds[c.kind] || c.kind, catColor: CAT_COLOR.mus, title: c.name[lang] || c.name.en });
+    addRow(L.sciFounded, c.founded);
+    addRow(L.sciBuilt, c.built);
+    if (c.undated) addRow(L.sciFrom, L.relUndated);
+    else if (!String(c.founded || "").includes(String(c.from))) addRow(L.sciFrom, String(c.from));
+    if (c.addr) addRow(L.relAddr, c.addr[lang] || c.addr.en);
     cardPhotos(el, c);
-    const n = document.createElement("div");
-    n.className = "small";
-    n.textContent = c.note[lang] || c.note.en;
-    el.appendChild(n);
-    const s = document.createElement("div");
-    s.className = "src";
+    addBlock(c.note[lang] || c.note.en, "card-body small");
+    relatedPassport(el, "mu:" + c.id, c.rid);
+    const s = addBlock("", "src");
     s.appendChild(document.createTextNode(L.sciSrc + ": "));
     if (!c.src.length) s.appendChild(document.createTextNode(L.relRegSrc + " " + (c.regno ? L.relRegNo + " " + c.regno : L.relRegId + " " + c.rid)));
     c.src.forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURIComponent(u.replace("https://", "")).slice(0, 60); if (i) s.appendChild(document.createTextNode(" \u00B7 ")); s.appendChild(a); });
-    el.appendChild(s);
     appendBuildingExtras(el, "mu:" + c.id, c);
     actions(el, null, fbRef("MUS", c.id, el));
-    showPopup("340px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
     addNamesakeTo(el, "MUS:" + c.id);
   }
   // local names: districts, gardens, hills, bridges, cemeteries with what the name means (Wikipedia, quotes checked); the file is loaded when the layer is switched on or the search is opened
@@ -4762,27 +4691,22 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupMtskheta(c, lngLat) {
     reopenPopup = () => popupMtskheta(c, lngLat);
-    const L = t(), el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = c.name[lang] || c.name.en;
-    el.appendChild(h3);
-    const row = (k, v) => { if (!v) return; const d = document.createElement("div"), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; d.appendChild(kk); d.appendChild(document.createTextNode(v)); el.appendChild(d); };
-    row(L.address, c.address && (c.address[lang] || c.address.en));
-    row(L.date, c.year && (c.year[lang] || c.year.en));
+    const L = t();
+    const { el, addRow, addBlock } = createCard({ category: L.mtskhetaTour || "Мцхета", catColor: CAT_COLOR.place, title: c.name[lang] || c.name.en });
+    addRow(L.address, c.address && (c.address[lang] || c.address.en));
+    addRow(L.date, c.year && (c.year[lang] || c.year.en));
     const ds = c.desc && (c.desc[lang] || c.desc.en);
-    if (ds) { const p = document.createElement("div"); p.textContent = ds; el.appendChild(p); }
+    if (ds) addBlock(ds, "card-body");
     cardPhotos(el, c);
     if (c.src && c.src.length) {
-      const s = document.createElement("div"); s.className = "small"; s.textContent = L.relSrc + ": ";
+      const s = addBlock("", "src"); s.textContent = L.relSrc + ": ";
       c.src.forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURIComponent(u.replace("https://", "")).slice(0, 60); if (i) s.appendChild(document.createTextNode(" \u00B7 ")); s.appendChild(a); });
-      el.appendChild(s);
     }
-    const rLink = document.createElement("div"); rLink.className = "small";
-    const a = document.createElement("a"); a.href = "mtskheta/?lang=" + lang + "#" + c.id; a.target = "_blank"; a.rel = "noopener"; a.textContent = L.mtOpenRoute;
-    rLink.appendChild(a); el.appendChild(rLink);
+    const rLink = addBlock("", "small");
+    const a = document.createElement("a"); a.href = "mtskheta/?lang=" + lang + "#" + c.id; a.target = "_blank"; a.rel = "noopener"; a.className = "cbtn"; a.textContent = L.mtOpenRoute;
+    rLink.appendChild(a);
     actions(el, null, fbRef("MT", c.id, el));
-    showPopup("300px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
   function ensurePlaces() {
     if (placesLoading) return placesLoading;
@@ -4873,26 +4797,18 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupPlace(c, lngLat) {
     reopenPopup = () => popupPlace(c, lngLat);
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = placeName(c);
-    el.appendChild(h3);
-    const add = (txt, cls) => { const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = txt; el.appendChild(d); return d; };
-    add(PU("kind_" + c.k), "k");
+    const { el, addRow, addBlock } = createCard({ category: PU("kind_" + c.k), catColor: PL_COLOR[c.k] || CAT_COLOR.place, title: placeName(c) });
+    const add = (txt, cls) => addBlock(txt, cls || "");
     const desc = c.a || c.d;
-    if (desc) add(desc[lang] || desc.en || desc.ru);
-    const e = add("", "");
-    if (!desc && !c.e) e.remove();                                   // a place that exists only for its folk name
-    else if (c.e) { const kk = document.createElement("span"); kk.className = "k"; kk.textContent = PU("etym") + ": "; e.appendChild(kk); e.appendChild(document.createTextNode(c.e[lang] || c.e.en)); }
-    else if (c.ne) e.remove();                                      // an entry for which the question of the etymology is not asked (the former hippodrome)
-    else { e.className = "small"; e.textContent = PU("no_etym"); }
+    if (desc) add(desc[lang] || desc.en || desc.ru, "card-body");
+    for (const [fld, key] of [["o", "old_name"], ["al", "alt_name"]]) if (c[fld]) addRow(PU(key), [...new Set([c[fld][lang], c[fld].ka, c[fld].ru, c[fld].en].filter(Boolean))].join(" / "));
+    if (c.e) addRow(PU("etym"), c.e[lang] || c.e.en);
+    else if ((desc || c.e) && !c.ne) add(PU("no_etym"), "small");
     if (c.e && c.s.eq && c.s.eq.k === "dictionary") add(PU("dict_note"), "small");     // the meaning of a common word, not a source of the origin of the toponym
     if (c.g && c.k === "area") add(PU("area_note"), "small");                         // the contour of an area is not the exact boundary of the object of the past
     folkBlock(el, c, PU);
     if (c.ph) cardPhotos(el, { ph: c.ph, name: { [lang]: placeName(c) } });
     if (c.ap) add(PU("approx"), "small");                           // a district of several streets: the point is on one of them
-    for (const [fld, key] of [["o", "old_name"], ["al", "alt_name"]]) if (c[fld]) { const x = add("", ""), kk = document.createElement("span"); kk.className = "k"; kk.textContent = PU(key) + ": "; x.appendChild(kk); x.appendChild(document.createTextNode([...new Set([c[fld][lang], c[fld].ka, c[fld].ru, c[fld].en].filter(Boolean))].join(" / "))); }
     if (c.pk && !desc) add(PU("park_note"), "small");                 // a park or garden that only OpenStreetMap names: note about the source
     const s = add("", "src");
     s.appendChild(document.createTextNode(PU("src") + ": "));
@@ -4916,7 +4832,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       infoLine(body, PU("attr"), "small");
       infoLine(body, "OpenStreetMap contributors (ODbL): geometry");
     }), { id: c.id, name: c.n.en, reg: "-", link: "pl:" + c.id });
-    showPopup("340px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
   // monuments, sculptures and memorial plaques: two lazy layers (data/sculptures.json, data/plaques.json), clustered; a monument appears in the year of its installation, a plaque in the first year of the life that
   // its inscription names (never the year of the plaque); the objects without a year are shown by a sub box; an object without a name is labelled by its type and the nearest street
@@ -4993,15 +4909,10 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
           const h3 = document.createElement("h3"); h3.textContent = `${mpU("k_" + (key === "plq" ? "plaque" : (hits[0].k || "mon")), key)} (${hits.length})`;
           el.appendChild(h3);
           for (const c of hits) {
-            const btn = document.createElement("button");
-            btn.type = "button"; btn.className = "pick-item";
-            btn.style.cssText = "display:block;width:100%;text-align:left;padding:5px 7px;margin:3px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer;font:inherit;font-size:12px";
-            btn.textContent = mpName(key, c) + (c.y ? " (" + c.y + ")" : "");
-            btn.addEventListener("click", () => popupMP(key, c, e.lngLat));
-            el.appendChild(btn);
+            el.appendChild(makePickItem(mpName(key, c) + (c.y ? " (" + c.y + ")" : ""), () => popupMP(key, c, e.lngLat)));
           }
           actions(el, null, { id: (key === "mon" ? "MON:" : key === "mod" ? "MOD:" : "PLQ:") + hits[0].id, name: hits[0].n.en || "", reg: "-", link: (key === "mon" ? "mn:" : key === "mod" ? "md:" : "pq:") + hits[0].id });
-          showPopup("290px", e.lngLat, el);
+          showPopup(PICK_WIDTH, e.lngLat, el);
         };
         renderPick();
       }
@@ -5070,23 +4981,51 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     }
   }
   // a building of Soviet modernism: the year, architects, what it was built for and what it is now, the condition, the description, folk names, a photograph, the sources (every source has its quotation in the details)
+  const MOD_ARCH_I18N = {
+    "Archil Kurdiani": { ru: "Арчил Курдиани", ka: "არჩილ ქურდიანი" },
+    "David Kajaia": { ru: "Давид Каджая", ka: "დავით ქაჯაია" },
+    "G. Modzmanashvili": { ru: "Г. Модзманашвили", ka: "გ. მოძმანაშვილი" },
+    "Gari Bichiashvili": { ru: "Гари Бичиашвили", ka: "გარი ბიჩიაშვილი" },
+    "George Chakhava": { ru: "Георгий Чахава", ka: "გიორგი ჩახავა" },
+    "Germane Ghudushauri": { ru: "Германе Гудушаури", ka: "გერმანე ღუდუშაური" },
+    "Gia Kurdiani": { ru: "Гия Курдиани", ka: "გია ქურდიანი" },
+    "Givi Lezhava": { ru: "Гиви Лежава", ka: "გივი ლეჟავა" },
+    "Gizo Potskhishvili": { ru: "Гизо Поцхишвили", ka: "გიზო ფოცხიშვილი" },
+    "Guram Abuladze": { ru: "Гурам Абуладзе", ka: "გურამ აბულაძე" },
+    "I. Chkhenkeli": { ru: "И. Чхенкели", ka: "ი. ჩხენკელი" },
+    "I. Tskhomelidze": { ru: "И. Цхомелидзе", ka: "ი. ცხომელიძე" },
+    "Iosif Liberman": { ru: "Иосиф Либерман", ka: "იოსებ ლიბერმანი" },
+    "Jimsher Papinashvili": { ru: "Джимшер Папинашвили", ka: "ჯიმშერ პაპინაშვილი" },
+    "Levan Mamaladze": { ru: "Леван Мамаладзе", ka: "ლევან მამალაძე" },
+    "N. Lomsadze": { ru: "Н. Ломсадзе", ka: "ნ. ლომსაძე" },
+    "O. Loleishvili": { ru: "О. Лолеишвили", ka: "ო. ლოლეიშვილი" },
+    "Otar Kalandarishvili": { ru: "Отар Каландаришвили", ka: "ოთარ კალანდარიშვილი" },
+    "Ramaz Kiknadze": { ru: "Рамаз Кикнадзе", ka: "რამაზ კიკნაძე" },
+    "Shota Gvantseladze": { ru: "Шота Гванцеладзе", ka: "შოთა გვანცელაძე" },
+    "Shota Kavlashvili": { ru: "Шота Кавлашвили", ka: "შოთა ყავლაშვილი" },
+    "T. Iashvili": { ru: "Т. Иашвили", ka: "თ. იაშვილი" },
+    "Temo Japaridze": { ru: "Темо Джапаридзе", ka: "თემო ჯაფარიძე" },
+    "V. Peikrishvili": { ru: "В. Пеикришвили", ka: "ვ. ფეიქრიშვილი" },
+    "Vazha Orbeladze": { ru: "Важа Орбеладзе", ka: "ვაჟა ორბელაძე" },
+    "Victor Djorbenadze": { ru: "Виктор Джорбенадзе", ka: "ვიქტორ ჯორბენაძე" },
+    "Vladimer Nasaridze": { ru: "Владимер Насаридзе", ka: "ვლადიმერ ნასარიძე" },
+    "Vladimir Aleksi-Meskhishvili": { ru: "Владимир Алекси-Месхишвили", ka: "ვლადიმერ ალექსი-მესხიშვილი" },
+    "Vladimir Kurtishvili": { ru: "Владимир Куртишвили", ka: "ვლადიმერ კურტიშვილი" },
+    "Yuri Kasradze": { ru: "Юрий Касрадзе", ka: "იური კასრაძე" },
+    "Zurab Jalaghania": { ru: "Зураб Джалагания", ka: "ზურაბ ჯალაღანია" },
+    "Zurab Tsereteli": { ru: "Зураб Церетели", ka: "ზურაბ წერეთელი" },
+  };
   function popupMod(c, lngLat) {
     const d = MP.mod.data, U = (k) => mpU(k, "mod");
     reopenPopup = () => popupMod(c, lngLat);
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = c.n[lang] || c.n.en;
-    el.appendChild(h3);
-    const add = (txt, cls) => { const x = document.createElement("div"); if (cls) x.className = cls; x.textContent = txt; el.appendChild(x); return x; };
-    const row = (k, v) => { if (!v) return; const x = add("", ""), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; x.appendChild(kk); x.appendChild(document.createTextNode(v)); };
-    add(U("k_modernism"), "k");
-    if (c.d && (c.d[lang] || c.d.en)) add(c.d[lang] || c.d.en);
-    row(U("built"), c.y != null ? String(c.y) : "");
-    row(U("architects"), (c.ar || []).join(", "));
-    row(U("was"), c.ft && (c.ft[lang] || c.ft.en));
-    row(U("now"), c.fn && (c.fn[lang] || c.fn.en));
-    row(U("status"), U("st_" + c.st));
+    const { el, addRow, addBlock } = createCard({ category: U("k_modernism"), catColor: CAT_COLOR.mod, title: c.n[lang] || c.n.en });
+    const add = (txt, cls) => addBlock(txt, cls || "");
+    addRow(U("built"), c.y != null ? String(c.y) : "");
+    addRow(U("architects"), (c.ar || []).map((a) => lang === "en" ? a : (MOD_ARCH_I18N[a]?.[lang] || a)).join(", "));
+    addRow(U("was"), c.ft && (c.ft[lang] || c.ft.en));
+    addRow(U("now"), c.fn && (c.fn[lang] || c.fn.en));
+    addRow(U("status"), U("st_" + c.st));
+    if (c.d && (c.d[lang] || c.d.en)) addBlock(c.d[lang] || c.d.en, "card-body");
     folkBlock(el, c, U);
     if (c.detail?.[lang]) {
       const line = add(c.detail[lang]);
@@ -5107,7 +5046,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       nonWikiS.forEach((q, i) => { if (i) s.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = q.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = hostLabel(q.u, q.l); s.appendChild(a); });
     }
     if (wikiS.length) {
-      const moreLbl = L.moreInfo || "Further reading";
+      const moreLbl = t().moreInfo || "Further reading";
       const ws = add("", "src");
       ws.appendChild(document.createTextNode(moreLbl + ": "));
       wikiS.forEach((q, i) => { if (i) ws.appendChild(document.createTextNode("; ")); const a = document.createElement("a"); a.href = q.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = hostLabel(q.u, q.l); ws.appendChild(a); });
@@ -5152,20 +5091,14 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     if (key === "mod") return popupMod(c, lngLat);
     const m = MP[key], d = m.data, U = (k) => mpU(k, key);
     reopenPopup = () => popupMP(key, c, lngLat);
-    const el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = mpName(key, c);
-    el.appendChild(h3);
-    const add = (txt, cls) => { const x = document.createElement("div"); if (cls) x.className = cls; x.textContent = txt; el.appendChild(x); return x; };
-    const row = (k, v) => { if (!v) return; const x = add("", ""), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; x.appendChild(kk); x.appendChild(document.createTextNode(v)); };
-    add(U("k_" + (key === "plq" ? "plaque" : c.k)), "k");
-    if (key === "mon") row(U("year"), c.y != null ? String(c.y) : U("year_unknown"));
+    const { el, addRow, addBlock } = createCard({ category: U("k_" + (key === "plq" ? "plaque" : c.k)), catColor: CAT_COLOR.mp, title: mpName(key, c) });
+    const add = (txt, cls) => addBlock(txt, cls || "");
+    if (key === "mon") addRow(U("year"), c.y != null ? String(c.y) : U("year_unknown"));
     else if (c.y != null) add(U("lived_from").replace("{y}", c.y), "small");
-    if (c.d && c.d[lang]) { if (c.dw) add(U(key === "plq" ? "from_wiki_person" : "from_wiki"), "k"); add(c.d[lang], "small"); }          // the description of OSM / Wikipedia, in the language that exists; a Wikipedia text is labelled (about the person on a plaque)
-    if (key === "mon") { const tr3 = (v) => v && typeof v === "object" ? (v[lang] || v.en || v.ru || v.ka) : v; row(U("sculptor"), tr3(c.sc)); row(U("architect"), tr3(c.ar)); row(U("material"), c.mat ? U("mat_" + c.mat) : ""); }
+    if (key === "mon") { const tr3 = (v) => v && typeof v === "object" ? (v[lang] || v.en || v.ru || v.ka) : v; addRow(U("sculptor"), tr3(c.sc)); addRow(U("architect"), tr3(c.ar)); addRow(U("material"), c.mat ? U("mat_" + c.mat) : ""); }
     const s = c.st && d.streets[c.st];
-    if (s) row(U("where"), s[lang] || s.en);
+    if (s) addRow(U("where"), s[lang] || s.en);
+    if (c.d && c.d[lang]) { if (c.dw) add(U(key === "plq" ? "from_wiki_person" : "from_wiki"), "k"); add(c.d[lang], "card-body small"); }          // the description of OSM / Wikipedia, in the language that exists; a Wikipedia text is labelled (about the person on a plaque)
     if (key === "plq" && c.ins) add(U("inscription") + ": " + ((c.inst && c.inst[lang]) || c.ins), "small");
     mpPhoto(el, c, d, U, mpName(key, c), add);
     const wl = [lang, "en", "ka", "ru"].find((l2) => c.w && c.w[l2]);
@@ -5176,7 +5109,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
       x.appendChild(a);
     }
     actions(el, () => openInfo((body) => { infoLine(body, mpName(key, c) + ":"); for (const q of c.dq || []) infoLine(body, U("quote") + " (" + q.l + "): “" + q.q + "”", "small"); infoLine(body, U("attr"), "small"); infoLine(body, "OpenStreetMap contributors (ODbL): geometry"); }), { id: (key === "mon" ? "MON:" : "PLQ:") + c.id, name: c.n.en || "", reg: "-", link: (key === "mon" ? "mn:" : "pq:") + c.id });
-    showPopup("320px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
   for (const id of ["showMon", "showMonUndated", "showPlq", "showPlqUndated", "showMod"]) $(id).addEventListener("change", () => id === "showMod" ? update() : updateMP(id.startsWith("showMon") ? "mon" : "plq"));
   const THM_META = {
@@ -5194,6 +5127,7 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     pre_christian: { id: "showThmPreChristian", col: "#5f3dc4", key: "showThmPreChristian" },
     armenian: { id: "showThmArmenian", col: "#c2255c", key: "showThmArmenian" },
     russian: { id: "showThmRussian", col: "#364fc7", key: "showThmRussian" },
+    jewish: { id: "showThmJewish", col: "#1864ab", key: "showThmJewish" },
     legends: { id: "showThmLegends", col: "#495057", key: "showThmLegends" },
   };
   let themesData = null, themesLoading = null;
@@ -5236,14 +5170,13 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupTheme(c, lngLat) {
     reopenPopup = () => popupTheme(c, lngLat);
-    const el = document.createElement("div"); el.className = "pop";
     const titleTxt = (c.t && (c.t[lang] || c.t.en || c.t.ru)) || t()[THM_META[c.th].key];
-    const h3 = document.createElement("h3"); h3.textContent = titleTxt + (c.y != null ? ` (${c.y})` : ""); el.appendChild(h3);
-    const thBadge = document.createElement("div"); thBadge.className = "k"; thBadge.textContent = t()[THM_META[c.th].key]; el.appendChild(thBadge);
+    const fullTitle = titleTxt + (c.y != null ? ` (${c.y})` : "");
+    const { el, addBlock } = createCard({ category: t()[THM_META[c.th].key], catColor: THM_META[c.th].col || CAT_COLOR.theme, title: fullTitle });
     const txt = c.d[lang] || c.d.en || c.d.ru || "";
-    for (const para of txt.split(/\n{2,}/)) { const p = document.createElement("div"); p.style.marginBottom = "6px"; p.textContent = para; el.appendChild(p); }
-    if (c.ap) { const ap = document.createElement("div"); ap.className = "small"; ap.textContent = t().thmApprox; el.appendChild(ap); }
-    const src = document.createElement("div"); src.className = "src";
+    for (const para of txt.split(/\n{2,}/)) addBlock(para, "card-body");
+    if (c.ap) addBlock(t().thmApprox, "small");
+    const src = addBlock("", "src");
     const srcWord = lang === "ru" ? "Источник" : (lang === "ka" ? "წყარო" : "Source");
     if (c.u) {
       const a = document.createElement("a"); a.href = c.u; a.target = "_blank"; a.rel = "noopener";
@@ -5253,15 +5186,15 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
     } else if (c.b) {
       src.textContent = srcWord + ": " + c.b;
     }
-    if (src.textContent || src.childNodes.length) el.appendChild(src);
+    if (!src.textContent && !src.childNodes.length) src.remove();
     actions(el, () => openInfo((body) => {
-      infoLine(body, h3.textContent + ":");
+      infoLine(body, fullTitle + ":");
       infoLine(body, c.d[lang] || c.d.en || c.d.ru);
       if (c.q) infoLine(body, "“" + c.q + "”", "small");
       if (c.b) infoLine(body, srcWord + ": " + c.b, "small");
       if (c.u) infoLine(body, c.u, "small");
-    }), { name: h3.textContent, id: "thm:" + c.id });
-    showPopup("320px", lngLat, el);
+    }), { name: fullTitle, id: "thm:" + c.id });
+    showPopup(CARD_WIDTH, lngLat, el);
   }
   for (const m of Object.values(THM_META)) if ($(m.id)) $(m.id).addEventListener("change", () => { updateThemes(); if (m.id === "showThmTravelers") updateC94(); });
 
@@ -5374,36 +5307,24 @@ import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search
   }
   function popupRel(r, lngLat) {
     reopenPopup = () => popupRel(r, lngLat);
-    const L = t(), el = document.createElement("div");
-    el.className = "pop";
-    const h3 = document.createElement("h3");
-    h3.textContent = relTitle(r);
-    el.appendChild(h3);
-    const row = (k, v) => { if (!v) return; const d = document.createElement("div"), kk = document.createElement("span"); kk.className = "k"; kk.textContent = k + ": "; d.appendChild(kk); d.appendChild(document.createTextNode(v)); el.appendChild(d); };
-    const rr = document.createElement("div");
-    rr.className = "k";
-    rr.textContent = relNameOf(r.rel);
-    el.appendChild(rr);
-    row(L.relBuilt, r.undated ? (r.osm ? relNameOf("relUndatedOsm") : L.relUndated) : r.date);      // an OSM building: "not given in OpenStreetMap" (the register wording is for the register)
-    if (r.approx) row(L.relApprox, "≈");
-    if (r.to !== undefined) row(L.relGone, String(r.to));
-    if (r.status) row(L.relStatus, r.status[lang] || r.status.en);
-    if (r.addr) row(L.relAddr, r.addr[lang] || r.addr.en);
+    const L = t();
+    const { el, addRow, addBlock } = createCard({ category: relNameOf(r.rel), catColor: CAT_COLOR.rel, title: relTitle(r) });
+    addRow(L.relBuilt, r.undated ? (r.osm ? relNameOf("relUndatedOsm") : L.relUndated) : r.date);      // an OSM building: "not given in OpenStreetMap" (the register wording is for the register)
+    if (r.approx) addRow(L.relApprox, "≈");
+    if (r.to !== undefined) addRow(L.relGone, String(r.to));
+    if (r.status) addRow(L.relStatus, r.status[lang] || r.status.en);
+    if (r.addr) addRow(L.relAddr, r.addr[lang] || r.addr.en);
     cardPhotos(el, r);
-    const n = document.createElement("div");
-    n.className = "small";
-    n.textContent = r.note ? (r.note[lang] || r.note.en) : "";
-    if (r.note) el.appendChild(n);
+    if (r.note) addBlock(r.note[lang] || r.note.en, "card-body small");
     relatedPassport(el, "rl:" + r.id, r.rid);
-    const s = document.createElement("div");
-    s.className = "src";
+    const s = addBlock("", "src");
     s.appendChild(document.createTextNode(L.relSrc + ": "));
     if (r.osm) { const a = document.createElement("a"); a.href = "https://www.openstreetmap.org/" + r.osm; a.target = "_blank"; a.rel = "noopener"; a.textContent = "OpenStreetMap"; s.appendChild(a); if (r.src.length) s.appendChild(document.createTextNode("; ")); }
     else if (!r.src.length) s.appendChild(document.createTextNode(L.relRegSrc + " " + (r.regno ? L.relRegNo + " " + r.regno : L.relRegId + " " + r.rid)));      // a register object: no web page to link to
     r.src.forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = decodeURIComponent(u.replace("https://", "")).slice(0, 60); if (i) s.appendChild(document.createTextNode(" \u00B7 ")); s.appendChild(a); });
-    el.appendChild(s);
+    appendBuildingExtras(el, "rl:" + r.id, r);
     actions(el, null, fbRef("REL", r.id, el));
-    showPopup("320px", lngLat, el);
+    showPopup(CARD_WIDTH, lngLat, el);
   }
 
   // search: objects of the register (name and address in three languages), historical events and years
