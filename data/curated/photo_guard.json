@@ -981,6 +981,20 @@
       "basis": "Commons Category:Busts of writers (CC-Zero); visually verified bronze bust with bowler hat inscribed 'გრიგოლ რობაქიძე 1882 - 1962'.",
       "by": "antigravity",
       "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n13264802652",
+      "file": "File:Parco Vake.jpg",
+      "basis": "Visually verified: shows Vake Park central circular fountain with working jets and the cascade leading to the Victory Memorial.",
+      "by": "gemini",
+      "date": "2026-12-30"
+    },
+    {
+      "id": "CUR_fountain_vake_entrance",
+      "file": "File:Tbilisi Fountain.jpg",
+      "basis": "Visually verified & linked from OSM node/13264802652: shows gilded musician statues in the Vake Park entrance fountain off Chavchavadze Ave.",
+      "by": "gemini",
+      "date": "2026-12-30"
     }
   ],
   "blocklist": [

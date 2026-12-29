@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.19.2",
+  "date": "2026-12-30",
+  "items": [
+   {
+    "ru": "Уточнены координаты Центрального фонтана и каскада парка Ваке (перенесён к большому круглому бассейну перед каскадом) и добавлена проверенная фотография; отдельной карточкой добавлен входной фонтан со скульптурой музыкантов у проспекта Чавчавадзе с фотографией.",
+    "en": "Moved the Vake Park Central Fountain and Cascade marker to the main circular basin before the cascade and attached a verified photograph; added the Vake Park Entrance Fountain with Musicians off Chavchavadze Avenue as a separate card with a photograph.",
+    "ka": "დაზუსტდა ვაკის პარკის ცენტრალური შადრევნისა და კასკადის კოორდინატები (გადატანილია კასკადის წინ დიდ მრგვალ აუზთან) და დაერთო შემოწმებული ფოტო; ცალკე ბარათად დაემატა ჭავჭავაძის გამზირის მხრიდან შესასვლელის მუსიკოსების შადრევანი ფოტოთი.",
+    "t": "fix"
+   }
+  ]
+ },
+ {
   "version": "1.19.1",
   "date": "2026-12-30",
   "items": [
