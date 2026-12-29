@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.19.1",
+  "date": "2026-12-30",
+  "items": [
+   {
+    "ru": "Обновлён раздел «О проекте и источниках»: добавлено описание всех слоёв и прогулок, работа с OCR (Tesseract, Kraken) и локальным корпусом поиска, правила внутренней базы знаний (факты только с источником и цитатой), ручная проверка карт, хронологии, народных названий и фотографий.",
+    "en": "Updated \"About and sources\": added an overview of all layers and walking pages, OCR (Tesseract, Kraken) and local search corpus workflow, internal knowledge-base rules (source and verbatim quote required), and manual verification of map control points, timeline, folk names, and photos.",
+    "ka": "განახლდა განყოფილება „პროექტის შესახებ და წყაროები“: დაემატა ყველა ფენისა და სასეირნო გვერდის აღწერა, OCR-ით (Tesseract, Kraken) და ლოკალური საძიებო კორპუსით მუშაობის წესი, შიდა ცოდნის ბაზის პრინციპი (მხოლოდ წყაროთი და ციტატით) და რუკების, ქრონოლოგიის, ხალხური სახელწოდებებისა და ფოტოების ხელით შემოწმება.",
+    "t": "fix"
+   }
+  ]
+ },
+ {
   "version": "1.19.0",
   "date": "2026-12-30",
   "items": [
