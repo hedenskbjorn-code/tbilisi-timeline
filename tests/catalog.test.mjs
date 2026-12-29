@@ -13,12 +13,14 @@ test("unified catalog links register and curated layers under one stable ID", ()
   assert.equal(cat.by_ref["o:3433"], cat.by_ref["rl:sioni"]);
   assert.equal(cat.by_ref["o:3914"], cat.by_ref["rl:anchiskhati"]);
   assert.equal(cat.by_ref["o:38197"], cat.by_ref["rl:reg38197"]);
-  assert.equal(cat.by_ref["o:4157"], cat.by_ref["sc:janashia"]);
-  assert.equal(cat.by_ref["sc:janashia"], cat.by_ref["mu:janashia"]);
-  assert.equal(cat.by_ref["sc:artmuseum"], cat.by_ref["mu:artmuseum"]);
-  assert.equal(cat.by_ref["sc:open_air"], cat.by_ref["mu:open_air"]);
-  assert.equal(cat.by_ref["sc:soviet_occupation"], "cat:cur:soviet_occupation");
+  assert.equal(cat.by_ref["o:4157"], cat.by_ref["mu:janashia"]);
+  assert.equal(cat.by_ref["mu:artmuseum"], "cat:cur:artmuseum");
+  assert.equal(cat.by_ref["mu:open_air"], cat.by_ref["o:17461"]);
+  assert.equal(cat.by_ref["mu:soviet_occupation"], "cat:cur:soviet_occupation");
   assert.equal(byId.get("cat:cur:soviet_occupation").housed_in, "cat:reg:4157");
+  assert.equal(cat.by_ref["o:4273"], cat.by_ref["mu:reg4273"]);
+  assert.equal(cat.by_ref["o:4271"], cat.by_ref["mu:reg4273"]);
+  assert.equal(cat.by_ref["o:4274"], cat.by_ref["mu:reg4273"]);
 });
 
 test("unified catalog tracks cross-layer date conflicts and resolved matches", () => {
@@ -26,7 +28,7 @@ test("unified catalog tracks cross-layer date conflicts and resolved matches", (
   assert.equal(atash.date_conflict, false);
   assert.equal(atash.phases.length, 2);
   assert.equal(atash.dates["rl:atashgah"].ye, 700);
-  assert.equal(byId.get(cat.by_ref["rl:sioni"]).phases.length, 2);
+  assert.equal(byId.get(cat.by_ref["rl:sioni"]).phases.length, 3);
   const anchiskhati = byId.get(cat.by_ref["rl:anchiskhati"]);
   assert.equal(anchiskhati.phases.length, 3);
   for (const lang of ["ru", "en", "ka"]) {
@@ -38,4 +40,9 @@ test("unified catalog tracks cross-layer date conflicts and resolved matches", (
   assert.equal(byId.get(cat.by_ref["rl:reg3049"]).phases.length, 2);
   assert.equal(byId.get(cat.by_ref["o:38197"]).date_conflict, false);
   assert.equal(byId.get(cat.by_ref["rl:metekhi"]).date_conflict, false, "1278-1289 is the same range");
+  assert.deepEqual(
+    cat.items.filter((x) => x.date_conflict && !(x.phases && x.phases.length)).map((x) => x.id),
+    [],
+    "every date_conflict catalog entry should carry explaining phases",
+  );
 });

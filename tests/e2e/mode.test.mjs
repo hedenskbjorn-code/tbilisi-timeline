@@ -385,7 +385,7 @@ test("Swipe mirrors thematic layers, keeps plans on the left and picks only visi
     const { x, y } = await point.jsonValue();
     await page.mouse.click(x, y);
     await page.waitForFunction(() => new URLSearchParams(location.search).get("o")?.startsWith("pq:"), null, { timeout: 5000 });
-    await page.locator(".maplibregl-popup-close-button").click();
+    await page.locator(".maplibregl-popup .pop-close").click();
     // Simulate a missing right-hand marker while its counterpart is still on the left.
     await page.evaluate(() => window.TT_E2E.swipeMap.setLayoutProperty("plq-pt", "visibility", "none"));
     await page.waitForFunction(() => !window.TT_E2E.swipeMap.queryRenderedFeatures({ layers: ["plq-pt"] }).length);

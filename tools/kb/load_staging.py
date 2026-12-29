@@ -89,7 +89,7 @@ def main():
                         [e.get(c) for c in ENTITY_COLS])
             rid = cur.lastrowid
             if e.get("lat") is not None and e.get("lon") is not None:
-                cur.execute("INSERT INTO entity_geo(id,min_lon,max_lon,min_lat,max_lat) VALUES (?,?,?,?,?)",
+                cur.execute("INSERT OR REPLACE INTO entity_geo(id,min_lon,max_lon,min_lat,max_lat) VALUES (?,?,?,?,?)",
                             (rid, e["lon"], e["lon"], e["lat"], e["lat"]))
                 bump("entity_geo")
             bump("entities_new")

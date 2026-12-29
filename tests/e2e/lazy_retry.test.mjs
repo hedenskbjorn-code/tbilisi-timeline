@@ -47,7 +47,7 @@ test("the photographs of the cards have their width and height from the data", a
   await waitReady(page);
   await page.check("#showMon");
   await page.waitForFunction(() => window.TT_E2E.map.getSource("mons"), null, { timeout: 15000 });
-  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await page.evaluate((c) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: 18 }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, c);
   const box = await page.locator("#map canvas").first().boundingBox();
   await page.mouse.click(box.x + pt.x, box.y + pt.y);

@@ -386,6 +386,37 @@ def main() -> int:
                     doc["dt"] = dt_c
                 docs.append(doc)
 
+    # 11. Lost buildings (lost.json)
+    ls = load("lost.json")
+    if ls:
+        for f in ls.get("features", []):
+            fid = f.get("id")
+            if fid is None:
+                continue
+            p = f.get("properties", {})
+            b0, b1, l0 = p.get("b0"), p.get("b1"), p.get("l0")
+            dt = ""
+            if b0 is not None and l0 is not None:
+                dt = f"{b0}–{l0}"
+            elif b0 is not None:
+                dt = str(b0)
+            elif l0 is not None:
+                dt = f"–{l0}"
+            doc = {
+                "id": f"ls:{fid}",
+                "k": "ls",
+                "n": join_uniq([p.get("name_ru"), p.get("name_en"), p.get("name_ka")]),
+                "ex": join_uniq([p.get("repl"), p.get("repl_en"), p.get("repl_ka"), p.get("kind"), p.get("why"), "утраченное снесённое lost demolished დაკარგული დანგრეული"]),
+                "y": b1 if b1 is not None else b0,
+                "l": [p.get("name_ru") or "", p.get("name_en") or "", p.get("name_ka") or ""],
+                "ll": f.get("geometry", {}).get("coordinates"),
+            }
+            if p.get("kind"):
+                doc["tp"] = f"ls:{p['kind']}"
+            if dt:
+                doc["dt"] = dt
+            docs.append(doc)
+
     OUT.write_text(json.dumps(docs, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(docs)} docs ({OUT.stat().st_size // 1024} KB)")
     return 0

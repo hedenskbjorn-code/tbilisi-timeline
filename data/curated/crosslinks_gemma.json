@@ -666,12 +666,6 @@
     "valid_link": true
   },
   {
-    "oid": "o:7046",
-    "target": "Николоз Бараташвили",
-    "relation": "место расположения дома-музея поэта",
-    "valid_link": true
-  },
-  {
     "oid": "o:7942",
     "target": "Крепость Нарикала",
     "relation": "находится на территории крепости Нарикала",
@@ -879,7 +873,8 @@
     "oid": "mn:OSM_n9810938036",
     "target": "Николоз Бараташвили",
     "relation": "его стихи использованы в арт-инсталляции",
-    "valid_link": true
+    "valid_link": false,
+    "audit_note": "False link generated from pre-Wave4 Baratashvili street-art hallucination on Bulbul node"
   },
   {
     "oid": "mn:OSM_n9897257595",
@@ -1092,12 +1087,6 @@
     "valid_link": true
   },
   {
-    "oid": "sc:janashia",
-    "target": "Альберт Зальцман",
-    "relation": "на месте его старого здания построено здание музея",
-    "valid_link": true
-  },
-  {
     "oid": "sc:tsu",
     "target": "Симон Клдиашвили",
     "relation": "архитектор главного корпуса университета",
@@ -1113,12 +1102,6 @@
     "oid": "sc:conservatoire",
     "target": "Давид Сараджишвили",
     "relation": "консерватория названа в его честь",
-    "valid_link": true
-  },
-  {
-    "oid": "sc:gallery",
-    "target": "Альберт Зальцман",
-    "relation": "архитектор здания Национальной картинной галереи",
     "valid_link": true
   },
   {
@@ -1149,12 +1132,6 @@
     "oid": "sc:academy_arts",
     "target": "Симон Клдиашвили",
     "relation": "перестроил здание академии в 1902 году",
-    "valid_link": true
-  },
-  {
-    "oid": "sc:reg3550",
-    "target": "Николоз Бараташвили",
-    "relation": "дом-музей, посвященный жизни этого человека",
     "valid_link": true
   },
   {
@@ -1896,12 +1873,6 @@
     "valid_link": true
   },
   {
-    "oid": "pl:osm-w709355801",
-    "target": "Вахтанг Горгасали",
-    "relation": "площадь названа в честь него",
-    "valid_link": true
-  },
-  {
     "oid": "pl:osm-w20578291",
     "target": "Здание Сакребуло (Городская дума)",
     "relation": "Переименовал объект решением сакребуло",
@@ -2178,12 +2149,6 @@
     "valid_link": true
   },
   {
-    "oid": "mn:OSM_n11932319870",
-    "target": "Мераб Бердзенишвили",
-    "relation": "скульптор памятника Михаилу Месхи",
-    "valid_link": true
-  },
-  {
     "oid": "mn:OSM_n12344475901",
     "target": "Шота Руставели",
     "relation": "лауреат премии имени Шота Руставели",
@@ -2271,12 +2236,6 @@
     "oid": "mn:KAW_064",
     "target": "Зураб Церетели",
     "relation": "скульптор монумента",
-    "valid_link": true
-  },
-  {
-    "oid": "mn:KAW_077",
-    "target": "Котэ Марджанишвили",
-    "relation": "театр назван в его честь",
     "valid_link": true
   },
   {
@@ -2724,21 +2683,9 @@
     "valid_link": true
   },
   {
-    "oid": "sc:reg3016",
-    "target": "Пауль Штерн",
-    "relation": "архитектор здания",
-    "valid_link": true
-  },
-  {
     "oid": "sc:reg17183",
     "target": "Эквтиме Такаишвили",
     "relation": "родственник основателя театра",
-    "valid_link": true
-  },
-  {
-    "oid": "sc:reg17603",
-    "target": "Якоб Николадзе",
-    "relation": "место, где жил и работал",
     "valid_link": true
   },
   {

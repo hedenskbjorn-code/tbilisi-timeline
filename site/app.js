@@ -1,11 +1,11 @@
 import { getJSON, prefetchJSON, verUrl } from "./js/net.js?v=7e4c70e3";
 import { selectPlan, territoryPlans } from "./js/plans.js?v=2282229a";
-import { fitYear as navFitYear, fromYear as navFromYear, evKey, eventById as navEventById, objectRef, rowKey, keepIndex } from "./js/nav.js?v=879e8265";
+import { fitYear as navFitYear, fromYear as navFromYear, evKey, eventById as navEventById, objectRef, rowKey, keepIndex } from "./js/nav.js?v=1d4a90e5";
 import { yearToSlider, sliderToYear, computeZoomWindow, centeredZoomWindow } from "./js/timeline.js?v=54a1da95";
 import { drawIconShape, makeMapIcon } from "./js/icons.js?v=c536c09c";
 import { attachSwipe, bigSrc } from "./js/swipe.js?v=4ae9cad3";
 import { MAX_PHOTOS, photoSrc, initPhotoBox } from "./js/photos.js?v=fa3d451d";
-import { createPassports } from "./js/passports.js?v=e3bd8a26";
+import { createPassports } from "./js/passports.js?v=663b3370";
 import { activePowerForYear as rulersForYear, rankRulerEvents } from "./js/rulers.js?v=6ef7ec8f";
 import { msTok, searchCommands as searchCmds, runSearchQuery } from "./js/search.js?v=2bfa466f";
 import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./js/card.js?v=a01607c3";
@@ -153,7 +153,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     }
   }
   const regVisible = (p, fns) => !(p.ye > year) && !p.dup && !coveredRegister.has(p.id) && fns.has(p.fn);
-  let plans = [], monuments = null, monAllById = new Map(), undated = 0, areas = [];
+  let plans = [], monuments = null, monAllById = new Map(), sharedCollisionRegs = new Set(), undated = 0, areas = [];
   let urbanSnaps = [], urbanMeta = {}, distHist = null, distModern = [];
   let year = 1887;
   const h = parseInt((location.hash || "").slice(1), 10);
@@ -810,6 +810,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     if (typeof updateLocTitles === "function") updateLocTitles();
     if (typeof updateFoldTitles === "function" && $("tbToggle")) updateFoldTitles();
     document.querySelectorAll(".pclose").forEach((b) => b.setAttribute("aria-label", t().ariaClose));
+    document.querySelectorAll(".pop-close").forEach((b) => { b.textContent = t().viewClose; });
     if ($("fbContactInput")) $("fbContactInput").placeholder = t().fbContactPh;
     updateVersionBtn();
     updatePhotoUi();
@@ -2184,9 +2185,9 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     const ids = { stand: [], unc: [], early: [], gone: [] };
     feats.forEach((f, i) => { const s = lostState(f.properties); if (s) ids[s].push(i); });
     const idx = (a) => ["literal", a];
-    map.setFilter("lost-dot", ["any", ["in", ["id"], idx(ids.stand)], ["in", ["id"], idx(ids.unc)], ["in", ["id"], idx(ids.early)], ...(ghost ? [["in", ["id"], idx(ids.gone)]] : [])]);
-    map.setLayoutProperty("lost-dot", "icon-image", ["case", ["in", ["id"], idx(ids.gone)], "lost-gone", "lost-stand"]);
-    map.setPaintProperty("lost-dot", "icon-opacity", ["case", ["in", ["id"], idx(ids.stand)], 1, ["in", ["id"], idx(ids.gone)], 0.4, 0.7]);
+    map.setFilter("lost-dot", ["any", ["in", ["get", "_idx"], idx(ids.stand)], ["in", ["get", "_idx"], idx(ids.unc)], ["in", ["get", "_idx"], idx(ids.early)], ...(ghost ? [["in", ["get", "_idx"], idx(ids.gone)]] : [])]);
+    map.setLayoutProperty("lost-dot", "icon-image", ["case", ["in", ["get", "_idx"], idx(ids.gone)], "lost-gone", "lost-stand"]);
+    map.setPaintProperty("lost-dot", "icon-opacity", ["case", ["in", ["get", "_idx"], idx(ids.stand)], 1, ["in", ["get", "_idx"], idx(ids.gone)], 0.4, 0.7]);
   }
 
   function lostPopup(p, lngLat) {
@@ -2203,8 +2204,11 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     if (p.repl && p.repl !== "null") addRow(L.lostRepl, p["repl_" + lang] || p.repl);
     const st = lostState(p);
     if (st) addBlock(year + ": " + L.lostState[st], "k small");
+    const note = p["note_" + lang] || p.note_ru || p.note_en;
+    if (note && note !== "null") addBlock(note, "card-body small");
     let srcs = [];
-    try { srcs = JSON.parse(p.src || "[]"); } catch (e) {}
+    if (Array.isArray(p.src)) srcs = p.src;
+    else { try { srcs = JSON.parse(p.src || "[]"); } catch (e) {} }
     addWiki(el, p);
     if (p.ph && p.ph !== "null") cardPhotos(el, { ph: p.ph, name: { [lang]: p["name_" + lang] || p.name_ru || p.name_en || "" } });
     actions(el, () => openInfo((body) => {
@@ -2217,7 +2221,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
         if (wl) d.appendChild(wl);
         srcs.slice(0, 4).forEach((u, i) => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = (i || wl ? ", " : "") + decodeURIComponent(u.split("/")[2].replace("www.", "")); d.appendChild(a); });
       }
-    }), { id: "lost", name: p.name_ru || p.name_en, reg: "-" });
+    }), { id: p._lid != null ? "LOST:" + p._lid : "lost", name: p["name_" + lang] || p.name_ru || p.name_en, reg: "-", link: p._lid != null ? "ls:" + p._lid : "" });
     showPopup(CARD_WIDTH, lngLat, el);
   }
 
@@ -2785,6 +2789,18 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
         if (c) { enable(box); go(c, popup, fromYear(c), null, 16.5); }
       }
       else if (kind === "pl") { await ensurePlaces(); const c = places && places.items.find((x) => x.id === id); if (c) { enable("showPlaces"); const pf = c.from != null ? c.from : (PL_NATURAL && PL_NATURAL.has(c.k) ? -99999 : MAX); go(c, popupPlace, pf, null, 15.5); } }
+      else if (kind === "ls") {
+        const f = lostFeats.find((x) => x.properties._lid === id || String(x.id) === id);
+        if (f) {
+          const p = f.properties;
+          enable("showLost");
+          if (uiMode !== "expert") simpleLost = true;
+          else enable("showGhost");
+          const n = (v) => (v == null || v === "null" ? null : Number(v));
+          const b0 = n(p.b0), b1 = n(p.b1) ?? b0, l0 = n(p.l0), l1 = n(p.l1) ?? l0;
+          go({ lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }, (_, ll) => lostPopup(p, ll), b1 ?? b0, l0 ?? l1, 16.5);
+        }
+      }
       else if (kind === "mt") { await ensureMtskheta(); const c = mtskhetaById && mtskhetaById.get(id); if (c) go(c, popupMtskheta, MT_FROM[c.id] || 100, null, 16); }
       else if (kind === "mn" || kind === "pq" || kind === "md") {
         const key = kind === "mn" ? "mon" : kind === "md" ? "mod" : "plq", m = MP[key];
@@ -2835,6 +2851,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     for (const f of q("mus-pt")) { const c = museums.find((x) => x.id === f.properties.id); if (c) add("mu:" + c.id, c.name[lang] || c.name.en, (ll) => popupMus(c, ll)); }
     for (const f of q("places-pt")) { const c = places && places.items.find((x) => x.id === f.properties.id); if (c) add("pl:" + c.id, placeName(c), (ll) => popupPlace(c, ll)); }
     for (const f of q("mt-pt")) { const c = mtskhetaById && mtskhetaById.get(f.properties.id); if (c) add("mt:" + c.id, c.name[lang] || c.name.en, (ll) => popupMtskheta(c, ll)); }
+    for (const f of q("lost-dot")) { const p = f.properties; add("ls:" + p._lid, p["name_" + lang] || p.name_ru || p.name_en, (ll) => lostPopup(p, ll)); }
     for (const [key, pre] of [["mon", "mn:"], ["plq", "pq:"], ["mod", "md:"]]) for (const f of q(key + "-pt")) { const c = MP[key].byId && MP[key].byId.get(f.properties.id); if (c) add(pre + c.id, mpName(key, c), (ll) => popupMP(key, c, ll)); }
     return out;
   }
@@ -2944,7 +2961,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
       grab.setAttribute("aria-hidden", "true");
       el.insertBefore(grab, el.firstChild);
     }
-    const pop = new maplibregl.Popup({ maxWidth, focusAfterOpen: false }).setLngLat(lngLat).setDOMContent(el).addTo(map);
+    const pop = new maplibregl.Popup({ maxWidth, closeButton: false, focusAfterOpen: false }).setLngLat(lngLat).setDOMContent(el).addTo(map);
     const bs = makeBackSearchBtn(() => pop.remove());
     if (bs) el.insertBefore(bs, el.querySelector(".pop-grab")?.nextSibling || el.firstChild);
     pop.getElement().style.zIndex = "6"; // keep the card above side/filters panels and map controls, below top bar/search/modals
@@ -2952,6 +2969,17 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     addNearby(pop, el, lngLat);
     openPop = pop;
     const contentEl = pop.getElement().querySelector(".maplibregl-popup-content");
+    if (contentEl && !contentEl.querySelector(".pop-foot")) {
+      const foot = document.createElement("div");
+      foot.className = "pop-foot";
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "chip pop-close";
+      closeBtn.textContent = t().viewClose;
+      closeBtn.addEventListener("click", () => pop.remove());
+      foot.appendChild(closeBtn);
+      contentEl.appendChild(foot);
+    }
     if (contentEl && innerWidth <= 640) {
       let sy = 0, dy = 0, dragging = false;
       contentEl.addEventListener("touchstart", (e) => {
@@ -3048,14 +3076,17 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     addPhotos(el, p);
     actions(el, () => openInfo((body) => {
       infoLine(body, L.est + ": " + `${p.ye} (${L.range} ${p.y0}–${p.y1}, ${L.prec}: ${L.precision[p.prec] || p.prec}; ${L.src[p.src] || p.src || "—"})`);
-      if (p.reg != null && String(p.reg).trim() !== "" && String(p.reg) !== "-" && String(p.reg) !== "undefined") infoLine(body, L.reg + ": " + p.reg);          // 779 objects have no register number: no line instead of "undefined"
+      if (p.reg != null && String(p.reg).trim() !== "" && String(p.reg) !== "-" && String(p.reg) !== "undefined") {
+        const regStr = String(p.reg).trim();
+        infoLine(body, L.reg + ": " + regStr + (sharedCollisionRegs.has(regStr) && L.regShared ? " (" + L.regShared + ")" : ""));          // 779 objects have no register number: no line instead of "undefined"
+      }
       const rec = getMonDesc()?.[String(p.id)];
       if (rec && rec.q && lang === "ka") infoLine(body, "“" + rec.q + "”", "small");          // the quotation of the register is Georgian: it is not shown in ru / en
       infoLine(body, L.infoRegister);
       if (lang !== "ka" && nmInfo.src === "ai" && L.trNote) infoLine(body, L.trNote);
       appendPassport(body, p.id);
       photoCredits(body, p);
-    }), { id: p.id, name: p.name, reg: p.reg, link: String(p.id) });
+    }), { id: p.id, name: shownName || p.name, reg: p.reg, link: String(p.id) });
     addPhotoLink(el, "mon:" + p.id, !p.ph);
     el.dataset.obj = String(p.id);
     setObjParam(p.id, showPopup(CARD_WIDTH, lngLat, el));
@@ -3218,6 +3249,13 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
         feats.push(f);
       }
       monuments = { type: "FeatureCollection", features: feats };
+      const regCounts = new Map();
+      const ENSEMBLE_REGS = new Set(["1564; 1565", "2446", "2520", "3878", "4135", "4176", "4955"]);
+      for (const f of feats) {
+        const r = f.properties && f.properties.reg != null ? String(f.properties.reg).trim() : "";
+        if (r && !f.properties.dup && !ENSEMBLE_REGS.has(r)) regCounts.set(r, (regCounts.get(r) || 0) + 1);
+      }
+      sharedCollisionRegs = new Set([...regCounts.entries()].filter(([, n]) => n > 1).map(([r]) => r));
     };
     setMonuments(mon);
     if (monR.status === "rejected") retryLater("data/monuments.json", (m) => {
@@ -3426,10 +3464,10 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     map.on("mouseleave", "settle-dot", () => { map.getCanvas().style.cursor = ""; });
     let lost = { type: "FeatureCollection", features: [] };
     try { lost = await getJSON("data/lost.json"); } catch (e) {}
-    lostFeats = lost.features;
+    lostFeats = (lost.features || []).map((f, i) => ({ ...f, properties: { ...f.properties, _idx: i, _lid: String(f.id) } }));
     if (!map.hasImage("lost-stand")) map.addImage("lost-stand", makeMapIcon("lost", "#8b5a2b"), { pixelRatio: 2 });
     if (!map.hasImage("lost-gone")) map.addImage("lost-gone", makeMapIcon("lost", "#999999"), { pixelRatio: 2 });
-    map.addSource("lost", { type: "geojson", data: lost });
+    map.addSource("lost", { type: "geojson", data: { type: "FeatureCollection", features: lostFeats } });
     map.addLayer({ id: "lost-dot", type: "symbol", source: "lost",
                    layout: { "icon-image": "lost-stand", "icon-size": ["interpolate", ["linear"], ["zoom"], 10, 0.85, 15, 1.15, 18, 1.4], "icon-allow-overlap": true },
                    paint: { "icon-opacity": 0.9 } });
@@ -5128,6 +5166,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     armenian: { id: "showThmArmenian", col: "#c2255c", key: "showThmArmenian" },
     russian: { id: "showThmRussian", col: "#364fc7", key: "showThmRussian" },
     jewish: { id: "showThmJewish", col: "#1864ab", key: "showThmJewish" },
+    communities: { id: "showThmCommunities", col: "#5c940d", key: "showThmCommunities" },
     legends: { id: "showThmLegends", col: "#495057", key: "showThmLegends" },
   };
   let themesData = null, themesLoading = null;
@@ -5354,6 +5393,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
     for (const c of (places ? places.items : [])) idx.push({ kind: "p", c, key: normQ([c.n.ru, c.n.en, c.n.ka, ...folkNames(c)].join(" ")) });                           // local names
     for (const key of ["mon", "plq", "mod"]) for (const c of (MP[key].data ? MP[key].data.items : [])) if (c.n.ru || c.n.en || c.n.ka) idx.push({ kind: key === "plq" ? "q" : "k", key2: key, c, key: normQ([c.n.ru, c.n.en, c.n.ka, ...folkNames(c)].join(" ")) });      // monuments and plaques that are loaded and have a name
     for (const c of (mtskhetaById ? mtskhetaById.values() : [])) idx.push({ kind: "mt", c, key: normQ([c.name.ru, c.name.en, c.name.ka, c.address?.ru, c.address?.en, c.address?.ka, c.year?.ru, c.year?.en, "Мцхета Mtskheta მცხეთა Армази Armazi არმაზი"].join(" ")) });
+    for (const f of lostFeats) { const p = f.properties; idx.push({ kind: "ls", f, key: normQ([p.name_ru, p.name_en, p.name_ka, p.repl, p.repl_en, p.repl_ka, p.b0, p.l0].join(" ")) }); }
     return idx;
   }
   function updateSearchUi() {
@@ -5460,6 +5500,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
       else if (r.kind === "m") { const mp = r.f.properties; a.textContent = "\u24C2 " + (mp["name_" + lang] || mp.name_en); b.textContent = L.trKinds.metro_station + " \u00B7 " + L.trPeriod(+mp.y0, 9999, -1, -1); }
       else if (r.kind === "p") { a.textContent = "\uD83D\uDCCD " + (r.c.n[lang] || r.c.n.en); b.textContent = PU("kind_" + r.c.k); }
       else if (r.kind === "mt") { a.textContent = "\uD83C\uDFDB\uFE0F " + (r.c.name[lang] || r.c.name.en); b.textContent = [r.c.address?.[lang] || r.c.address?.en, r.c.year?.[lang] || r.c.year?.en].filter(Boolean).join(" \u00B7 "); }
+      else if (r.kind === "ls") { const p = r.f.properties; a.textContent = "\uD83D\uDC7B " + (p["name_" + lang] || p.name_ru || p.name_en); b.textContent = [L.lostKinds[p.kind] || p.kind, [p.b0, p.l0].filter(Boolean).join("–")].filter(Boolean).join(" \u00B7 "); }
       else if (r.kind === "k" || r.kind === "q") { a.textContent = (r.key2 === "mod" ? "\uD83C\uDFDB " : r.kind === "k" ? "\uD83D\uDDFF " :"\uD83D\uDD16 ") + mpName(r.key2, r.c); b.textContent = [mpU("k_" + (r.kind === "q" ? "plaque" : r.c.k), r.key2), r.c.y != null ? r.c.y : ""].filter(Boolean).join(" \u00B7 "); }
       else if (r.kind === "t") {
         a.textContent = "\uD83D\uDEE3 " + (r.st.now[lang] || r.st.now.en);
@@ -5468,7 +5509,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
       }
       else if (r.kind === "msx") {
         const [pfx, ...rest] = r.doc.id.split(":"), id = rest.join(":"), k = r.doc.k || pfx;
-        const ico = { o: "\uD83C\uDFDB\uFE0F ", e: "\uD83D\uDCC5 ", u: "\uD83D\uDC51 ", sc: "\uD83D\uDD2C ", ed: "\uD83C\uDFEB ", mu: "\uD83C\uDFDB ", rl: "\u26EA ", st: "\uD83D\uDEE3 ", ms: "\u24C2 ", pl: "\uD83D\uDCCD ", mt: "\uD83C\uDFDB\uFE0F ", mn: "\uD83D\uDDFF ", pq: "\uD83D\uDD16 ", md: "\uD83C\uDFDB " }[k] || "";
+        const ico = { o: "\uD83C\uDFDB\uFE0F ", e: "\uD83D\uDCC5 ", u: "\uD83D\uDC51 ", sc: "\uD83D\uDD2C ", ed: "\uD83C\uDFEB ", mu: "\uD83C\uDFDB ", rl: "\u26EA ", st: "\uD83D\uDEE3 ", ms: "\u24C2 ", pl: "\uD83D\uDCCD ", mt: "\uD83C\uDFDB\uFE0F ", mn: "\uD83D\uDDFF ", pq: "\uD83D\uDD16 ", md: "\uD83C\uDFDB ", ls: "\uD83D\uDC7B " }[k] || "";
         const li = lang === "ru" ? 0 : lang === "ka" ? 2 : 1;
         const pickLoc = (v) => Array.isArray(v) ? (v[li] || v[1] || v[0] || v[2] || "") : String(v || "");
         const typeText = (tp) => {
@@ -5480,6 +5521,7 @@ import { CARD_WIDTH, PICK_WIDTH, CAT_COLOR, createCard, makePickItem } from "./j
           if (tk === "ed") return L.eduKinds[tv] || tv;
           if (tk === "mu") return L.musKinds[tv] || tv;
           if (tk === "e") return L.evCats[tv] || tv;
+          if (tk === "ls") return L.lostKinds[tv] || tv;
           if (tk === "mn" || tk === "pq" || tk === "md") return mpU("k_" + tv, tk === "mn" ? "mon" : tk === "md" ? "mod" : "plq");
           return "";
         };

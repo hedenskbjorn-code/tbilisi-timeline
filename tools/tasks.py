@@ -26,12 +26,14 @@ GROUPS = {
     "churches_task": ["folk_points", "churches_A", *[f"churches_B{i}" for i in range(1, 5)]],
     "monuments_enrich_task": [f"monuments_E{i}" for i in range(1, 7)],
 }
-PRIORITY = [
+# Archived batches whose outputs were already integrated into knowledge.sqlite / site/data/.
+ARCHIVED_PRIORITY = [
     "tour_filters", "monuments_KA", "parks", "changelog_190", "osm_names", "folk_points",
     "churches_C", "churches_A", *[f"churches_B{i}" for i in range(1, 5)],
     *GROUPS["monuments_enrich_task"],
 ]
-CATALOG = [(f"tasks/{tid}.md", f"results/{tid}.json") for tid in PRIORITY]
+PRIORITY = []
+CATALOG = [(f"tasks/{tid}.md", f"results/{tid}.json") for tid in ARCHIVED_PRIORITY]
 
 
 def content(path):

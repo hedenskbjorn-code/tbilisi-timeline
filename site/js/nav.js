@@ -49,6 +49,7 @@ export function rowKey(row) {
   if (kind === "u") return `u:${row.u.id}`;
   if (kind === "e") return `e:${evKey(row.ev)}`;
   if (kind === "o" || kind === "m") return `${kind === "o" ? "o" : "ms"}:${row.f.properties.id}`;
+  if (kind === "ls") return `ls:${row.f.properties._lid ?? row.f.id}`;
   if (kind === "r") return `rl:${row.r.id}`;
   if (kind === "t") return `st:${row.st.geom || row.st.now.en}`;
   const prefix = { s: "sc", d: "ed", mu: "mu", p: "pl", mt: "mt", q: "pq", k: row.key2 === "mod" ? "md" : "mn" }[kind];

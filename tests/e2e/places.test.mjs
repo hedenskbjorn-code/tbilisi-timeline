@@ -35,7 +35,7 @@ test("the check box loads the file, shows all the places and a legend with the k
 });
 
 async function openCard(id) {
-  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));      // an earlier card is closed
+  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));      // an earlier card is closed
   const c = PL.items.find((x) => x.id === id);
   const pt = await page.evaluate((c) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: 16 }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, c);
   const box = await page.locator("#map canvas").first().boundingBox();
@@ -52,7 +52,7 @@ test("the card of the Mushtaidi garden: what it is, the origin of the name, the 
   assert.ok(txt.includes(c.n.en), txt);
   assert.match(txt, /Origin of the name: /);
   assert.ok(txt.includes(c.e.en.slice(0, 30)), "the etymology text: " + txt);
-  assert.match(txt, /Source: Wikipedia \(/);
+  assert.match(txt, /Source: .*dspace\.nplg\.gov\.ge.*Green City/);
   await page.keyboard.press("Escape");
 });
 

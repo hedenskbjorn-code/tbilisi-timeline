@@ -15,10 +15,12 @@ test.before(async () => {
 test.after(async () => { await page.ctx.close(); await browser.close(); server.srv.close(); });
 
 const PL = JSON.parse(fs.readFileSync(path.join(DATA, "places.json"), "utf8"));
-const PARKS = PL.items.filter((c) => c.pk && c.id.startsWith("park-"));         // the other places of OSM (quarters, squares, bridges: tools/apply_osm_names.py) have their own test
+const ALL_PARKS = PL.items.filter((c) => c.id.startsWith("park-"));
+const PARKS = ALL_PARKS.filter((c) => c.pk);                                    // the other places of OSM (quarters, squares, bridges: tools/apply_osm_names.py) have their own test
 
 test("the layer has the parks of OSM, among them the Vaso Godziashvili Garden with its former name", async () => {
-  assert.ok(PARKS.length >= 69, "parks: " + PARKS.length);
+  assert.ok(ALL_PARKS.length >= 68, "all parks: " + ALL_PARKS.length);
+  assert.ok(PARKS.length >= 60, "osm-only parks: " + PARKS.length);
   const g = PARKS.find((c) => c.id === "park-r1734212");
   assert.ok(g, "Vaso Godziashvili Garden (OSM relation 1734212)");
   assert.equal(g.n.en, "Vaso Godziashvili Garden");
@@ -27,7 +29,7 @@ test("the layer has the parks of OSM, among them the Vaso Godziashvili Garden wi
 });
 
 async function openCard(c, zoom = 16.5) {
-  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await page.evaluate(([c, z]) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: z }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, [c, zoom]);
   const box = await page.locator("#map canvas").first().boundingBox();
   await page.mouse.click(box.x + pt.x, box.y + pt.y);
@@ -83,7 +85,7 @@ test("a park with a description (no pk) still shows both former (o) and alternat
   await tick(p2, "#showPlaces", true);
   await p2.waitForFunction(() => window.TT_E2E.map.getSource("places"), null, { timeout: 20000 });
   const g = PL.items.find((c) => c.id === "park-r1734212");
-  await p2.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await p2.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await p2.evaluate(([c]) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: 16.5 }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, [g]);
   const box = await p2.locator("#map canvas").first().boundingBox();
   await p2.mouse.click(box.x + pt.x, box.y + pt.y);

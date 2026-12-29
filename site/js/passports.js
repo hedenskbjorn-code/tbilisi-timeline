@@ -66,7 +66,8 @@ export function createPassports({ getJSON, infoLine, ensureCatalog, getLang, t }
         const det = document.createElement("details");
         det.className = "small";
         const sum = document.createElement("summary");
-        sum.textContent = L.origPassport || "Original register passport";
+        const kb = techTxt.length >= 1000 ? " (" + (techTxt.length / 1000).toFixed(1).replace(/\.0$/, "") + "k)" : "";
+        sum.textContent = (L.origPassport || "Full register passport (history & architecture)") + kb;
         det.appendChild(sum);
         const tp = document.createElement("div");
         tp.className = "pp-body";

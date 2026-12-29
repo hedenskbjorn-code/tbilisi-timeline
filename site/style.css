@@ -175,6 +175,10 @@ svg.evico { width:14px; height:14px; stroke-width:2; }
 .pop .actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:10px; padding-top:7px; border-top:1px solid var(--line); font-size:12px; }
 .pop .actions a.fb { color:var(--muted); font-size:12px; text-decoration:none; padding:2px 4px; border-radius:6px; transition:color .15s ease, background .15s ease; }
 .pop .actions a.fb:hover { color:var(--fg); background:var(--line); text-decoration:none; }
+.pop-foot { position:sticky; bottom:0; z-index:2; display:flex; justify-content:flex-end; margin:10px -15px 0; padding:8px 15px 11px; background:var(--bg); border-top:1px solid var(--line); border-radius:0 0 13px 13px; }
+.maplibregl-popup-content:has(.pop-foot) { padding-bottom:0; }
+.pop-close { padding:5px 12px; font-size:12.5px; font-weight:500; background:var(--panel); box-shadow:none; }
+.pop-close:hover { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 8%, var(--bg)); }
 @media (max-width:640px) { #year { font-size:30px; } }
 
 .photos { margin-top:8px; }
@@ -662,6 +666,8 @@ body.sliding #evmarks button { pointer-events:none; }
   .maplibregl-ctrl-group button, .maplibregl-ctrl button.nearctl, .maplibregl-ctrl button.thenctl, .maplibregl-ctrl button.linkctl { width:44px; height:44px; }
   .maplibregl-ctrl-top-right { margin-top:calc(8px + var(--safe-top)); }
   .maplibregl-popup { z-index:3; }                          /* a card is above the (now 44 px) map buttons, so its close button is never covered */
+  .pop-foot { border-radius:0 0 15px 15px; }
+  .pop-close { min-height:44px; padding:8px 16px; font-size:14px; }
 }
 @media (max-width:359px) {
   #top #btnInfo, #top #btnFilters, #top #btnViews, #top #btnSearch, #top #btnMode, #top #langCur, #top #btnMore { min-width:40px; padding-left:5px; padding-right:5px; }

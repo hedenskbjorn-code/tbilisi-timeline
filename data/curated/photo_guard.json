@@ -283,13 +283,6 @@
       "date": "2026-12-21"
     },
     {
-      "id": "KAW_195",
-      "file": "File:ძეგლი მოთამაშე დევები.JPG",
-      "basis": "Visually inspected thumbnail from ka.wikipedia.org (PD-self, author surprizi): bronze sculpture of two Playing Devs in Mushthaid Garden.",
-      "by": "antigravity",
-      "date": "2026-12-21"
-    },
-    {
       "id": "OSM_n5237654233",
       "file": "File:ძეგლი მოთამაშე დევები.JPG",
       "basis": "Visually inspected thumbnail from ka.wikipedia.org (PD-self, author surprizi): bronze sculpture of two Playing Devs in Mushthaid Garden.",
@@ -638,6 +631,356 @@
       "basis": "Commons Category:Tbilisi Airport railway station (M. PINARCI, CC BY-SA 3.0); visually verified airport rail station pavilion.",
       "by": "claude",
       "date": "2026-12-26"
+    },
+    {
+      "id": "OSM_n11932319870",
+      "file": "File:Meskhi20141911-1.jpg",
+      "reason": "2014 bronze statue of Mikheil Meskhi by Gogi Shkhvatsabaia at Mikheil Meskhi Stadium; visually verified via Commons thumbnail and matches OSM wikimedia_commons after fixing 1980 Tsinamdzghvrishvili misattribution",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "CUR_fountain_wallace",
+      "file": "File:Tbilisi - Park of Heraclius II - 2025-10 - p02.jpg",
+      "basis": "Commons Category:Wallace fountain, park of Erekle II (Tbilisi), description 'Парк Ираклия Второго в Тбилиси - фонтан' (CC0, Александр Сигачёв); visually verified green four-caryatid cast-iron Wallace fountain.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "CUR_fountain_first_rain",
+      "file": "File:Tbilisi, Gudiashvili Square new.jpg",
+      "basis": "Commons Category:Gudiashvili Square, Tbilisi (CC BY-SA 4.0, Muhranoff); visually verified bronze couple-under-umbrella 'First Rain' fountain in central round stone basin of Gudiashvili Square.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "CUR_fountain_tree_of_life",
+      "file": "File:Fountain \"Tree of Wishes\" (35480133752).jpg",
+      "basis": "Commons Category:Fountains in Tbilisi, description 'Fountain \"Tree of Wishes\" in Tbilisi, Georgia' (CC BY-SA 2.0, Oleg Dubyna); visually verified bronze-copper tree fountain in circular basin in Mtatsminda Park.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "CUR_fountain_rike",
+      "file": "File:Fountain in Rike Park, Tbilisi.jpg",
+      "basis": "Commons Category:Rike Park fountain, description 'Fountain in Rike Park, Tbilisi. June 2011' (CC BY-SA 3.0, Kober); visually verified illuminated multi-jet musical fountain with Bridge of Peace behind.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_w1084193350",
+      "file": "File:მუზები.jpg",
+      "basis": "Commons Category:Tbilisi Concert Hall (CC0, ShotaNino); visually verified full daylight view of Merab Berdzenishvili's bronze 'Muse' sculpture in front of Tbilisi Concert Hall.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n6668161039",
+      "file": "File:2004 Fountains in Tbilisi - panoramio.jpg",
+      "basis": "Commons Category:Fountains in Tbilisi (CC BY 3.0, ufukonen, 2004); visually verified spherical fountain with satellite orbs directly in front of the State Chancellery facade at 7 Pavle Ingorokva Street.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_w198132944",
+      "file": "File:Machabela Troupe memorial monument in Tbilisi.jpg",
+      "basis": "Commons File:Machabela Troupe memorial monument in Tbilisi.jpg (coords 41.68653, 44.81968, matching OSM way/198132944); visually verified bronze theatrical mask relief with gold plaque on river-stone wall.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n2244798868",
+      "file": "File:Lermontov, Georgia - panoramio.jpg",
+      "basis": "Commons description 'Lermontov, Georgia' (CC BY-SA 3.0, Otpusk.ru); visually verified full-length bronze monument to Mikhail Lermontov on round stone plinth above Mtskheta hills.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n4596655864",
+      "file": "File:ალექსანდრე გრიბოედოვი 03.jpg",
+      "basis": "Commons Category:Alexander Griboyedov statue in Tbilisi (coords 41.70376, 44.79874, CC BY-SA 4.0); visually verified unobstructed full view of Merab Merabishvili's 1961 statue on stone pedestal.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n4764800106",
+      "file": "File:ნიკო ფიროსმანის ძეგლი, თბილისი.jpg",
+      "basis": "Commons File:ნიკო ფიროსმანის ძეგლი, თბილისი.jpg (CC BY-SA 4.0); visually verified Elguja Amashukeli's 1975 kneeling Pirosmani holding a lamb with NIKALA plaque visible.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_w1064347135",
+      "file": "File:Deda Ena Park.jpg",
+      "basis": "Commons Category:Dedaena Park (coords 41.70095, 44.80322, CC BY-SA 4.0); visually verified full park alley perspective of Elguja Amashukeli's 1983 twin-stele Knowledge Bell Deda Ena Monument.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n4706094289",
+      "file": "File:Mimino Monument Tbilisi.jpg",
+      "basis": "Commons File:Mimino Monument Tbilisi.jpg (CC0, Mirmok12); visually verified Zurab Tsereteli's 2011 bronze Mimino sculptural group in Avlabari.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n11642401624",
+      "file": "File:Statue of a tiger at the entrance of the Vake Park. Tbilisi, Georgia.jpg",
+      "basis": "Commons description identifies Ivane Pataridze's 1948 Vake Park entrance tiger/panther statue (CC BY 2.0, DDohler); visually verified stone roaring panther with forepaw on sphere.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n13316647094",
+      "file": "File:Otar Megvinetukhutsesi's monument.jpg",
+      "basis": "Commons File:Otar Megvinetukhutsesi's monument.jpg (CC BY-SA 4.0, Otogi); visually verified Levan Vardosanidze's 2015 bronze statue in April 9 Park with Georgian pedestal inscription ოთარ მეღვინეთუხუცესი.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n11777095060",
+      "file": "File:Hasan bey Aghayev bust in Tbilisi.jpg",
+      "basis": "Commons File:Hasan bey Aghayev bust in Tbilisi.jpg (CC BY-SA 4.0, Hundnase); visually verified bronze bust with golden pedestal inscription 'Həsən bəy Ağayev 1875-1920'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11985760263",
+      "file": "File:Armian33.jpg",
+      "basis": "Commons Category:Alexander Mantashev bust in Tbilisi (CC BY-SA 4.0, Goichev); visually verified upright granite pedestal with Armenian inscription ԱԼԵՔՍԱՆԴՐ ՄԱՆԹԱՇՈՎ 1842–1911 beside Ejmiatsin Church.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12332010803",
+      "file": "File:2014 Tbilisi, Pomnik obok restauracji (01).jpg",
+      "basis": "Commons Category:Monument to the first Georgian printing house (CC BY-SA 4.0, Marcin Konsek); visually verified stone stele with King Vakhtang VI relief and Mkhedruli inscription on Erekle II Sq.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n3747603019",
+      "file": "File:300 Aragevli Memorial Monument, Tbilisi.jpg",
+      "basis": "Commons Category:300 Aragvians monument in Tbilisi (Public domain, Kober); visually verified carved stone warrior relief wall of the 1962 memorial.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11916019221",
+      "file": "File:Shalva Amiranishvili.jpg",
+      "basis": "Commons Category:Shalva Amiranashvili (CC BY-SA 4.0, Hundnase); visually verified bronze bust outside Art Museum with inscription 'შალვა ამირანაშვილი 1899-1975 Shalva Amiranashvili'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n13266922991",
+      "file": "File:Giorgi Chitaia 01.jpg",
+      "basis": "Commons Category:Giorgi Chitaia (CC BY-SA 4.0, Jaba1977); visually verified carved monument with scroll reading 'აკადემიკოსი გიორგი ჩიტაია ... Academician GIORGI CHITAIA 1890-1986'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n13061984622",
+      "file": "File:Iustine Abuladze Monument (1).jpg",
+      "basis": "Commons Category:Tbilisi State University Pantheon (Public domain, Gobrona); visually verified granite memorial pedestal with inscription '...იუსტინე აბულაძის ძეგლი' in TSU garden.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n1491156512",
+      "file": "File:Polikarpe Kakabadse.jpg",
+      "basis": "Commons File:Polikarpe Kakabadse.jpg (CC BY 3.0, Mari Girkelidse); visually verified bronze portrait head on David Aghmashenebeli Ave uploaded by sculptor family.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11497113311",
+      "file": "File:Niko Tskhvedadze monument.jpg",
+      "basis": "Commons Category:Tbilisi State University Pantheon (Public domain, Gobrona); visually verified stone bust in TSU Pantheon with inscription 'ნ. ცხვედაძე 1845-1911'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11497113320",
+      "file": "File:Giorgi Akhvlediani monument.jpg",
+      "basis": "Commons Category:Tbilisi State University Pantheon (Public domain, Gobrona); visually verified bust in TSU Pantheon with inscription 'გიორგი ახვლედიანი 1887-1973'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11497113324",
+      "file": "File:Ioseb Kipshidze monument.jpg",
+      "basis": "Commons Category:Tbilisi State University Pantheon (Public domain, Gobrona); visually verified bronze bust on fluted cylindrical column in TSU Pantheon.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11497113327",
+      "file": "File:Filipe Gogichaishvili monument.jpg",
+      "basis": "Commons Category:Tbilisi State University Pantheon (Public domain, Gobrona); visually verified bronze bust on black granite pedestal reading 'ფილიპე გოგიჩაიშვილი'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n10560060536",
+      "file": "File:Dante Alighieri - Tbilisi.jpg",
+      "basis": "Commons File:Dante Alighieri - Tbilisi.jpg (Public domain, Gobrona); visually verified bronze bust inscribed 'DANTE' beside National Library on Gudiashvili St.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12754583961",
+      "file": "File:2025-03-26 Giga Lortkipanidze, Leo Antadze and Ketevan Kiknadze stars.jpg",
+      "basis": "Commons Category:Marjanishvili Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified star inscribed 'გიგა ლორთქიფანიძე 21.06.2013'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12754583957",
+      "file": "File:2025-03-26 Givi Berikashvili, Sofiko Chiaureli and Otar Megvinetukhutsesi stars.jpg",
+      "basis": "Commons Category:Marjanishvili Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified center star inscribed 'სოფიკო ჭიაურელი'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12754583953",
+      "file": "File:2025-03-26 Zurab Kipshidze star and Nani Chikvinidze star.jpg",
+      "basis": "Commons Category:Marjanishvili Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified right star inscribed 'ნანი ჩიქვინიძე 20.05.2023'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393993",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (1).jpg",
+      "basis": "Commons File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (1).jpg (CC BY-SA 4.0, Yuri Samoylov); visually verified second star inscribed 'ელდარ გეწაძე'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393995",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (3).jpg",
+      "basis": "Commons File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (3).jpg (CC BY-SA 4.0, Yuri Samoylov); visually verified foreground star inscribed 'სულხან გველესიანი 04.07.2024'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "KAW_036",
+      "file": "File:Detail of Deda Ena Monument, Tbilisi (9).jpg",
+      "basis": "Commons Category:Deda Ena Monument (CC BY-SA 4.0, Mostafameraji); visually verified bronze relief detail on the Bell of Knowledge monument inscribed '...დედაენასა'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12729669249",
+      "file": "File:2025-01-01 Rustaveli Сinema walk of fame (2).jpg",
+      "basis": "Commons Walk of fame in front of Rustaveli Cinema (CC BY-SA 4.0, Yuri Samoylov); visually verified bottom-left star inscribed 'რეზო ესაძე 19.02.2019'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n13168459079",
+      "file": "File:Machabela Troupe memorial monument in Tbilisi.jpg",
+      "basis": "Commons File:Machabela Troupe memorial monument in Tbilisi.jpg (CC BY-SA 3.0); visually verified large bronze theatrical mask head memorial at Krtsanisi / 300 Aragvians matching OSM node 'Mask'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12297862063",
+      "file": "File:შოთა რუსთაველის სახელობის სახელმწიფო აკადემიური თეატრი 10.jpg",
+      "basis": "Commons Category:Rustaveli Theatre walk of fame (CC BY-SA 4.0); visually verified right star inscribed 'კარლო საკანდელიძე 2008'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12297862068",
+      "file": "File:შოთა რუსთაველის სახელობის სახელმწიფო აკადემიური თეატრი 11.jpg",
+      "basis": "Commons Category:Rustaveli Theatre walk of fame (CC BY-SA 4.0); visually verified star inscribed 'ნანა ფაჩუაშვილი 31.03.2013'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393984",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (3).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified second foreground star inscribed 'გიორგი გაგნიძე 12.02.2022'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393985",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (3).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified third star inscribed 'თენგიზ ზაალიშვილი 23.01.2019'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393986",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (3).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified fourth star inscribed 'ლადო ათანელი 19.01.2017'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393987",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (2).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified red right star at Opera portico (Nodar Andguladze row).",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393989",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (2).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified red star in Opera walk of fame row (Paata Burchuladze).",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393990",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (2).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified left star inscribed 'მედეა ამირანაშვილი 31.01.2016'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393991",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (1).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified star in Opera row (Tengiz Mushkudiani 14.07.2016).",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393992",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (1).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified middle star inscribed 'თეიმურაზ გუგუშვილი'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12739393994",
+      "file": "File:2025-01-01 Tbilisi Opera and Ballet Theatre walk of fame (1).jpg",
+      "basis": "Commons Category:Tbilisi Opera and Ballet Theatre walk of fame (CC BY-SA 4.0, Yuri Samoylov); visually verified foreground star inscribed 'ზაზა აზმაიფარაშვილი ...2022'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n5750366223",
+      "file": "File:Egnate Ninoshvili Statue, Tbilisi.jpg",
+      "basis": "Commons Category:Egnate Ninoshvili bust in 9th of April Park (PD-self); visually verified bronze bust on tall pedestal inscribed 'ეგნატე ნინოშვილი 1859-1894'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "KAW_015",
+      "file": "File:Գորգասալիի արձանը Օրտաճալայում.jpg",
+      "basis": "Commons Category:Equestrian statues in Tbilisi (CC BY-SA 4.0); visually verified equestrian bronze statue of Petre Bagrationi on Ortachala square (file misnamed Gorgasali by uploader).",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11925658150",
+      "file": "File:Grigol Robakidze bust in Tbilisi.jpg",
+      "basis": "Commons Category:Busts of writers (CC-Zero); visually verified bronze bust with bowler hat inscribed 'გრიგოლ რობაქიძე 1882 - 1962'.",
+      "by": "antigravity",
+      "date": "2026-12-29"
     }
   ],
   "blocklist": [
@@ -684,13 +1027,6 @@
       "date": "2026-12-14"
     },
     {
-      "id": "OSM_n11932319870",
-      "file": "File:Meskhi20141911-1.jpg",
-      "why": "Commons file (category 'Mikheil Meskhi Stadium') depicts the 2014 statue by Gogi Shkhvatsabaia at Mikheil Meskhi Stadium (KAW_199, lat 41.72502), 5.3 km away from OSM_n11932319870 (1980 monument by O. Kalandarishvili, lat 41.711072)",
-      "by": "gemini, from 2026-12-20 audit",
-      "date": "2026-12-21"
-    },
-    {
       "id": "OSM_n11777095059",
       "file": "File:Mirza Shafi Vazeh bust in Tbilisi.jpg",
       "why": "Commons filename explicitly identifies Mirza Shafi Vazeh bust in Tbilisi (OSM_n11777095058), not Mirza Fatali Akhundov (OSM_n11777095059)",
@@ -703,6 +1039,734 @@
       "why": "Depicts a football match inside Dinamo Arena stadium, not the 2015 bronze statue of Boris Paichadze by Iv. Tsiskadze",
       "by": "antigravity",
       "date": "2026-12-22"
+    },
+    {
+      "id": "OSM_n10731160360",
+      "file": "File:Marjanishvili Theatre in Tbilisi, Georgia, at night. 2022.jpg",
+      "why": "Night facade of Marjanishvili Theatre building; bust of Kote Marjanishvili is not visible in the thumbnail",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "3864",
+      "file": "File:Sioni Cathedral – Bell Tower (1425) - Tbilisi – 01.jpg",
+      "why": "Shows the 1425 old Sioni bell tower (reg 3447), not the 1812 new classicist bell tower (reg 3864).",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "3084",
+      "file": "File:2025-01-01 4 Rome Street.jpg",
+      "why": "Shows the 3-storey Art Nouveau residence at 4 Rome St. (reg 3083), not the 2-storey corner house at 24 Agmashenebeli Ave. / 4 Rome St. (reg 3084).",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n13264802652",
+      "file": "File:Tbilisi Fountain.jpg",
+      "why": "Visually verified thumbnail depicts the golden Jazz Musicians fountain on First Republic Square in front of Radisson Blu Hotel, not the central fountain of Vake Park.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_w1084193350",
+      "file": "File:Leaving dancing fountain behind - Flickr - shioshvili.jpg",
+      "why": "Visually verified thumbnail shows silhouettes of two children running past an illuminated fountain; Merab Berdzenishvili's Muse sculpture is not visible.",
+      "by": "gemini",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_w198132944",
+      "file": "File:300 Aragevli Memorial Monument, Tbilisi.jpg",
+      "why": "Wrong object: depicts the 300 Aragveli obelisk memorial rather than Machabela's Wall stone mask monument; replaced by File:Machabela Troupe memorial monument in Tbilisi.jpg.",
+      "by": "antigravity",
+      "date": "2026-12-28"
+    },
+    {
+      "id": "OSM_n11777095061",
+      "file": "File:Hasan bey Aghayev bust in Tbilisi.jpg",
+      "why": "Wrong person: pedestal inscription visibly reads 'Həsən bəy Ağayev 1875-1920', not Fatali Khan Khoyski.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11494476855",
+      "file": "File:Grave of Nina Ivanovna Poltoratskaya.jpg",
+      "why": "Wrong monument: gravestone reads 'ნინო პოლტორაცკაია + ტაბიძისა 1869+1931', an unrelated 1931 Mtatsminda grave mistakenly linked by geotag to the 1937 political repressions cenotaph.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11497113326",
+      "file": "File:Giorgi Tsereteli monument.jpg",
+      "why": "Wrong person: enlarged stone pedestal inscription visibly reads 'გრიგოლ წერეთელი / GRIGOL TSERETELI 1870 1939' (cenotaph to classical philologist Grigol Tsereteli), whereas OSM_n11497113326 (1981 by Gogi Ochiauri) honors linguist-orientalist Giorgi V. Tsereteli (1904-1973).",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11775368626",
+      "file": "File:House with a relief at Shavteli Street - 2002 (15614791189).jpg",
+      "why": "Wrong monument: photo shows a 2002 house with facade relief at Shavteli/Baratashvili corner (since demolished for Ambassadori Hotel), unrelated to Dodo Abashidze street figure.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11775368627",
+      "file": "File:House with a relief at Shavteli Street - 2002 (15614791189).jpg",
+      "why": "Wrong monument: photo shows a 2002 house with facade relief at Shavteli/Baratashvili corner (since demolished for Ambassadori Hotel), unrelated to Ipolite Khvichia street figure.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11775368628",
+      "file": "File:House with a relief at Shavteli Street - 2002 (15614791189).jpg",
+      "why": "Wrong monument: photo shows a 2002 house with facade relief at Shavteli/Baratashvili corner (since demolished for Ambassadori Hotel), unrelated to Mamuka Kikaleishvili street figure.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11775368629",
+      "file": "File:House with a relief at Shavteli Street - 2002 (15614791189).jpg",
+      "why": "Wrong monument: photo shows a 2002 house with facade relief at Shavteli/Baratashvili corner (since demolished for Ambassadori Hotel), unrelated to Kakhi Kavsadze street figure.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n9810938036",
+      "file": "File:Baratashvili poetry art.jpg",
+      "why": "Wrong photo & wrong poem: mural shows Nikoloz Baratashvili's poem 'Merani' ('მერანი'), unrelated to Azerbaijani opera singer Bulbul (Murtuza Mammadov).",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n9864653952",
+      "file": "File:Mirza Shafi Vazeh bust in Tbilisi.jpg",
+      "why": "Wrong object: photo shows the bronze bust of Azerbaijani poet Mirza Shafi Vazeh (1794-1852) in Botanical Garden Pantheon, whereas OSM_n9864653952 is named 'Azerbaijan Republic' memorial.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n13638476008",
+      "file": "File:Jaba Ioseliani memorial plaque.jpg",
+      "why": "Wrong person: plaque inscription visibly reads 'ჯაბა იოსელიანი' (Jaba Ioseliani, 37 Platon Ioseliani St.), unrelated to monument/grave node OSM_n13638476008 ('Arveladze').",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n12793395633",
+      "file": "File:Monument to Raffi, Armenian Pantheon of Tbilisi.JPG",
+      "why": "Wrong monument: photo shows the central white column monument to writer Raffi in Khojivank Pantheon, not the 1915 Armenian genocide memorial.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "OSM_n11873758641",
+      "file": "File:Tbilisi View.jpg",
+      "why": "Wrong subject: photo is a generic distant cityscape of Tbilisi from Sololaki range overlooking Public Service Hall rather than a photo of monument node OSM_n11873758641.",
+      "by": "antigravity",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3886",
+      "file": "File:Churchkhela store in Tbilisi, May, 2018.jpg",
+      "why": "Visual check: depicts a churchkhela & fruit stall, not the historic building facade at Kote Abkhazi 33 (reg 4573).",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4109",
+      "file": "File:Millennium Biltmore Hotel (27882397093).jpg",
+      "why": "Visual check: depicts the modern Millennium Biltmore glass skyscraper, not the late-19th-century residential house at Tabukashvili 51 (reg 4388).",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4306",
+      "file": "File:2022-10-31 Dashboard in Mtatsminda Funicular car.jpg",
+      "why": "Visual check: depicts a modern Doppelmayr funicular car dashboard, not the 1938 upper station building (3 real station photos remain on card).",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4845",
+      "file": "File:Parliamenti.jpg",
+      "why": "Visual check: depicts a night Christmas star street illumination, not the Parliament building (3 real Parliament photos remain on card).",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "24722",
+      "file": "File:30 - Tbilisi - 1976.jpg",
+      "why": "Visual check: depicts a 1976 May Day street parade with portraits, not the facade of Rustaveli Ave 12.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "41543",
+      "file": "File:Tbilisi Open Air Museum of Ethnography 32.jpg",
+      "why": "Visual check: depicts autumn bushes and trees on a hillside with the darbazi house barely visible.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2692",
+      "file": "File:Lidiya Belyavskaya and Shalva Rcheulishvili memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2723",
+      "file": "File:Mose Toidze art studio memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2761",
+      "file": "File:Kyiv Street 2 plate.jpg",
+      "why": "Visual check (#12, ADDRESS_OR_REG_SIGN): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2849",
+      "file": "File:Anzor Erkomaishvili memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2868",
+      "file": "File:Parmen Jikia memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2914",
+      "file": "File:მარლენ ეგუტიას ვარსკვლავი.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "2991",
+      "file": "File:Konstantine Kapaneli memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3005",
+      "file": "File:Ioane Antonashvili plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3023",
+      "file": "File:Giorgi Mikeladze memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3053",
+      "file": "File:2025-03-26 Plaque to Davit & Gogotur Agladze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3108",
+      "file": "File:Petras Vileišis memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3004",
+      "file": "File:Grigol Rcheulishvili memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3218",
+      "file": "File:MaximGorkiinTbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3240",
+      "file": "File:J. Kakhidze st. 13.jpg",
+      "why": "Visual check (#12, ADDRESS_OR_REG_SIGN): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3310",
+      "file": "File:Commemorative plaque to Alexander Chkheidze in Tbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3444",
+      "file": "File:Gela Mukhashavria memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3591",
+      "file": "File:Raffi kojian-Surb Nshan-161501191.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3678",
+      "file": "File:Sayat Nova memorial.jpg",
+      "why": "Visual check (#12, ERROR): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3689",
+      "file": "File:Raffi kojian-Surb Nshan-125024436.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3761",
+      "file": "File:მიხეილ კინწურაშვილის მემორიალური დაფა.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3890",
+      "file": "File:Plaque with Pushkin's quote about Tiflis baths.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3922",
+      "file": "File:2025-01-25 Plaque to Ivan Frangulyan.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4004",
+      "file": "File:Tbilisi თბილისი تفلیس 25.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4031",
+      "file": "File:2025-01-01 Plaque to Tengiz Burchuladze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4058",
+      "file": "File:Yuri Tsitsishvili memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4065",
+      "file": "File:Plaque to Kimanuel Davidashvili.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4128",
+      "file": "File:Commemorative plaque to the first British Mission in the South Caucasus.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4147",
+      "file": "File:Giorgi Khutsishvili.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4167",
+      "file": "File:2024-03-24 Entrance to Caucasian House and Smirnov Museum.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4194",
+      "file": "File:2025-01-25 Plaque to Maro Tarkhnishvili.jpg",
+      "why": "Visual check (#12, ERROR): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4239",
+      "file": "File:Caucasian Medical Society memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4276",
+      "file": "File:Otar Paliashvili Plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4277",
+      "file": "File:Plaque to Knut Hamsun, Tbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4283",
+      "file": "File:2023-10-22 Plaque to Leo Gabunia.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4364",
+      "file": "File:Tengiz Kekelidze memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4390",
+      "file": "File:Plaque to Avksenti Megrelidze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4430",
+      "file": "File:თამაზ ჩიტაიშვილის მემორიალური დაფა.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4432",
+      "file": "File:2024-07-20 Plaque to Robert Sturua (painter).jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4437",
+      "file": "File:Michael Aramiants memorial plaque.jpg",
+      "why": "Visual check (#12, ERROR): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4464",
+      "file": "File:Nodar Jangirashvili memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4468",
+      "file": "File:2023-06-29 Tenant's name sign inside Seylanovs House.jpg",
+      "why": "Visual check (#12, ADDRESS_OR_REG_SIGN): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4473",
+      "file": "File:2024-05-10 Plaque to Lamara Pashaeva.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4479",
+      "file": "File:ევტიხი ჟვანიას მემორიალური დაფა.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4591",
+      "file": "File:Shalva Chkhetia memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4615",
+      "file": "File:Mikheil Kebuladze memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4639",
+      "file": "File:2026-09-17 Memorial plaque to Omar Tamazashvili at 66 Lado Asatiani Street, Tbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4678",
+      "file": "File:Tamar Shaverzashvili memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4679",
+      "file": "File:2024-03-02 Memorial plaque to 11 Mikheil Zandukeli Street.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4710",
+      "file": "File:Merab Kostava bust.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4718",
+      "file": "File:2024-07-20 Grave of archimandrite Filaret (Kudinov).jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4774",
+      "file": "File:Ivane Kacharava memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4848",
+      "file": "File:2023-12-26 Plaque to Lalioni.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4852",
+      "file": "File:Aleksandre Kutelia memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4889",
+      "file": "File:2025-04-26 Plaque to Bezhan Palavandishvili.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4892",
+      "file": "File:2025-11-29 Plaque to Viktor Gabeskiria.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4912",
+      "file": "File:2025-04-26 Plaque to Vazha-Pshavela.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4922",
+      "file": "File:Valerian Gunia commemorative plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4955",
+      "file": "File:Givi Intskirveli memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4963",
+      "file": "File:Shalva Radiani memorial plaque in Tbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4975",
+      "file": "File:Commemorative plaque for Olga Chavchavadze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4976",
+      "file": "File:მოსწავლე-ახალგაზრდობის სასახლე 10.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4987",
+      "file": "File:Alexander Kartveli commemorative plaque (Tbilisi).jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4992",
+      "file": "File:2026-09-17 13 Gizo Nishnianidze Street house number sign, Tbilisi.jpg",
+      "why": "Visual check (#12, ADDRESS_OR_REG_SIGN): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4996",
+      "file": "File:Gedenktafel für Raffi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4999",
+      "file": "File:2025-06-11 Plaque to Taso Abashidze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "5001",
+      "file": "File:Giorgi Nioradze memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "5002",
+      "file": "File:2025-01-25 Plaque to Nikoloz Beradze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "16007",
+      "file": "File:2024-07-20 Plaque to Sergo Gabashvili.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "16026",
+      "file": "File:2024-07-20 Last Address plaque to Mikhail Levandovsky.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "5203",
+      "file": "File:2025-03-26 Plaque to Konstantine Lortkipanidze.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "17876",
+      "file": "File:Konstantine Leselidze bust in Tbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "16062",
+      "file": "File:Pirosmani plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "16006",
+      "file": "File:2024-07-20 Plaque to Georgian National Olympic Committee.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "26689",
+      "file": "File:Vladimer Asatiani memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "26724",
+      "file": "File:Aleksandre Zhorzholiani memorial plaque in Tbilisi.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "40432",
+      "file": "File:2025-01-01 Plaque to Mikheil Javakhishvili.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "3902",
+      "file": "File:2024-11-06 Plaque at King Rostom's Baths (Russian version).jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4495",
+      "file": "File:Tafel zu Ehren von Giorgi Chimschiaschwili 2.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "4971",
+      "file": "File:2024-07-20 Plaque to Nazi Eliashvili.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
+    },
+    {
+      "id": "16009",
+      "file": "File:Aleksandre Janelidze memorial plaque.jpg",
+      "why": "Visual check (#12, MEMORIAL_PLAQUE): depicts only a close-up plaque/sign/memorial, not the building facade in monuments.json.",
+      "by": "assistant+gemma4_vision",
+      "date": "2026-12-29"
     }
   ]
 }

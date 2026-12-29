@@ -5,6 +5,7 @@ data/warped/
 data/tbilisi_monuments.geojson
 # working files
 work/
+scratch/
 # Local agent instructions, internal docs, and Russian-language working notes (never publish)
 AGENTS.md
 GEMINI.md

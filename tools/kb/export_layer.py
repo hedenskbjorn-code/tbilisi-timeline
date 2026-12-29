@@ -60,12 +60,15 @@ def apply_plaque_publication(layer, overrides):
             record.update(ordered)
 
 
-def check_plaque_loss(publication_bytes, output_bytes):
+def check_plaque_loss(publication_bytes, output_bytes, retired=()):
     """Prevent new gaps in plaque cards when rebuilding from older DB copies."""
+    retired_ids = set(retired)
     publication = json.loads(publication_bytes)["items"]
     output = {record["id"]: record for record in json.loads(output_bytes)["items"]}
     for record in publication:
         plaque_id = record["id"]
+        if plaque_id in retired_ids:
+            continue
         if plaque_id not in output:
             raise ValueError(f"plaque {plaque_id} would disappear from the export")
         for field in ("d", "n", "ins"):
@@ -129,7 +132,12 @@ def main():
                 if a.write and (Path(a.write) / fn).resolve() == (Path(SITE_DATA) / fn).resolve():
                     raise ValueError("write plaque exports to a staging directory, outside site/data")
                 if not a.raw:
-                    check_plaque_loss(orig, data)
+                    al_path = Path(ROOT) / "data/curated/removal_allowlist.json"
+                    retired = ()
+                    if al_path.exists():
+                        rems = json.loads(al_path.read_text(encoding="utf-8")).get("removals", {})
+                        retired = [k.split(":", 1)[1] for k in rems if k.startswith("plaques.json:")]
+                    check_plaque_loss(orig, data, retired=retired)
         except Exception as e:  # noqa: BLE001
             print(f"  {fn:<24} ERROR {e}")
             bad += 1

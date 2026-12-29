@@ -3,16 +3,6 @@
  "allowed": [
   {
    "ids": [
-    3083,
-    3084
-   ],
-   "files": [
-    "File:2025-01-01 4 Rome Street.jpg"
-   ],
-   "reason": "Two records of one address (Rome St 4, 26 m apart); the file is named after the address."
-  },
-  {
-   "ids": [
     3878,
     4030
    ],
@@ -21,16 +11,6 @@
     "File:31 - Tbilisi - 1976.jpg"
    ],
    "reason": "Two records of the Tbilisi City Council building (54 m apart)."
-  },
-  {
-   "ids": [
-    4001,
-    4002
-   ],
-   "files": [
-    "File:Dilapidated building, 4 Alexandre Chikvadze St., Tbilisi.jpg"
-   ],
-   "reason": "One and the same record twice (identical source description); the shared photo ends when they are merged."
   },
   {
    "ids": [

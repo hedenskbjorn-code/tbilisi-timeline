@@ -43,11 +43,7 @@ def restore(dump_dir, out_path, verify=True):
             cols = json.loads(f.readline())["_columns"]
             sql = f"INSERT INTO {t} ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})"
             con.executemany(sql, (json.loads(line) for line in f))
-    con.execute(
-        "INSERT INTO entity_geo SELECT rowid_, lon, lon, lat, lat FROM entity "
-        "WHERE lat IS NOT NULL AND lon IS NOT NULL"
-    )
-    # claim_fts is filled by the claim_fts_* triggers while the claims are inserted above
+    # entity_geo and claim_fts are filled by the triggers from schema.sql as rows are inserted above
     con.commit()
     bad = con.execute("PRAGMA foreign_key_check").fetchall()
     con.close()

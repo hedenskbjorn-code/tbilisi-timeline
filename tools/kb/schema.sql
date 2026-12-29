@@ -61,6 +61,19 @@ CREATE INDEX idx_entity_region ON entity(region_id);
 CREATE INDEX idx_entity_years ON entity(year_from, year_to);
 CREATE INDEX idx_entity_status ON entity(status);
 CREATE VIRTUAL TABLE entity_geo USING rtree(id, min_lon, max_lon, min_lat, max_lat);
+-- entity_geo follows entity automatically (id = entity.rowid_); loaders must not duplicate inserts.
+CREATE TRIGGER entity_geo_ai AFTER INSERT ON entity WHEN NEW.lat IS NOT NULL AND NEW.lon IS NOT NULL BEGIN
+  INSERT OR REPLACE INTO entity_geo(id, min_lon, max_lon, min_lat, max_lat)
+  VALUES (NEW.rowid_, NEW.lon, NEW.lon, NEW.lat, NEW.lat);
+END;
+CREATE TRIGGER entity_geo_au AFTER UPDATE OF lat, lon ON entity BEGIN
+  DELETE FROM entity_geo WHERE id = OLD.rowid_;
+  INSERT OR REPLACE INTO entity_geo(id, min_lon, max_lon, min_lat, max_lat)
+    SELECT NEW.rowid_, NEW.lon, NEW.lon, NEW.lat, NEW.lat WHERE NEW.lat IS NOT NULL AND NEW.lon IS NOT NULL;
+END;
+CREATE TRIGGER entity_geo_ad AFTER DELETE ON entity BEGIN
+  DELETE FROM entity_geo WHERE id = OLD.rowid_;
+END;
 
 -- File-level remainder of every layer file: the JSON with each record replaced by {"$kb": entity_id},
 -- plus the formatting needed to reproduce the file byte for byte (see export_layer.py).

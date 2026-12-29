@@ -85,6 +85,26 @@ def apply_selection(layer, claims):
             records[plaque]["d"] = ordered
 
 
+def validate_retired(records, selection):
+    retired = selection.get("retired") or {}
+    if not retired:
+        return {}
+    removals = json.loads((ROOT / "data" / "curated" / "removal_allowlist.json").read_bytes()).get("removals", {})
+    for plaque_id, info in retired.items():
+        if not isinstance(info, dict) or not info.get("merged_into"):
+            raise ValueError(f"retired plaque {plaque_id} requires merged_into")
+        if plaque_id in (selection.get("metadata") or {}):
+            raise ValueError(f"retired plaque {plaque_id} cannot remain in metadata")
+        if any(c.get("plaque") == plaque_id for c in selection.get("claims") or ()):
+            raise ValueError(f"retired plaque {plaque_id} cannot remain in claims")
+        target = info["merged_into"]
+        if target not in records or target in retired:
+            raise ValueError(f"retired plaque {plaque_id}: survivor {target} missing from release")
+        if removals.get(f"plaques.json:{plaque_id}", {}).get("target") != f"plaques.json:{target}":
+            raise ValueError(f"retired plaque {plaque_id}: missing matching removal_allowlist.json entry")
+    return retired
+
+
 def build(base, selection):
     layer, fmt = layerio.sniff(base)
     if fmt is None:
@@ -92,6 +112,10 @@ def build(base, selection):
     records = {row["id"]: row for row in layer["items"]}
     if len(records) != len(layer["items"]):
         raise ValueError("duplicate plaque ID in the release base")
+    retired = validate_retired(records, selection)
+    if retired:
+        layer["items"] = [row for row in layer["items"] if row["id"] not in retired]
+        records = {row["id"]: row for row in layer["items"]}
     for plaque, changes in selection["metadata"].items():
         if {"id", "d"} & changes.keys():
             raise ValueError(f"plaque {plaque}: descriptions require a selected claim and IDs are immutable")
@@ -105,7 +129,7 @@ def build(base, selection):
                 records[plaque][field] = value
     apply_selection(layer, selection["claims"])
     output = layerio.render(layer, fmt)
-    export_layer.check_plaque_loss(base, output)
+    export_layer.check_plaque_loss(base, output, retired=retired)
     return output
 
 
@@ -159,7 +183,7 @@ def main():
             output = args.write.resolve()
             if output.is_relative_to(ROOT / "site"):
                 raise ValueError("write the plaque export outside site/ for review")
-            export_layer.check_plaque_loss(SITE.read_bytes(), rebuilt)
+            export_layer.check_plaque_loss(SITE.read_bytes(), rebuilt, retired=(selection.get("retired") or {}))
             output.write_bytes(rebuilt)
         else:
             with tempfile.TemporaryDirectory() as work:

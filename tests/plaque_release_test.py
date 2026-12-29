@@ -70,6 +70,16 @@ class PlaqueReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "descriptions require a selected claim"):
             plaque_release.build(self.base, self.selection)
 
+    def test_retired_duplicate_requires_allowlist_and_survivor(self):
+        dup_base = b'{"items":[{"id":"one","d":{"ru":"Main"}},{"id":"dup_one","d":{"ru":"Dup"}}]}'
+        sel = {
+            "metadata": {},
+            "retired": {"dup_one": {"merged_into": "one", "reason": "dup"}},
+            "claims": [],
+        }
+        with self.assertRaisesRegex(ValueError, "missing matching removal_allowlist"):
+            plaque_release.build(dup_base, sel)
+
 
 if __name__ == "__main__":
     unittest.main()

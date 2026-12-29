@@ -55,7 +55,7 @@ test("the icon of the link in a card copies the link to that object and the card
   await page.waitForFunction(() => document.getElementById("objShare").textContent === "✓", null, { timeout: 5000 });
   const link = await page.evaluate(() => navigator.clipboard.readText());
   assert.equal(new URL(link).searchParams.get("o"), "pl:" + c.id, link);
-  await page.locator(".maplibregl-popup-close-button").first().click();
+  await page.locator(".maplibregl-popup .pop-close").first().click();
   await page.waitForFunction(() => !new URL(location.href).searchParams.has("o"), null, { timeout: 5000 });
   await page.ctx.close();
 });

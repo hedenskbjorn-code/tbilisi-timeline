@@ -77,7 +77,7 @@ for (const [w, h] of [[1280, 800], [1024, 768], [390, 844]]) {
   test(`a card opened from the search sits below the top bar and above the bottom time bar, and its close button can be clicked, ${w}x${h}`, async () => {
     const page = await openSioni(w, h);
     const m = await page.evaluate(() => {
-      const b = document.querySelector(".maplibregl-popup-close-button");
+      const b = document.querySelector(".maplibregl-popup .pop-close");
       const r = b.getBoundingClientRect();
       const pr = document.querySelector(".maplibregl-popup").getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -92,7 +92,7 @@ for (const [w, h] of [[1280, 800], [1024, 768], [390, 844]]) {
     assert.equal(m.covered, false, "the close button is covered by another element");
     assert.ok(m.top >= m.headerBottom - 1, `the card (top ${m.top}) is below #top (${m.headerBottom})`);
     assert.ok(m.bottom <= m.tbTop + 1, `the card (bottom ${m.bottom}) is above #timebar (${m.tbTop})`);
-    await page.locator(".maplibregl-popup-close-button").click();
+    await page.locator(".maplibregl-popup .pop-close").click();
     assert.equal(await page.locator(".maplibregl-popup").count(), 0);
     await page.ctx.close();
   });
@@ -512,5 +512,37 @@ test("route stops open a full description without leaving the current card", asy
       assert.equal(await reader.count(), 0);
       assert.equal(p.url(), before);
     } finally { await p.ctx.close(); }
+  }
+});
+
+test("lost buildings (incl. string IDs rike_pitchers & pompey_bridge) are searchable, rendered on lost-dot, and show note description", async () => {
+  for (const [q, lid, expectNote] of [
+    ["Кувшины Рике", "rike_pitchers", "Футуристический комплекс"],
+    ["Помпеев мост", "pompey_bridge", "Помпеев мост"],
+  ]) {
+    const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=ru#2026`);
+    try {
+      await waitReady(page);
+      await page.click("#btnSearch");
+      await page.fill("#searchQ", q);
+      await page.waitForSelector("#searchRes li[data-i]", { timeout: 8000 });
+      await page.locator("#searchRes li[data-i]").first().click();
+      const pop = page.locator(".maplibregl-popup .pop");
+      await pop.waitFor({ timeout: 10000 });
+      const txt = await pop.innerText();
+      assert.ok(txt.includes(expectNote), `lost ${lid} card missing description '${expectNote}'`);
+      await page.waitForFunction(() => !window.TT_E2E.map.isMoving(), null, { timeout: 5000 });
+      await page.evaluate(() => new Promise((r) => {
+        const m = window.TT_E2E.map;
+        if (m.isMoving() || !m.areTilesLoaded()) m.once("idle", r);
+        else m.once("render", () => setTimeout(r, 50));
+      }));
+      const renderedIds = await page.evaluate(() => {
+        const m = window.TT_E2E.map;
+        return m.queryRenderedFeatures({ layers: ["lost-dot"] }).map((f) => String(f.properties._lid));
+      });
+      assert.ok(renderedIds.includes(lid), `lost ${lid} pin not rendered on lost-dot: ${JSON.stringify(renderedIds)}`);
+      assert.deepEqual(realErrors(page), []);
+    } finally { await page.ctx.close(); }
   }
 });

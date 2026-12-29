@@ -5,8 +5,8 @@
       "bytes": 7535
     },
     "data/curated/catalog_links.json": {
-      "sha256": "7395e9a237c5480ff2527158ae7616c38c021697cafc433bd22e8faf20a17362",
-      "bytes": 34574
+      "sha256": "4ae0e275f32c712eec9151de5e962734cb56cdca3a2a9c7827e919a5f9f9eb72",
+      "bytes": 121100
     },
     "data/curated/monument_photos_geo.json": {
       "sha256": "7700d8566736e5cc49d226e31da05c6e6b607048c10b415a4ba33a49cdf2e8fd",
@@ -25,8 +25,8 @@
       "bytes": 119079
     },
     "data/curated/passports_rewritten.json": {
-      "sha256": "2ddf9fba707106f39efac6c69a62cb72f15bac8e9d81ca26b01cea2faee2ea1e",
-      "bytes": 6983151
+      "sha256": "6328b9e7d274544ee94d0978aab73d4a57bf6b7a86a0cdcdf62a10316d287975",
+      "bytes": 7286749
     },
     "data/curated/register_passport_translations.json": {
       "sha256": "c686bfe7c7f15fa14893ce9a108e2b0af9c576ebd193ef66c08a8bef7e916ed9",

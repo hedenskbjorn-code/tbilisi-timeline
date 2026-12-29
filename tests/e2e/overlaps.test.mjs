@@ -14,7 +14,7 @@ test.before(async () => {
 test.after(async () => { await page.ctx.close(); await browser.close(); server.srv.close(); });
 
 async function clickCoords(lon, lat, zoom = 19) {
-  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await page.evaluate(([lo, la, z]) => {
     const m = window.TT_E2E.map;
     m.jumpTo({ center: [lo, la], zoom: z });

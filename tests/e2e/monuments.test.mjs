@@ -42,7 +42,7 @@ test("the monuments of the year: the layer shows the dated objects up to the yea
 });
 
 async function openCard(key, c, zoom = 18) {
-  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await page.evaluate(([c, z]) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: z }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, [c, zoom]);
   const box = await page.locator("#map canvas").first().boundingBox();
   await page.mouse.click(box.x + pt.x, box.y + pt.y);
@@ -134,7 +134,7 @@ test("the layers turn off", async () => {
 });
 
 test("a description found by a search: the card shows it (ru / en), the details give the quotation, the Georgian text is there too", async () => {
-  const c = MON.items.find((x) => x.id === "KAW_032");                        // 1981: shown in the year 1990 of this test
+  const c = MON.items.find((x) => x.id === "OSM_n10031190329");               // 1984: shown in the year 1990 of this test
   assert.ok(c && c.d && c.d.en && c.dq && c.dq.length, "the description with quotations exists in the data");
   assert.ok(c.d.ka && /[ა-ჰ]/.test(c.d.ka) && !/[А-Яа-яЁё]/.test(c.d.ka), "the Georgian description is there (checked: Georgian letters, no Cyrillic)");
   const noKa = MON.items.filter((x) => x.dq && x.d && !x.d.ka);                    // a description found by a search that has no Georgian text yet (a short OSM tag has only the language of the tag)

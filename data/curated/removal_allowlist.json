@@ -1,0 +1,214 @@
+{
+  "_comment": "Verified cross-ID merges/removals checked by tools/check_removal_parity.py. Same-ID layer deduplications (e.g. science -> museums) are verified automatically without needing an entry here.",
+  "removals": {
+    "places.json:folk-r9868102": {
+      "target": "lost.json:rike_pitchers",
+      "reason": "Exact 0 m duplicate of demolished Rike Pitchers; Georgian sources migrated to lost.json and lost.json indexed in search_index.json.",
+      "date": "2026-12-28"
+    },
+    "places.json:folk-r15704347": {
+      "target": "science.json:reg25110",
+      "reason": "TSU Building X 'Maghlivi' merged with sources and address into science.json reg25110.",
+      "date": "2026-12-28"
+    },
+    "places.json:osm-w709355801": {
+      "target": "places.json:folk-w709355801",
+      "reason": "Meidan square duplicate; geometry and coordinates merged into folk-w709355801.",
+      "date": "2026-12-28"
+    },
+    "places.json:park-w569862420": {
+      "target": "places.json:park-w175849003",
+      "reason": "Secondary half-way of Giorgi Martiashvili Park; primary way park-w175849003 retained.",
+      "date": "2026-12-28"
+    },
+    "museums.json:reg20141": {
+      "target": "museums.json:reg4896",
+      "reason": "Digomi village clone (7.7 km away) of Chiaureli/Anjaparidze House-Museum; Vera address reg4896 retained and Digomi 1979-1992 history restored in passport 20141.",
+      "waived_photos": [
+        "File:Veriko&mixeil.jpg"
+      ],
+      "date": "2026-12-28"
+    },
+    "museums.json:reg4271": {
+      "target": "museums.json:reg4273",
+      "reason": "Promoted Giorgi Leonidze Literature Museum main building reg4273 over rear wing reg4271; all 3 wings unified in cat:reg:4273.",
+      "date": "2026-12-28"
+    },
+    "museums.json:reg4394": {
+      "target": "museums.json:kostava",
+      "reason": "Direct 63 m duplicate of Merab Kostava House-Museum; rid=4394, photo, and sources merged into kostava.",
+      "date": "2026-12-28"
+    },
+    "museums.json:reg7046": {
+      "target": "museums.json:reg3550",
+      "reason": "Misplaced Shindisi duplicate of Nikoloz Baratashvili House-Museum; verified address/founded/wiki kept on reg3550.",
+      "date": "2026-12-28"
+    },
+    "science.json:reg17461": {
+      "target": "museums.json:open_air",
+      "reason": "Duplicate pin of Open-Air Ethnographic Museum; o:17461 linked in cat:cur:open_air.",
+      "date": "2026-12-28"
+    },
+    "science.json:reg20141": {
+      "target": "museums.json:reg4896",
+      "reason": "Digomi clone of Chiaureli/Anjaparidze House-Museum; Vera house reg4896 retained.",
+      "waived_photos": [
+        "File:Veriko&mixeil.jpg"
+      ],
+      "date": "2026-12-28"
+    },
+    "science.json:reg4271": {
+      "target": "museums.json:reg4273",
+      "reason": "Rear wing of Literature Museum unified under main building reg4273 in cat:reg:4273.",
+      "date": "2026-12-28"
+    },
+    "science.json:reg4274": {
+      "target": "museums.json:reg4273",
+      "reason": "Auxiliary wing of Literature Museum unified under main building reg4273 in cat:reg:4273.",
+      "date": "2026-12-28"
+    },
+    "science.json:reg7046": {
+      "target": "museums.json:reg3550",
+      "reason": "Misplaced Shindisi duplicate of Nikoloz Baratashvili House-Museum; merged into reg3550.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_032": {
+      "target": "sculptures.json:OSM_n10031190329",
+      "reason": "Geocoded KAW duplicate of Dimitri Gulia monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_064": {
+      "target": "sculptures.json:OSM_w551386185",
+      "reason": "Geocoded KAW duplicate of Man and Sun monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_077": {
+      "target": "sculptures.json:OSM_n10731160360",
+      "reason": "Kote Marjanishvili bust merged onto exact OSM pin OSM_n10731160360 with 1998 S. Girkelidze attribution.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_089": {
+      "target": "sculptures.json:OSM_n1494021899",
+      "reason": "Geocoded KAW duplicate of Niko Muskhelishvili monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_100": {
+      "target": "sculptures.json:OSM_n839673907",
+      "reason": "Geocoded KAW duplicate of Little Prince sculpture in Round Garden.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_161": {
+      "target": "sculptures.json:OSM_n11367436827",
+      "reason": "Geocoded KAW duplicate of Tenderness sculpture.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_180": {
+      "target": "sculptures.json:OSM_n5613377621",
+      "reason": "Geocoded KAW duplicate of Vladimir Mayakovsky monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_182": {
+      "target": "sculptures.json:OSM_n5059509126",
+      "reason": "Misplaced 9.3 km KAW duplicate of Janitor sculpture.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_195": {
+      "target": "sculptures.json:OSM_n5237654233",
+      "reason": "Geocoded KAW duplicate of Playing Devs sculpture.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:KAW_199": {
+      "target": "sculptures.json:OSM_n11932319870",
+      "reason": "Misplaced 5.3 km KAW duplicate of Mikheil Meskhi statue merged onto stadium pin with 2014 Gogi Shkhvatsabaia attribution and photo.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n13395415015": {
+      "target": "sculptures.json:OSM_n11196055207",
+      "reason": "7.1 m duplicate OSM pin of Ramaz Chkhikvadze monument; OSM_n11196055207 has full description, year 2013, and photo.",
+      "waived_photos": [
+        "File:Tbilisi, Georgia - Statue of Ramaz Chkhikvadze, actor.jpg"
+      ],
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n12520473424": {
+      "target": "sculptures.json:OSM_n11981194172",
+      "reason": "6.1 m exact OSM duplicate of Expo Georgia bas-relief (same photo kept on OSM_n11981194172).",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n12466699201": {
+      "target": "sculptures.json:REG_23198",
+      "reason": "Unnamed OSM overlay 5 m from named G. Mukhadze monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_w234902038": {
+      "target": "sculptures.json:CUR_metro_isani_panel",
+      "reason": "Unnamed OSM overlay on Isani metro mosaic panel.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n9430097511": {
+      "target": "sculptures.json:OSM_w707446533",
+      "reason": "Unnamed OSM overlay on Chronicle of Georgia.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n12043974427": {
+      "target": "sculptures.json:CUR_mosaic_expo_1971",
+      "reason": "Unnamed OSM overlay on Expo Georgia 1971 mosaic.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n13168459080": {
+      "target": "sculptures.json:OSM_n3747603019",
+      "reason": "Unnamed OSM overlay on 300 Aragveli obelisk.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_w198132949": {
+      "target": "sculptures.json:OSM_n3747603019",
+      "reason": "Unnamed OSM overlay on 300 Aragveli obelisk.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n13473976317": {
+      "target": "sculptures.json:OSM_n13063735302",
+      "reason": "Unnamed OSM overlay on Abo of Tbilisi monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:OSM_n11832975544": {
+      "target": "sculptures.json:KAW_185",
+      "reason": "Unnamed OSM overlay on Zoya Rukhadze monument.",
+      "date": "2026-12-28"
+    },
+    "sculptures.json:REG_38221": {
+      "target": "sculptures.json:OSM_w1265942159",
+      "reason": "13.6 m duplicate of Gabashvili St. bas-relief (same memkvidreoba ID 38221 and photo on OSM_w1265942159).",
+      "date": "2026-12-28"
+    },
+    "religious_osm.json:osmw1219344897": {
+      "target": "religious.json:reg5064",
+      "reason": "OSM duplicate (56.9 m < 60 m deduplication radius of build_religious_osm.py; 9 m from Wikipedia coords) of early-medieval Nakulbakevi St. George church reg5064; Digomi/Aisi context and ka.wikipedia source merged into reg5064.",
+      "date": "2026-12-29"
+    },
+    "sculptures.json:KAW_169": {
+      "target": "sculptures.json:OSM_n4213506126",
+      "reason": "Geocoded KAW highway-centroid duplicate (4.7 km) of photographed Cosmonaut memorial OSM_n4213506126; 1979 date, material, sculptor K. Tabatadze, and description merged into OSM_n4213506126.",
+      "date": "2026-12-29"
+    },
+    "plaques.json:node14216338200": {
+      "target": "plaques.json:node11036246744",
+      "reason": "Duplicate Rostom Muskhelishvili plaque 72 m away on Rostom Muskhelishvili St (y=None, ph='', ins='' vs canonical node11036246744 with y=1917, ph, ins, dw=1).",
+      "date": "2026-12-29"
+    },
+    "sculptures.json:OSM_n12879648721": {
+      "target": "sculptures.json:OSM_n12879634110",
+      "reason": "Duplicate OSM node (7 m away on walkway to Sameba cathedral) sharing the exact same photo File:Drinking water fountain next to Sameba cathedral, Tbilisi.jpg and broken memorial=bust tag.",
+      "date": "2026-12-29"
+    },
+    "sculptures.json:OSM_n10557402449": {
+      "target": "sculptures.json:CUR_fountain_tree_of_life",
+      "reason": "Empty unnamed duplicate 0.0m under Mtatsminda Tree of Wishes fountain.",
+      "date": "2026-12-29"
+    },
+    "plaques.json:node12332010983": {
+      "target": "plaques.json:node12332010982",
+      "reason": "Duplicate King Rostom's Baths plaque (Georgian photo merged into node12332010982).",
+      "date": "2026-12-29"
+    }
+  }
+}

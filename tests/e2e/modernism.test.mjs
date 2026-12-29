@@ -22,7 +22,7 @@ const PLACES = JSON.parse(fs.readFileSync(path.join(DATA, "places.json"), "utf8"
 const feats = () => page.evaluate(() => window.TT_E2E.map.getSource("mods").serialize().data.features.length);
 
 async function openCard(c, zoom = 17) {
-  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await page.evaluate(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await page.evaluate(([c, z]) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: z }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, [c, zoom]);
   const box = await page.locator("#map canvas").first().boundingBox();
   await page.mouse.click(box.x + pt.x, box.y + pt.y);
@@ -191,9 +191,9 @@ test("Metekhi and Sports Palace show the register text inside the phone card", a
 
 test("phone: museum, science and modernism share one marker on both swipe maps", async () => {
   const p = await openPage(browser, server.url + "/?e2e=1&base=off&nostats=1&lang=ru#2026", {width:390,height:844});
-  const c = MOD.items.find(x => x.rid === 24678);
-  const notes = ["science", "museums"].map(file =>
-    JSON.parse(fs.readFileSync(path.join(DATA, file + ".json"), "utf8")).find(x => x.rid === c.rid).note.ru);
+  const arch = MOD.items.find(x => x.rid === 24678);
+  const hall = MOD.items.find(x => x.rid === 4606);
+  const musNote = JSON.parse(fs.readFileSync(path.join(DATA, "museums.json"), "utf8")).find(x => x.rid === arch.rid).note.ru;
   try {
     await waitReady(p);
     await p.evaluate(c => {
@@ -202,25 +202,35 @@ test("phone: museum, science and modernism share one marker on both swipe maps",
         const box = document.getElementById(id);
         if (!box.checked) box.click();
       }
-    }, c);
-    for (const [toggle, winner] of [[null,"mod-pt"],["showMod","mus-pt"],["showMus","sci-pt"],["showMod","mod-pt"]]) {
+    }, arch);
+    for (const [toggle, winner] of [[null,"mod-pt"],["showMod","mus-pt"],["showMod","mod-pt"]]) {
       if (toggle) await p.evaluate(id => document.getElementById(id).click(), toggle);
       await p.waitForFunction(({c,winner}) => [TT_E2E.map,TT_E2E.swipeMap].every(m => {
         const layers = ["mod-pt","mus-pt","sci-pt"];
         if (!m || !layers.every(id => m.getLayer(id))) return false;
         const hits = m.queryRenderedFeatures({layers}).filter(f => [c.id,"reg24678"].includes(f.properties.id));
         return hits.length > 0 && hits.every(f => f.layer.id === winner);
-      }), {c,winner}, {timeout:15000});
+      }), {c: arch, winner}, {timeout:15000});
       if (!toggle) {
         const canvas = p.locator("#map canvas").first();
-        const pt = await p.evaluate(c => TT_E2E.map.project([c.lon,c.lat]), c);
+        const pt = await p.evaluate(c => TT_E2E.map.project([c.lon,c.lat]), arch);
         const rect = await canvas.boundingBox();
         await p.mouse.click(rect.x + pt.x, rect.y + pt.y);
         await p.locator(".pop .building-extra").first().waitFor({timeout:6000});
         const text = await p.locator(".pop").first().textContent();
-        for (const note of notes) assert.ok(text.includes(note), note);
-        await p.evaluate(() => document.querySelector(".maplibregl-popup-close-button").click());
+        assert.ok(text.includes(musNote), musNote);
+        await p.evaluate(() => document.querySelector(".maplibregl-popup .pop-close").click());
       }
+    }
+    await p.evaluate(c => TT_E2E.map.jumpTo({center:[c.lon + 0.003,c.lat], zoom:15}), hall);
+    for (const [toggle, winner] of [[null,"mod-pt"],["showMod","sci-pt"],["showMod","mod-pt"]]) {
+      if (toggle) await p.evaluate(id => document.getElementById(id).click(), toggle);
+      await p.waitForFunction(({c,winner}) => [TT_E2E.map,TT_E2E.swipeMap].every(m => {
+        const layers = ["mod-pt","mus-pt","sci-pt"];
+        if (!m || !layers.every(id => m.getLayer(id))) return false;
+        const hits = m.queryRenderedFeatures({layers}).filter(f => [c.id,"reg4606"].includes(f.properties.id));
+        return hits.length > 0 && hits.every(f => f.layer.id === winner);
+      }), {c: hall, winner}, {timeout:15000});
     }
   } finally { await p.ctx.close(); }
 });

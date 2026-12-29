@@ -2226,17 +2226,6 @@
         }
       }
     },
-    "node12332010983": {
-      "fields": {
-        "dw": {
-          "expected": "2bf55f259687bc08ccf58c92fd15014421a07af00239851760d60a430e230b48"
-        },
-        "w": {
-          "expected": "78252649b746bd1142ee4fdf83f978d1b911e3f9b9c48abf2a1d177a3c958828",
-          "value": {}
-        }
-      }
-    },
     "node12350780225": {
       "fields": {
         "dw": {

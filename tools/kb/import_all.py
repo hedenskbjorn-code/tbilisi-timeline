@@ -145,11 +145,7 @@ class KBBuilder:
                 json.dumps(path, separators=(",", ":")) if path is not None else None,
             ),
         )
-        if lon is not None and lat is not None:
-            self.c.execute(
-                "INSERT INTO entity_geo VALUES (?,?,?,?,?)",
-                (cur.lastrowid, float(lon), float(lon), float(lat), float(lat)),
-            )
+        # entity_geo is filled automatically by entity_geo_ai trigger from schema.sql
         return eid
 
     def add_claim(

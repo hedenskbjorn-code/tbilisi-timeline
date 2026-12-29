@@ -245,8 +245,8 @@ def _round(c):
 
 
 urban = []
-ACC = {1735: 150, 1850: 40, 1911: 70, 1954: 700}      # rough positional accuracy in metres where it is worse than ~100 m (shown on the page)
-for pid, snap in (("tiflis_1735", 1735), ("tiflis_1782", 1782), ("tiflis_1785", 1785), ("tiflis_1800", 1800), ("tiflis_1802", 1802), ("tiflis_1844", 1844), ("tiflis_1850", 1850), ("tiflis_1879", 1879), ("tiflis_1884", 1884), ("tiflis_1887", 1887), ("tiflis_1911", 1911), ("tbilisi_1913", 1913), ("khar_1924", 1924), ("khar_1934", 1934), ("tbilisi_1954_ams", 1954)):
+ACC = {1735: 150, 1821: 100, 1850: 40, 1911: 70, 1954: 700}      # rough positional accuracy in metres where it is worse than ~100 m (shown on the page)
+for pid, snap in (("tiflis_1735", 1735), ("tiflis_1782", 1782), ("tiflis_1785", 1785), ("tiflis_1800", 1800), ("tiflis_1802", 1802), ("tiflis_1821", 1821), ("tiflis_1844", 1844), ("tiflis_1850", 1850), ("tiflis_1879", 1879), ("tiflis_1884", 1884), ("tiflis_1887", 1887), ("tiflis_1911", 1911), ("tbilisi_1913", 1913), ("khar_1924", 1924), ("khar_1934", 1934), ("tbilisi_1954_ams", 1954)):
     b = os.path.join(ROOT, "data", "boundaries", pid + ".geojson")
     if os.path.exists(b):
         for f in json.load(open(b, encoding="utf-8"))["features"]:

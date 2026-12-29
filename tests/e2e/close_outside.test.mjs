@@ -154,3 +154,48 @@ test("phone: closing bibliography restores visible top controls and timebar", as
     assert.equal(state.timebar, true);
   } finally { await ctx.close(); }
 });
+
+test("map popup card shows a visible Close button at the bottom (desktop & phone) and closes on click", async () => {
+  for (const [lang, label] of [["ru", "Закрыть"], ["en", "Close"], ["ka", "დახურვა"]]) {
+    const page = await openPage(browser, `${server.url}/?e2e=1&base=off&nostats=1&lang=${lang}&o=pq:node12495478905#1887`, { width: 1280, height: 800 });
+    try {
+      await waitReady(page);
+      const btn = page.locator(".maplibregl-popup .pop-foot .pop-close");
+      await btn.waitFor({ state: "visible", timeout: 15000 });
+      assert.equal(await page.locator(".maplibregl-popup-close-button").count(), 0);
+      assert.equal((await btn.innerText()).trim(), label);
+      const order = await page.evaluate(() => {
+        const c = document.querySelector(".maplibregl-popup-content");
+        const pop = c.querySelector(".pop");
+        const foot = c.querySelector(".pop-foot");
+        const br = foot.getBoundingClientRect();
+        const cr = c.getBoundingClientRect();
+        return !!pop && !!foot && c.lastElementChild === foot && br.top >= cr.top && br.bottom <= cr.bottom + 1;
+      });
+      assert.equal(order, true, "Close footer is sticky and visible inside popup viewport");
+      await btn.click();
+      await page.waitForFunction(() => document.querySelectorAll(".maplibregl-popup").length === 0, null, { timeout: 5000 });
+      assert.equal(new URL(page.url()).searchParams.get("o"), null);
+    } finally { await page.ctx.close(); }
+  }
+
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+  try {
+    await ctx.route(u => !["127.0.0.1", "localhost"].includes(u.hostname), r => r.abort());
+    const page = await ctx.newPage();
+    await page.goto(`${server.url}/?e2e=1&base=off&nostats=1&lang=ru&o=pq:node12495478905#1887`);
+    await waitReady(page);
+    const btn = page.locator(".maplibregl-popup .pop-foot .pop-close");
+    await btn.waitFor({ state: "visible", timeout: 15000 });
+    assert.equal(await page.locator(".maplibregl-popup-close-button").count(), 0);
+    const m = await page.evaluate(() => {
+      const c = document.querySelector(".maplibregl-popup-content").getBoundingClientRect();
+      const b = document.querySelector(".maplibregl-popup .pop-foot .pop-close").getBoundingClientRect();
+      return { h: b.height, visibleInSheet: b.top >= c.top && b.bottom <= c.bottom + 1 };
+    });
+    assert.ok(m.h >= 44, `phone Close button height must be >= 44 px, got ${m.h}`);
+    assert.equal(m.visibleInSheet, true, "phone Close button must be visible immediately without scrolling");
+    await btn.tap();
+    await page.waitForFunction(() => document.querySelectorAll(".maplibregl-popup").length === 0, null, { timeout: 5000 });
+  } finally { await ctx.close(); }
+});

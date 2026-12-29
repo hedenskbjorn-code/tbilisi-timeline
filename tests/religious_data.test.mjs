@@ -35,6 +35,6 @@ test("the Art Palace and the Dry Bridge have the dates of their Wikipedia pages 
   assert.equal(get(3016).ye, 1895);
   assert.equal(get(4866).y0, 1848);
   assert.equal(get(4866).y1, 1851);
-  const sci = load("science.json").find((x) => x.id === "reg3016");
-  assert.equal(sci.from, 1895);
+  const mus = load("museums.json").find((x) => x.id === "reg3016");
+  assert.equal(mus.from, 1895);
 });

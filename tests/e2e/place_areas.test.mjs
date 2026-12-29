@@ -19,7 +19,7 @@ const PL = JSON.parse(fs.readFileSync(path.join(DATA, "places.json"), "utf8"));
 const ev = (f, a) => page.evaluate(f, a);
 
 async function openCard(c, zoom = 18) {
-  await ev(() => document.querySelectorAll(".maplibregl-popup-close-button").forEach((b) => b.click()));
+  await ev(() => document.querySelectorAll(".maplibregl-popup .pop-close").forEach((b) => b.click()));
   const pt = await ev(([c, z]) => { const m = window.TT_E2E.map; m.jumpTo({ center: [c.lon, c.lat], zoom: z }); return new Promise((r) => m.once("idle", () => r(m.project([c.lon, c.lat])))); }, [c, zoom]);
   const box = await page.locator("#map canvas").first().boundingBox();
   await page.mouse.click(box.x + pt.x, box.y + pt.y);
