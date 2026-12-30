@@ -1173,6 +1173,36 @@ if (ev) {
       err(`plaques.json ${pq.id}: 150-char OSM mid-word truncation in ins`);
     }
   }
+  // 4) Permanent guards from 2026-12-30 audit (stress marks, ???(/TODO stubs, პროსპექტ* in ka fields)
+  const RE_STUB_TEXT = /(?:^\?\?\?\(|\bTODO\b|\bTBD\b)/;
+  const checkPublicFields = (label, obj) => {
+    if (!obj || typeof obj !== "object") return;
+    if (Array.isArray(obj)) { obj.forEach((v, idx) => checkPublicFields(`${label}[${idx}]`, v)); return; }
+    for (const [k, v] of Object.entries(obj)) {
+      if (k === "q" || k === "aq" || k === "quote" || k === "ins") continue;
+      if (typeof v === "string") {
+        if (v.includes("\u0301")) err(`${label}.${k}: contains stress mark (U+0301)`);
+        if (RE_STUB_TEXT.test(v)) err(`${label}.${k}: contains stub marker (???/TODO/TBD)`);
+        if (k === "ka" && v.includes("პროსპექტ")) err(`${label}.ka: contains პროსპექტ* (must use გამზირ*)`);
+      } else if (v && typeof v === "object") {
+        checkPublicFields(`${label}.${k}`, v);
+      }
+    }
+  };
+  for (const rel of ["data/places.json", "data/modernism.json", "data/religious.json", "data/sculptures.json", "data/plaques.json", "data/museums.json", "data/education.json", "data/rulers.json", "data/history_events.json", "data/views.json"]) {
+    if (data[rel]) checkPublicFields(rel.replace("data/", ""), data[rel]);
+  }
+  for (const f of fs.readdirSync(path.join(SITE, "data", "passports"))) {
+    if (!f.endsWith(".json")) continue;
+    const pd = JSON.parse(fs.readFileSync(path.join(SITE, "data", "passports", f), "utf8"));
+    for (const [pid, pobj] of Object.entries(pd)) {
+      if (pobj && typeof pobj.d === "string") {
+        if (pobj.d.includes("\u0301")) err(`passports/${f}#${pid}.d: contains stress mark (U+0301)`);
+        if (RE_STUB_TEXT.test(pobj.d)) err(`passports/${f}#${pid}.d: contains stub marker (???/TODO/TBD)`);
+        if (pobj.d.includes("პროსპექტ")) err(`passports/${f}#${pid}.d: contains პროსპექტ* (must use გამზირ*)`);
+      }
+    }
+  }
 }
 
 for (const w of warns) console.log("warning:", w);
